@@ -1,0 +1,374 @@
+[
+ {
+  "folder": "01_4fdqwys71oq",
+  "file": "referensi\\zackdfilms\\_video\\4fDQWYs71oQ.mp4",
+  "durasi_detik": 33.02,
+  "lebar": 1080,
+  "tinggi": 1920,
+  "fps": 29.97,
+  "ada_audio": true,
+  "potongan_shot": 5,
+  "waktu_potongan": [
+   30.13,
+   30.8,
+   31.43,
+   32.1,
+   32.8
+  ],
+  "rata_rata_detik_per_shot": 5.5,
+  "lembar": [
+   "lembar_01.jpg"
+  ],
+  "detik_per_tile": 1.5,
+  "lembar_potongan": "potongan.jpg",
+  "frame_penuh": [
+   "frame_1.jpg",
+   "frame_2.jpg",
+   "frame_3.jpg",
+   "frame_4.jpg"
+  ],
+  "palet": [
+   {
+    "hex": "#3EA7C0",
+    "porsi": 0.253
+   },
+   {
+    "hex": "#0E6CA3",
+    "porsi": 0.225
+   },
+   {
+    "hex": "#173E5B",
+    "porsi": 0.166
+   },
+   {
+    "hex": "#8DA9AD",
+    "porsi": 0.12
+   },
+   {
+    "hex": "#A0CCD4",
+    "porsi": 0.119
+   },
+   {
+    "hex": "#507889",
+    "porsi": 0.118
+   }
+  ],
+  "bahasa": "en",
+  "jumlah_kata": 91,
+  "kata_per_detik_video": 2.76,
+  "kata_per_detik_bicara": 2.99,
+  "detik_pertama_bicara": 0.0
+ },
+ {
+  "folder": "02_9zmtioiemcu",
+  "file": "referensi\\zackdfilms\\_video\\9ZMtioiEMcU.mp4",
+  "durasi_detik": 24.4,
+  "lebar": 1080,
+  "tinggi": 1920,
+  "fps": 29.97,
+  "ada_audio": true,
+  "potongan_shot": 4,
+  "waktu_potongan": [
+   0.03,
+   3.34,
+   6.91,
+   18.65
+  ],
+  "rata_rata_detik_per_shot": 4.88,
+  "lembar": [
+   "lembar_01.jpg"
+  ],
+  "detik_per_tile": 1.5,
+  "lembar_potongan": "potongan.jpg",
+  "frame_penuh": [
+   "frame_1.jpg",
+   "frame_2.jpg",
+   "frame_3.jpg",
+   "frame_4.jpg"
+  ],
+  "palet": [
+   {
+    "hex": "#CEA68B",
+    "porsi": 0.239
+   },
+   {
+    "hex": "#736C6C",
+    "porsi": 0.193
+   },
+   {
+    "hex": "#918E8C",
+    "porsi": 0.182
+   },
+   {
+    "hex": "#8EA1A3",
+    "porsi": 0.151
+   },
+   {
+    "hex": "#E0CEB1",
+    "porsi": 0.14
+   },
+   {
+    "hex": "#8CD1C6",
+    "porsi": 0.094
+   }
+  ],
+  "bahasa": "en"
+ },
+ {
+  "folder": "03_jjokifvk3fk",
+  "file": "referensi\\zackdfilms\\_video\\JjOKIfVK3fk.mp4",
+  "durasi_detik": 27.7,
+  "lebar": 1080,
+  "tinggi": 1920,
+  "fps": 29.97,
+  "ada_audio": true,
+  "potongan_shot": 7,
+  "waktu_potongan": [
+   0.03,
+   5.64,
+   6.57,
+   9.01,
+   16.08,
+   19.75,
+   22.99
+  ],
+  "rata_rata_detik_per_shot": 3.46,
+  "lembar": [
+   "lembar_01.jpg"
+  ],
+  "detik_per_tile": 1.5,
+  "lembar_potongan": "potongan.jpg",
+  "frame_penuh": [
+   "frame_1.jpg",
+   "frame_2.jpg",
+   "frame_3.jpg",
+   "frame_4.jpg"
+  ],
+  "palet": [
+   {
+    "hex": "#44726D",
+    "porsi": 0.257
+   },
+   {
+    "hex": "#2A4946",
+    "porsi": 0.211
+   },
+   {
+    "hex": "#3EBAC2",
+    "porsi": 0.168
+   },
+   {
+    "hex": "#55897F",
+    "porsi": 0.161
+   },
+   {
+    "hex": "#749890",
+    "porsi": 0.121
+   },
+   {
+    "hex": "#73BDC2",
+    "porsi": 0.082
+   }
+  ],
+  "bahasa": "en",
+  "jumlah_kata": 73,
+  "kata_per_detik_video": 2.64,
+  "kata_per_detik_bicara": 3.1,
+  "detik_pertama_bicara": 0.0
+ },
+ {
+  "folder": "04_rncmpvin8we",
+  "file": "referensi\\zackdfilms\\_video\\rnCmPVin8wE.mp4",
+  "durasi_detik": 28.05,
+  "lebar": 1080,
+  "tinggi": 1920,
+  "fps": 29.97,
+  "ada_audio": true,
+  "potongan_shot": 14,
+  "waktu_potongan": [
+   0.03,
+   2.8,
+   3.87,
+   4.47,
+   5.14,
+   5.91,
+   8.78,
+   10.38,
+   12.38,
+   16.32,
+   17.18,
+   18.92,
+   19.65,
+   26.39
+  ],
+  "rata_rata_detik_per_shot": 1.87,
+  "lembar": [
+   "lembar_01.jpg"
+  ],
+  "detik_per_tile": 1.5,
+  "lembar_potongan": "potongan.jpg",
+  "frame_penuh": [
+   "frame_1.jpg",
+   "frame_2.jpg",
+   "frame_3.jpg",
+   "frame_4.jpg"
+  ],
+  "palet": [
+   {
+    "hex": "#342325",
+    "porsi": 0.202
+   },
+   {
+    "hex": "#131514",
+    "porsi": 0.189
+   },
+   {
+    "hex": "#625555",
+    "porsi": 0.184
+   },
+   {
+    "hex": "#738A8D",
+    "porsi": 0.161
+   },
+   {
+    "hex": "#5A2938",
+    "porsi": 0.141
+   },
+   {
+    "hex": "#A5BBBA",
+    "porsi": 0.122
+   }
+  ],
+  "bahasa": "en",
+  "jumlah_kata": 82,
+  "kata_per_detik_video": 2.92,
+  "kata_per_detik_bicara": 3.4,
+  "detik_pertama_bicara": 0.0
+ },
+ {
+  "folder": "05_unmnfbvdmos",
+  "file": "referensi\\zackdfilms\\_video\\UnMNFbVDmOs.mp4",
+  "durasi_detik": 34.34,
+  "lebar": 1080,
+  "tinggi": 1920,
+  "fps": 30.0,
+  "ada_audio": true,
+  "potongan_shot": 6,
+  "waktu_potongan": [
+   0.03,
+   10.13,
+   15.0,
+   21.6,
+   26.13,
+   32.1
+  ],
+  "rata_rata_detik_per_shot": 4.91,
+  "lembar": [
+   "lembar_01.jpg"
+  ],
+  "detik_per_tile": 1.5,
+  "lembar_potongan": "potongan.jpg",
+  "frame_penuh": [
+   "frame_1.jpg",
+   "frame_2.jpg",
+   "frame_3.jpg",
+   "frame_4.jpg"
+  ],
+  "palet": [
+   {
+    "hex": "#131E33",
+    "porsi": 0.225
+   },
+   {
+    "hex": "#5A5A64",
+    "porsi": 0.178
+   },
+   {
+    "hex": "#3F3C49",
+    "porsi": 0.172
+   },
+   {
+    "hex": "#7C8892",
+    "porsi": 0.152
+   },
+   {
+    "hex": "#27303E",
+    "porsi": 0.147
+   },
+   {
+    "hex": "#9AA8AF",
+    "porsi": 0.127
+   }
+  ],
+  "bahasa": "en",
+  "jumlah_kata": 101,
+  "kata_per_detik_video": 2.94,
+  "kata_per_detik_bicara": 3.43,
+  "detik_pertama_bicara": 0.0
+ },
+ {
+  "folder": "06_xffxtlgdxuq",
+  "file": "referensi\\zackdfilms\\_video\\XffxtLGdXUQ.mp4",
+  "durasi_detik": 25.4,
+  "lebar": 1080,
+  "tinggi": 1920,
+  "fps": 29.97,
+  "ada_audio": true,
+  "potongan_shot": 10,
+  "waktu_potongan": [
+   0.03,
+   3.3,
+   5.34,
+   9.04,
+   10.81,
+   12.48,
+   15.52,
+   19.89,
+   20.55,
+   21.96
+  ],
+  "rata_rata_detik_per_shot": 2.31,
+  "lembar": [
+   "lembar_01.jpg"
+  ],
+  "detik_per_tile": 1.5,
+  "lembar_potongan": "potongan.jpg",
+  "frame_penuh": [
+   "frame_1.jpg",
+   "frame_2.jpg",
+   "frame_3.jpg",
+   "frame_4.jpg"
+  ],
+  "palet": [
+   {
+    "hex": "#3C2E1A",
+    "porsi": 0.226
+   },
+   {
+    "hex": "#93795C",
+    "porsi": 0.225
+   },
+   {
+    "hex": "#B1B166",
+    "porsi": 0.172
+   },
+   {
+    "hex": "#64C7E9",
+    "porsi": 0.163
+   },
+   {
+    "hex": "#41A5CA",
+    "porsi": 0.11
+   },
+   {
+    "hex": "#C8DEA1",
+    "porsi": 0.105
+   }
+  ],
+  "bahasa": "en",
+  "jumlah_kata": 72,
+  "kata_per_detik_video": 2.83,
+  "kata_per_detik_bicara": 3.39,
+  "detik_pertama_bicara": 0.0
+ }
+]

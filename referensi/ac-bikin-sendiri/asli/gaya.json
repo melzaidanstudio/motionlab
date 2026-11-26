@@ -1,0 +1,39 @@
+{
+  "nama": "ac-bikin-sendiri",
+  "julukan": "Gaya 3 - Kita bikin sendiri",
+  "sumber_video": ["C:/Users/president/Downloads/Pantes outdoor AC niupin angin panas- AC nggak bikin dingin, dia mindahin panas dari kamarmu ke .mp4"],
+  "gaya_3d": "lembut",
+  "template": "templates/three/chair-example.html",
+  "layout": "full",
+  "style": {
+    "bg": "#F0D9AD", "accent": "#F28C3A", "highlight": "#FFD27A",
+    "captionStyle": "text", "captionSize": 50, "captionMaxWords": 4, "captionMaxChars": 26,
+    "captionBottom": 600, "sourceBottom": 205, "watermark": "auto"
+  },
+  "durasi_target_detik": [55, 75],
+  "durasi_referensi_detik": 81.34,
+  "kata_maks": 175,
+  "kata_target": [145, 175],
+  "pauses": { "default": 0.3, "question": 0.5, "scene_end": 0.25 },
+  "tail": 1.2,
+  "intro_cover": { "layout": "classic", "sec": 0, "catatan": "referensi bicara di detik 0 tanpa kartu judul; cover hanya untuk Instagram (shot cutaway rumah + panah panas)",
+                   "title_pola": "Kenapa **[fenomena yang bikin penasaran]**?", "kicker": "KITA BIKIN SENDIRI" },
+  "struktur": [
+    {"bagian": "pembuka_brand", "detik": [0, 1.2], "isi": "brand.json produksi.kalimat_pembuka"},
+    {"bagian": "hook_pertanyaan", "detik": [1.2, 6], "isi": "pertanyaan sehari-hari yang ditanya judul + 'Yuk, kita bikin [benda] sendiri.'"},
+    {"bagian": "percobaan_naif", "detik": [6, 13], "isi": "solusi paling polos + masalahnya, maks 2 kalimat"},
+    {"bagian": "percobaan_lebih_baik", "detik": [13, 21], "isi": "solusi lebih pintar + analogi tubuh/dapur + masalahnya"},
+    {"bagian": "solusi_asli", "detik": [21, 44], "isi": "komponen demi komponen, satu kalimat per komponen, ditutup 'begitu terus' (loop)"},
+    {"bagian": "jawab_hook", "detik": [44, 48], "isi": "'Makanya [fenomena di hook].'"},
+    {"bagian": "mitos_manfaat", "detik": [48, 55], "isi": "mitos yang dibongkar + manfaat praktis, nada netral"},
+    {"bagian": "bonus_sehari_hari", "detik": [55, 61], "isi": "fakta kecil yang tiap hari dilihat + analogi benda dapur"},
+    {"bagian": "tesis", "detik": [61, 65], "isi": "'Jadi [benda] nggak [anggapan], dia [kerja sebenarnya].'"},
+    {"bagian": "payoff", "detik": [65, 67.5], "isi": "'Selamat, kamu udah bikin [benda].'"},
+    {"bagian": "penutup_brand", "detik": [67.5, 72], "isi": "brand.json produksi.kalimat_penutup, kamera kembali ke shot pembuka (loop)"}
+  ],
+  "music": "ambient", "music_db": -15, "duck_db": -8, "music_mulai": "baris pertama (tipis dari awal)",
+  "sfx_auto": true, "sfx_db": -8,
+  "elevenlabs": { "model_id": "eleven_multilingual_v2", "speed": 1.05, "stability": 0.45, "similarity_boost": 0.8, "style": 0.3 },
+  "edge_voice": "id-ID-ArdiNeural", "edge_rate": "+8%",
+  "cta": "lisan: payoff 'Selamat, kamu udah bikin [benda].' langsung disusul kalimat_penutup brand.json; tanpa CTA jualan; ajakan tambahan hanya di caption Instagram"
+}

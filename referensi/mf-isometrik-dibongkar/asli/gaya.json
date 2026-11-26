@@ -1,0 +1,167 @@
+{
+  "nama": "mf-isometrik-dibongkar",
+  "julukan": "Motion Format - Isometrik Dibongkar (diorama ortografik -> iris -> bongkar -> belah -> aliran cahaya)",
+  "sumber": "Resep Gaya Motion Format (kelas berbayar, pakai pribadi) + analisis_video.md (5 Shorts seri asli)",
+  "gaya_3d": "mf",
+  "template": "pustaka/mf/isometrik-dibongkar.html",
+  "catatan_template": "Salin pustaka/mf/isometrik-dibongkar.html ke scenes/<id>.html DAN folder pustaka/mf/_inti/ ke scenes/_inti/ (three r128 + GSAP + font lokal). Kode adegan di <script type=text/mf-adegan>, kontrak render3d dipasang mf-boot.js. Jangan pakai chair-example/toon-hud atau addon /lib r170 di halaman ini.",
+  "contoh": [
+    "pustaka/mf/contoh/isometrik-dibongkar.mp4",
+    "pustaka/mf/contoh/isometrik-dibongkar.jpg"
+  ],
+  "layout": "full",
+  "style": {
+    "bg": "#1D2F37",
+    "accent": "#FFC35A",
+    "highlight": "#FAFEFF",
+    "captionStyle": "text",
+    "captionFuture": "dim",
+    "captionSize": 8,
+    "captionMaxWords": 6,
+    "captionMaxChars": 30,
+    "captionBottom": -900,
+    "sourceBottom": 560,
+    "watermark": "auto"
+  },
+  "catatan_style": "Video asli: takarir putih besar tanpa kotak/highlight di bawah (y 1555-1630), kata baru 35%->100%. captionFuture dim = pendekatan terdekat; captionBottom 380 menjaga zona aman studio. Sumber tepat di atas caption (sourceBottom 560), karena kiri atas dipakai jejak lokasi + angka zoom; cek tidak menimpa dasar benda.",
+  "palet": {
+    "set_bawaan": "teal",
+    "set_lain": [
+      "video",
+      "dapur",
+      "grafit",
+      "terakota"
+    ],
+    "penampang": {
+      "kabinet": "#F28C4A",
+      "plastik": "#F2C14E",
+      "baja": "#DBE3E8",
+      "beton": "#A8A39A",
+      "tembaga": "#D9773A",
+      "karet": "#6A6F75"
+    },
+    "aliran": {
+      "ui": "#8FDCFF",
+      "3d": "#29B6FF",
+      "dingin_video": "#6CB7DD",
+      "panas_video": "#EFA63F",
+      "listrik_video": "#ECC875"
+    },
+    "aksen": "#FFC35A",
+    "hud_amber_video": "#ECC875",
+    "titik_label_video": "#8EDBF8"
+  },
+  "font": {
+    "judul": "Overpass 600/800/900",
+    "label": "Overpass Mono 500/700",
+    "lokal": "pustaka/mf/_inti/fonts.css"
+  },
+  "durasi_target_detik": [
+    30,
+    45
+  ],
+  "kata_target": [
+    60,
+    75
+  ],
+  "kata_maks": 80,
+  "kata_per_detik": 2.6,
+  "pauses": {
+    "default": 0.4,
+    "question": 0.5,
+    "scene_end": 0.3
+  },
+  "struktur": [
+    {
+      "bagian": "hook_studio + pertanyaan",
+      "detik": [
+        0,
+        3
+      ],
+      "isi": "kalimat_pembuka brand + '[Benda] ini, gimana caranya [hasil]?' (hook pustaka/hook gaya clean/neon, posisi tengah)"
+    },
+    {
+      "bagian": "ajakan_masuk",
+      "detik": [
+        3,
+        6
+      ],
+      "isi": "'Kita zoom/bongkar [bagian].' tepat saat iris"
+    },
+    {
+      "bagian": "daftar_komponen",
+      "detik": [
+        6,
+        12
+      ],
+      "isi": "'Ada A, B, C, dan D.' satu label per nama"
+    },
+    {
+      "bagian": "rantai_proses",
+      "detik": [
+        12,
+        28
+      ],
+      "isi": "4-5 kalimat sebab-akibat (lalu, supaya, begitu, kalau), aliran bercahaya, angka bersumber"
+    },
+    {
+      "bagian": "jawaban",
+      "detik": [
+        28,
+        32
+      ],
+      "isi": "kalimat yang menjawab hook; kalimat_penutup brand hanya bila pesanan meminta"
+    }
+  ],
+  "hook": {
+    "pustaka": "pustaka/hook/",
+    "gaya_disarankan": [
+      "clean",
+      "neon"
+    ],
+    "posisi": "tengah",
+    "tahan": "detik iris (WAKTU.selam[0])"
+  },
+  "intro_cover": null,
+  "cover": "still puncak hook via pustaka/hook/ambil_cover.py (--t saat benda dibelah bila puncak terlalu awal); latar bersih: render3d --cover (SCENE.sampul)",
+  "snap_uji": [
+    1.5,
+    4.0,
+    8.4
+  ],
+  "music": null,
+  "music_db": -24,
+  "sfx_auto": false,
+  "sfx_db": -10,
+  "catatan_sfx": "SFX dari SCENE.SFX di adegan: whoosh lembut di iris, pop saat panel lepas, snip saat bidang potong menyapu, tick hanya 1-2 label penting. Bed ambience sangat pelan (-18 dB) boleh.",
+  "elevenlabs": {
+    "model_id": "eleven_multilingual_v2",
+    "speed": 0.95,
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.2
+  },
+  "gemini_style": "Bacakan tenang dan penasaran seperti dosen muda yang ramah, tempo sedang-lambat, jeda jelas antar frasa",
+  "edge_voice": "id-ID-ArdiNeural",
+  "edge_rate": "-5%",
+  "usulan_fitur_mesin": [
+    "captionStyle: 'none' (subtitle digambar adegan)",
+    "captionFont lokal (Overpass)",
+    "loudnorm -14 LUFS di mux"
+  ],
+  "style_mesin": {
+    "bg": "#1D2F37",
+    "accent": "#FFC35A",
+    "highlight": "#FAFEFF",
+    "captionStyle": "text",
+    "captionFuture": "dim",
+    "captionSize": 64,
+    "captionMaxWords": 6,
+    "captionMaxChars": 30,
+    "captionBottom": 380,
+    "sourceBottom": 560,
+    "watermark": "auto",
+    "pakai_bila": "window.MF_SUB_MESIN = true (caption build.py tampil, font Inter)"
+  },
+  "subtitle": "adegan: subtitle gaya MF digambar dari CUES dengan font MF (SCENE.sub); caption build.py disembunyikan"
+}

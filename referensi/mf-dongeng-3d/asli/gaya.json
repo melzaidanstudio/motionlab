@@ -1,0 +1,210 @@
+{
+  "nama": "mf-dongeng-3d",
+  "julukan": "Dongeng Sejarah 3D (Gaya 8 dituturkan sebagai cerita per bab, masa lampau sepia buku tua)",
+  "sumber": "Turunan studio dari resep Motion Format Sejarah 3D (kelas berbayar, pakai pribadi)",
+  "gaya_3d": "mf",
+  "template": "pustaka/mf/dongeng-3d.html",
+  "catatan_template": "Salin pustaka/mf/dongeng-3d.html ke scenes/<id>.html DAN pustaka/mf/_inti/ ke scenes/_inti/. Ganti [0b] BAB (t dari kt(kata pertama bab), masa lampau/kini) dan [5] OBJEK UTAMA per topik. Semua aturan Gaya 8 berlaku.",
+  "contoh": [
+    "pustaka/mf/contoh/dongeng-3d.jpg"
+  ],
+  "layout": "full",
+  "style": {
+    "bg": "#203556",
+    "accent": "#FFC27A",
+    "highlight": "#FFC27A",
+    "captionStyle": "text",
+    "captionFuture": "dim",
+    "captionSize": 8,
+    "captionMaxWords": 4,
+    "captionMaxChars": 26,
+    "captionBottom": -900,
+    "sourceBottom": 1660,
+    "watermark": "auto"
+  },
+  "catatan_style": "Resep: subtitle sans 800 58-64 px dekat kaki objek, frasa <=4 kata, kata kunci warna aksen, tanpa kotak. build.py: highlight = aksen palet set yang dipakai. Sumber di atas (y ~260) karena bawah dipakai caption.",
+  "palet": {
+    "set_A_fajar_laut": {
+      "langit": [
+        "#203556",
+        "#EDB58C"
+      ],
+      "kabut": "#B9A3A0",
+      "kayu": "#3A2418",
+      "lak": "#A3291C",
+      "layar": "#93402A",
+      "aksen": "#FFC27A",
+      "sinar_x": "#9FE8FF"
+    },
+    "set_B_batu_senja": {
+      "batu": "#D9C3A0",
+      "bayangan": "#5E4330",
+      "langit": [
+        "#8DB4D6",
+        "#F2A66B"
+      ],
+      "rumput": "#4E6B34",
+      "aksen": "#F0B35A"
+    },
+    "set_C_malam_biru": {
+      "navy": "#0A1424",
+      "es": "#CFE6F2",
+      "lampu": "#FFC86B",
+      "logam": "#8C6A4A",
+      "aksen_dingin": "#7FE3FF"
+    },
+    "set_D_kabut_gunung": {
+      "granit": "#9C9A92",
+      "hijau": "#4E7A3A",
+      "awan": "#E8EEF2",
+      "langit": "#5E8FC8",
+      "aksen": "#FFD08A"
+    }
+  },
+  "font": {
+    "A": "Marcellus + Hanken Grotesk 800",
+    "B": "Cormorant Garamond 600 + Figtree 800",
+    "C": "Instrument Serif + Onest 800",
+    "D": "Gloock + Schibsted Grotesk 800",
+    "lokal": "pustaka/mf/_inti/fonts.css",
+    "hindari": [
+      "Italiana",
+      "Aboreto",
+      "Federo",
+      "Della Respira",
+      "Rosarivo",
+      "Castoro",
+      "Sorts Mill Goudy",
+      "Gowun Batang",
+      "Zen Old Mincho"
+    ]
+  },
+  "durasi_target_detik": [
+    45,
+    60
+  ],
+  "kata_target": [
+    110,
+    140
+  ],
+  "kata_maks": 150,
+  "pauses": {
+    "default": 0.4,
+    "question": 0.5,
+    "scene_end": 0.6
+  },
+  "struktur": [
+    {
+      "bagian": "hook",
+      "detik": [
+        0,
+        2.5
+      ],
+      "isi": "kalimat_pembuka brand + \"Dulu sekali, ...\" di atas kamera rendah; TANPA hook teks, frame pertama langsung gambar"
+    },
+    {
+      "bagian": "bab_1_awal",
+      "detik": [
+        2.5,
+        14
+      ],
+      "isi": "kartu BAB I (lampau, sepia): dunia awal, mulai membangun/berlayar; crane reveal objek"
+    },
+    {
+      "bagian": "bab_2_masalah",
+      "detik": [
+        14,
+        28
+      ],
+      "isi": "kartu BAB II (lampau): rintangan/bencana/ditinggalkan; time-lapse, kabut/abu menebal"
+    },
+    {
+      "bagian": "bab_3_usaha",
+      "detik": [
+        28,
+        42
+      ],
+      "isi": "kartu BAB III: penemuan/pemugaran/rahasia teknik; dolly masuk + sinar-x"
+    },
+    {
+      "bagian": "bab_4_kini",
+      "detik": [
+        42,
+        58
+      ],
+      "isi": "kartu BAB IV (kini, warna penuh): apa yang tersisa sampai hari ini, kalimat penutup ala akhir dongeng; crane mundur cahaya emas, dip ke gelap"
+    }
+  ],
+  "hook": {
+    "pakai": false,
+    "catatan": "keputusan pemilik 8 Nov 2026: tanpa tulisan hook & tanpa kartu bab di video"
+  },
+  "intro_cover": null,
+  "cover": "latar bersih render3d --cover (SCENE.sampul) + judul cover.py oleh tim-sosmed; tidak ada still hook",
+  "snap_uji": [
+    0.3,
+    1.5,
+    6.0
+  ],
+  "music": "ambient",
+  "music_db": -22,
+  "duck_db": -10,
+  "sfx_auto": false,
+  "sfx_db": -10,
+  "catatan_sfx": "Maks 5 SFX: whoosh tipis -18 dB tiap ganti bab (di dip gelap), ding saat sinar-x. Musik ambient pelan.",
+  "elevenlabs": {
+    "model_id": "eleven_multilingual_v2",
+    "speed": 0.9,
+    "stability": 0.55,
+    "similarity_boost": 0.8,
+    "style": 0.4
+  },
+  "gemini_style": "Bacakan seperti pendongeng yang hangat bercerita sebelum tidur: tempo pelan, suara lembut tapi jelas, jeda panjang sebelum kata penanda waktu (dulu sekali, lalu suatu hari, sampai akhirnya, dan sekarang), sedikit berbisik di belokan cerita",
+  "edge_voice": "id-ID-ArdiNeural",
+  "edge_rate": "-6%",
+  "style_mesin": {
+    "bg": "#203556",
+    "accent": "#FFC27A",
+    "highlight": "#FFC27A",
+    "captionStyle": "text",
+    "captionFuture": "dim",
+    "captionSize": 60,
+    "captionMaxWords": 4,
+    "captionMaxChars": 26,
+    "captionBottom": 420,
+    "sourceBottom": 1660,
+    "watermark": "auto",
+    "pakai_bila": "window.MF_SUB_MESIN = true (caption build.py tampil, font Inter)"
+  },
+  "subtitle": "adegan: subtitle gaya MF digambar dari CUES dengan font MF (SCENE.sub); caption build.py disembunyikan",
+  "bab": {
+    "jumlah": [
+      3,
+      4
+    ],
+    "penanda_waktu": [
+      "Dulu sekali",
+      "Bertahun-tahun kemudian",
+      "Lalu suatu hari",
+      "Sampai akhirnya",
+      "Dan sekarang"
+    ],
+    "font_kartu": "Cormorant Garamond",
+    "masa": [
+      "lampau",
+      "kini"
+    ],
+    "kartu_tampil": false
+  },
+  "larangan_isi": "mode sejarah: tanpa tokoh/nama/dialog/perasaan karangan. mode cerita-rakyat: hanya isi versi legenda yang tercatat, selalu berbingkai konon/menurut cerita, fakta terpisah dan bersumber",
+  "mode": {
+    "otomatis": true,
+    "sejarah": "default",
+    "cerita-rakyat": {
+      "pemicu": "tema/topik menyebut legenda, cerita rakyat, mitos asal-usul, dongeng daerah, atau nama legenda",
+      "alur": "bab legenda (lampau, sepia, dibuka Konon/Menurut cerita rakyat) -> bab terakhir fakta (kini, warna penuh, sinar-x, sumber ilmiah)",
+      "tokoh": "boleh tokoh/dialog yang tercatat di satu versi legenda (sebut daerah), visual hanya siluet",
+      "lihat": "gaya.md bagian MODE CERITA RAKYAT"
+    }
+  }
+}

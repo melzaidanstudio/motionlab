@@ -1,0 +1,87 @@
+[
+ {
+  "folder": "01_pantes-outdoor-ac-niupin-angin-panas-ac-",
+  "file": "C:\\Users\\president\\Downloads\\Pantes outdoor AC niupin angin panas- AC nggak bikin dingin, dia mindahin panas dari kamarmu ke .mp4",
+  "durasi_detik": 81.34,
+  "lebar": 720,
+  "tinggi": 1280,
+  "fps": 30.0,
+  "ada_audio": true,
+  "potongan_shot": 29,
+  "waktu_potongan": [
+   3.97,
+   7.1,
+   9.37,
+   12.03,
+   14.13,
+   15.0,
+   16.53,
+   17.67,
+   19.67,
+   24.57,
+   27.7,
+   31.37,
+   34.57,
+   36.8,
+   39.77,
+   43.97,
+   47.03,
+   49.77,
+   51.03,
+   52.73,
+   58.5,
+   60.87,
+   62.5,
+   65.4,
+   67.0,
+   69.83,
+   71.2,
+   72.4,
+   76.63
+  ],
+  "rata_rata_detik_per_shot": 2.71,
+  "lembar": [
+   "lembar_01.jpg",
+   "lembar_02.jpg"
+  ],
+  "detik_per_tile": 1.5,
+  "lembar_potongan": "potongan.jpg",
+  "frame_penuh": [
+   "frame_1.jpg",
+   "frame_2.jpg",
+   "frame_3.jpg",
+   "frame_4.jpg"
+  ],
+  "palet": [
+   {
+    "hex": "#4E4848",
+    "porsi": 0.211
+   },
+   {
+    "hex": "#A09F9D",
+    "porsi": 0.205
+   },
+   {
+    "hex": "#757F71",
+    "porsi": 0.189
+   },
+   {
+    "hex": "#D3C7B5",
+    "porsi": 0.153
+   },
+   {
+    "hex": "#F0D9AD",
+    "porsi": 0.147
+   },
+   {
+    "hex": "#C2AE98",
+    "porsi": 0.096
+   }
+  ],
+  "bahasa": "id",
+  "jumlah_kata": 208,
+  "kata_per_detik_video": 2.56,
+  "kata_per_detik_bicara": 3.16,
+  "detik_pertama_bicara": 0.0
+ }
+]

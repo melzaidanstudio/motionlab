@@ -1,0 +1,38 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Edit",
+      "Write",
+      "Glob",
+      "Grep",
+      "Agent",
+      "Skill",
+      "Bash(node *)",
+      "Bash(python *)",
+      "Bash(ffmpeg *)",
+      "Bash(ffprobe *)",
+      "Bash(mkdir *)",
+      "Bash(cp *)",
+      "Bash(mv *)",
+      "Bash(ls *)",
+      "Bash(cat *)",
+      "Bash(head *)",
+      "Bash(tail *)",
+      "Bash(grep *)",
+      "Bash(find *)",
+      "Bash(echo *)",
+      "Bash(date *)",
+      "Bash(wc *)"
+    ],
+    "deny": [
+      "Read(./data/rahasia.json)",
+      "Read(data/rahasia.json)",
+      "Read(**/rahasia.json)",
+      "Bash(*rahasia*)",
+      "Bash(rm -rf *)"
+    ]
+  }
+}

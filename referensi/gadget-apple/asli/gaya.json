@@ -1,0 +1,682 @@
+{
+  "nama": "gadget-apple",
+  "julukan": "Gaya 4 - Bongkar sinematik (produk premium + potongan anatomi/x-ray)",
+  "sumber_video": [
+    "referensi/gadget-apple/_video/airpods.mp4",
+    "referensi/gadget-apple/_video/trackpad-macbook.mp4",
+    "referensi/gadget-apple/_video/layar-sentuh.mp4"
+  ],
+  "gaya_3d": "lembut",
+  "template": "templates/three/chair-example.html",
+  "catatan_template": "Salin chair-example (MeshStandard, NeutralToneMapping, Bokeh, blur gerak) lalu WAJIB terapkan 'upgrade_3d' di bawah. Jangan pakai toon-hud/OutlineEffect untuk gaya ini.",
+  "layout": "full",
+  "style": {
+    "bg": "#0E1114",
+    "accent": "#FFC94A",
+    "highlight": "#FFE08A",
+    "captionStyle": "text",
+    "captionFuture": "dim",
+    "captionSize": 64,
+    "captionMaxWords": 3,
+    "captionMaxChars": 30,
+    "captionBottom": 1440,
+    "sourceBottom": 420,
+    "watermark": "auto"
+  },
+  "overlay": {
+    "header": "tidak dipakai",
+    "kartu": "tidak dipakai (skema dipindah ke dalam dunia 3D sebagai x-ray/potongan)",
+    "stamp": "maks 1 per video, hanya untuk angka resmi (mis. '200 kali per detik') dengan baris sumber kecil di bawahnya",
+    "source": "hanya muncul di baris yang memuat klaim, pendek: 'Apple Newsroom, 2019'",
+    "disclaimer_kecil": [
+      "Ilustratif",
+      "Tidak sesuai skala",
+      "Diperbesar",
+      "Gerakan dilebih-lebihkan",
+      "Ilustrasi potongan",
+      "Warna diberi, aslinya tak terlihat"
+    ],
+    "watermark": "WAJIB (ikut gaya 2): style.watermark \"auto\" = nama akun jaditauaku (@jaditauaku dari brand.json) teks kanan bawah. Bonus opsional: grafir @jaditauaku di objek 3D."
+  },
+  "palet": {
+    "dunia_gelap": [
+      "#1D1C1D",
+      "#3E322C",
+      "#4E4641",
+      "#3D2314",
+      "#6C5F53",
+      "#A69681"
+    ],
+    "dunia_hangat_anatomi": [
+      "#543C38",
+      "#816059",
+      "#9A7A6F",
+      "#C2837B",
+      "#C19789",
+      "#D6C4B6"
+    ],
+    "energi_emas": "#FFC94A",
+    "sinyal_lawan_biru": "#4C8DFF",
+    "label_putih": "#FFFFFF",
+    "kotak_seleksi_biru": "#3B82F6",
+    "per_video": {
+      "airpods_anatomi": [
+        "#C5927F",
+        "#966D5F",
+        "#5E4941",
+        "#E0D5CF",
+        "#D7BAAF"
+      ],
+      "airpods_kabin": [
+        "#202021",
+        "#584F4A",
+        "#85827C",
+        "#A5BFDA",
+        "#87392C"
+      ],
+      "trackpad_meja_malam": [
+        "#1C1820",
+        "#46445B",
+        "#A58979",
+        "#707CA4",
+        "#030100"
+      ],
+      "trackpad_potongan_kayu": [
+        "#33251C",
+        "#4C443D",
+        "#1B100A",
+        "#877460"
+      ],
+      "trackpad_studio_abu": [
+        "#4C4845",
+        "#242120",
+        "#706B6A",
+        "#C7A985"
+      ],
+      "layar_void_gelap": [
+        "#0D1114",
+        "#202429",
+        "#13171C",
+        "#6D6152",
+        "#C1A58C"
+      ],
+      "layar_subpiksel_rgb": [
+        "#E2403A",
+        "#3FC25A",
+        "#3D6BE0"
+      ]
+    }
+  },
+  "upgrade_3d": {
+    "renderer": {
+      "toneMapping": "ACESFilmic atau AgX",
+      "toneMappingExposure": 1.0,
+      "shadowMap": "PCFSoftShadowMap",
+      "pixelRatio": 1
+    },
+    "environment": "PMREMGenerator + RoomEnvironment, scene.environment = env (refleksi wajib), scene.background tetap warna/gradasi gelap",
+    "material_plastik_glossy": {
+      "type": "MeshPhysicalMaterial",
+      "roughness": 0.3,
+      "clearcoat": 0.8,
+      "clearcoatRoughness": 0.15
+    },
+    "material_logam": {
+      "type": "MeshPhysicalMaterial",
+      "metalness": 1.0,
+      "roughness": 0.3,
+      "anisotropy": 0.6
+    },
+    "material_cangkang_xray": {
+      "type": "MeshPhysicalMaterial",
+      "transmission": 0.9,
+      "roughness": 0.35,
+      "thickness": 0.5,
+      "ior": 1.45,
+      "opacity_fallback": 0.25
+    },
+    "material_tembaga_kumparan": {
+      "color": "#B8693A",
+      "metalness": 1.0,
+      "roughness": 0.35,
+      "emissive_aktif": "#FFB347",
+      "emissiveIntensity_aktif": 3
+    },
+    "lampu": {
+      "key": "SpotLight #FFD9B0 intensitas tinggi, angle 0.5, penumbra 0.7, dari atas-samping 45 derajat, castShadow, shadow.radius 8",
+      "rim": "DirectionalLight #9DB8FF 0.6-0.9 dari belakang objek",
+      "ambient": "HemisphereLight 0.15-0.3 saja (gelap di luar kolam cahaya)"
+    },
+    "post": {
+      "bloom": {
+        "pass": "UnrealBloomPass",
+        "strength": 0.6,
+        "radius": 0.4,
+        "threshold": 0.85
+      },
+      "dof": {
+        "pass": "BokehPass",
+        "aperture_makro": 0.0015,
+        "aperture_lebar": 0.0004,
+        "maxblur": 0.012
+      },
+      "grain": 0.018,
+      "vignette": {
+        "offset": 0.9,
+        "darkness": 1.4,
+        "catatan": "layar gelap pakai darkness 1.6"
+      }
+    },
+    "kamera": {
+      "fov_produk": [
+        20,
+        28
+      ],
+      "fov_potongan_datar": [
+        10,
+        14
+      ],
+      "push_in_per_shot_persen": [
+        3,
+        8
+      ],
+      "elevasi_low_angle_derajat": [
+        5,
+        15
+      ],
+      "detik_per_shot": [
+        3.2,
+        5.5
+      ],
+      "fov_meja_produk": [
+        35,
+        45
+      ],
+      "fov_grid_miring": [
+        28,
+        35
+      ],
+      "potongan_datar": "OrthographicCamera atau fov 8-12 dari jauh",
+      "push_in_lambat": "1,5-3% skala per detik, easeInOutSine"
+    },
+    "geometri": "RoundedBoxGeometry radius 0.02-0.05, ExtrudeGeometry bevel, LatheGeometry untuk bentuk organik; detail mikro via CanvasTexture (sablon, barcode, QR, sekrup, nomor part)"
+  },
+  "durasi_target_detik": [
+    72,
+    88
+  ],
+  "durasi_referensi_detik": [
+    80.13,
+    90.37
+  ],
+  "kata_maks": 235,
+  "kata_target": [
+    195,
+    235
+  ],
+  "kata_per_detik_referensi": {
+    "video": 3.4,
+    "bicara": 4.0
+  },
+  "pauses": {
+    "default": 0.25,
+    "question": 0.4,
+    "scene_end": 0.2
+  },
+  "tail": 1.0,
+  "intro_cover": {
+    "layout": "bongkar",
+    "sec": 1.5,
+    "kicker": "KITA BONGKAR",
+    "arrow": "RAHASIANYA DI SINI",
+    "title_pola": "[Benda] [kerja]|**bukan karena**|**[asumsi]**",
+    "sticker_pola": "2 kata jawaban"
+  },
+  "struktur": [
+    {
+      "bagian": "kartu_judul_cover",
+      "detik": [
+        0,
+        1.5
+      ],
+      "isi": "intro_cover layout bongkar (wajib, ikut gaya 2)"
+    },
+    {
+      "bagian": "hook_paradoks",
+      "detik": [
+        1.5,
+        5.5
+      ],
+      "isi": "'Kamu tau ga, [benda] kamu bisa [efek], padahal [yang dikira terjadi] nggak ada.' (wajib, ikut gaya 2 + pola gadget-apple)"
+    },
+    {
+      "bagian": "pertanyaan_penonton",
+      "detik": [
+        5.5,
+        8
+      ],
+      "isi": "'Terus, [itu] apa / ke mana? Yuk, kita bongkar.'"
+    },
+    {
+      "bagian": "tesis_terbalik",
+      "detik": [
+        8,
+        13
+      ],
+      "isi": "'Itu bukan [A], itu [B] yang lagi pura-pura jadi [A].'"
+    },
+    {
+      "bagian": "bayangin",
+      "detik": [
+        12,
+        20
+      ],
+      "isi": "'Bayangin [situasi konkret sehari-hari]...' + fisika dasar satu kalimat"
+    },
+    {
+      "bagian": "mekanisme",
+      "detik": [
+        20,
+        45
+      ],
+      "isi": "komponen demi komponen dengan 'Terus,' / 'Pas ..., ...' + nama resmi 'X nyebut ini ___.'"
+    },
+    {
+      "bagian": "batasan",
+      "detik": [
+        45,
+        53
+      ],
+      "isi": "'Tapi ...' kondisi di mana sistem gagal/berhenti, kembali ke situasi 'bayangin'"
+    },
+    {
+      "bagian": "ini_juga_alasan",
+      "detik": [
+        53,
+        65
+      ],
+      "isi": "1-2 konsekuensi yang bisa dicek penonton, 'Ini juga alasan ...'"
+    },
+    {
+      "bagian": "coba_sendiri",
+      "detik": [
+        65,
+        72
+      ],
+      "isi": "'Di pengaturan/[tempat] ada ___, ...' (tindakan nyata)"
+    },
+    {
+      "bagian": "rumus_penutup",
+      "detik": [
+        72,
+        80
+      ],
+      "isi": "'Jadi kamu nggak pernah beneran [A]. Kamu [B], dan [C].'"
+    },
+    {
+      "bagian": "cta",
+      "detik": [
+        80,
+        86
+      ],
+      "isi": "kalimat_penutup brand.json atau 'kirim ke [orang spesifik yang ...]', kamera kembali ke shot pembuka (loop)"
+    }
+  ],
+  "music": null,
+  "music_db": -24,
+  "duck_db": -10,
+  "sfx_auto": true,
+  "sfx_db": -8,
+  "elevenlabs": {
+    "model_id": "eleven_multilingual_v2",
+    "speed": 1.08,
+    "stability": 0.4,
+    "similarity_boost": 0.8,
+    "style": 0.3
+  },
+  "gemini_style": "Bacakan seperti teman yang antusias menjelaskan rahasia gadget, tempo cepat dan rapat, ringan, jeda sangat pendek, intonasi naik di kata kunci",
+  "edge_voice": "id-ID-ArdiNeural",
+  "edge_rate": "+12%",
+  "cta": "lisan: 'kirim ke [orang spesifik]' atau kalimat_penutup brand; tanpa satire politik",
+  "elemen_wajib_dari_gaya_2": {
+    "sumber": "referensi/threads-dfacry/gaya.md + gaya.json",
+    "cover": {
+      "intro_cover": {
+        "layout": "bongkar",
+        "sec": 1.5,
+        "kicker": "KITA BONGKAR",
+        "arrow": "RAHASIANYA DI SINI",
+        "title_pola": "[Benda] [kerja]|**bukan karena**|**[asumsi]**",
+        "sticker_pola": "2 kata jawaban"
+      },
+      "latar": "window.renderCover() = shot x-ray/makro paling indah gaya gadget-apple (bukan alas hijau)",
+      "catatan": "cover tampil sebagai kartu judul 0-1,5 dtk dan dipakai sebagai cover Instagram (out/intro_cover.jpg)"
+    },
+    "hook": {
+      "detik": [
+        1.5,
+        9
+      ],
+      "pola": "setelah kartu judul: kalimat_pembuka brand 'Kamu tau ga?' menyatu dengan hook paradoks gadget-apple, lalu 'Terus, ... apa/ke mana? Yuk, kita bongkar.' (kalimat 'Yuk, kita bongkar' dari gaya 2 menandai akhir hook)",
+      "contoh": "Kamu tau ga, layar HP kamu nggak punya tombol, tapi jarimu yakin barusan neken sesuatu. Terus, yang kamu rasain itu apa? Yuk, kita bongkar."
+    },
+    "watermark": {
+      "style.watermark": "auto",
+      "akun": "@jaditauaku",
+      "nama_brand": "jaditauaku"
+    }
+  },
+  "analisis_detail": "referensi/gadget-apple/_detail/<video>/ (transisi_*.jpg, efek.jpg, crop_*.png, metrik.json, palet_per_shot.json, spektrum.png)",
+  "catatan_style": "Referensi: kata lampau abu-abu, kata aktif putih tebal, kata mendatang TIDAK tampil. Mesin belum bisa (lihat usulan_fitur_mesin); pendekatan terdekat: aktif emas pucat #FFE08A, mendatang redup.",
+  "usulan_fitur_mesin": [
+    "captionFuture: 'hide'",
+    "captionPast: 'dim' (putih 45%, berat 500)",
+    "captionOutline: 'none' + shadow 0 2px 8px rgba(0,0,0,.45)",
+    "captionFont: 'Plus Jakarta Sans'",
+    "captionKeyBox: 'select' (garis biru #3B82F6 atas-bawah + 2 titik pegangan)",
+    "captionAnchor: 'top' (baris pertama tetap di y=375)",
+    "loudnorm -14 LUFS di mux"
+  ],
+  "level": {
+    "hitam_p1": {
+      "airpods_anatomi": 50,
+      "trackpad": [
+        0,
+        12
+      ],
+      "layar": 12
+    },
+    "putih_p99": [
+      200,
+      240
+    ],
+    "catatan": "hitam layar diangkat ke ~#0C0F12 (bukan 0), highlight jarang clip: pakai ACES/AgX + exposure 0.9-1.0",
+    "vinyet_sudut_per_tengah": {
+      "airpods": 0.6,
+      "trackpad": 0.5,
+      "layar": [
+        0.2,
+        0.4
+      ]
+    },
+    "grain": "hampir nol (std <1,5 level); pakai 0.015-0.02 atau mati",
+    "chromatic_aberration": "tidak terlihat; jangan dipakai"
+  },
+  "transisi": {
+    "cut_keras": {
+      "porsi": "~45%",
+      "kapan": "suku kata pertama kalimat baru"
+    },
+    "whip_slide_horizontal": {
+      "frame": "2-4 @30fps",
+      "blur": "arah gerak, kuat",
+      "landing": "easeOutExpo 0.3-0.5 dtk",
+      "kapan": "perbandingan A/B (jari vs pulpen)"
+    },
+    "whip_vertikal": {
+      "frame": 2,
+      "landing": "easeOutCubic 0.5-1.0 dtk"
+    },
+    "zoom_through": {
+      "akselerasi": "0.4-0.6 dtk easeInCubic",
+      "cut": "di puncak kecepatan (1 frame blur)",
+      "landing": "easeOutCubic 0.3-0.5 dtk",
+      "kapan": "masuk ke dalam benda/layar"
+    },
+    "defocus_cut": {
+      "frame_blur": "1-3",
+      "lanjut": "tarik mundur cepat easeOutCubic 0.5 dtk"
+    },
+    "dissolve_blur": {
+      "frame": "8-10 (0.27-0.33 dtk)",
+      "kapan": "pindah dunia (kabin ke telinga, wol ke jari)"
+    },
+    "match_cut_material": {
+      "frame": "0-3",
+      "kapan": "solid <-> x-ray, framing sama"
+    },
+    "slide_in_objek": {
+      "durasi": "0.35-0.45 dtk easeOutCubic",
+      "kapan": "HP/kartu UI masuk dari bawah/kanan"
+    },
+    "punch_in": {
+      "skala": "+10-20%",
+      "kapan": "kalimat kunci dalam shot yang sama"
+    },
+    "insert_kilat": {
+      "durasi": "0.45 dtk",
+      "kapan": "kata benda konkret di hook"
+    },
+    "tarik_mundur_reveal": {
+      "durasi": "0.5-0.8 dtk easeOutCubic",
+      "kapan": "dari makro ke konteks (grid -> HP, potongan -> HP di Instagram)"
+    },
+    "loop": "frame terakhir dipotong ke frame pembuka"
+  },
+  "sfx": {
+    "musik": "tidak ada",
+    "impact_rendah": "sub <150 Hz di akhir hook dan saat reveal (gap ref: -11 s/d -25 dBFS RMS)",
+    "whoosh": "udara 4-7 kHz di whip/zoom-through",
+    "klik_haptik": "klik pendek untuk tombol/sentakan",
+    "loudness": "-14 LUFS terintegrasi, LRA ~2 LU, true peak -1 dBTP"
+  },
+  "tipografi_1080": {
+    "caption": {
+      "font": "Plus Jakarta Sans/Google Sans (cadangan Inter)",
+      "ukuran_px": 64,
+      "line_height_px": 84,
+      "aktif": "700 #FFFFFF",
+      "lampau": "500 #FFFFFF 45%",
+      "posisi_y_blok": [
+        312,
+        480
+      ],
+      "lebar_maks_px": 780,
+      "bayangan": "0 2px 8px rgba(0,0,0,.45)"
+    },
+    "kotak_kunci": {
+      "garis": "#3B82F6 2.5px atas+bawah, padding 6px",
+      "titik": "r 8px #3B82F6 stroke putih 2px, kiri-atas & kanan-bawah",
+      "frekuensi": "1 kata per kalimat"
+    },
+    "label": {
+      "ukuran_px": 31,
+      "berat": 800,
+      "kapital": true,
+      "tracking_px": 0.5,
+      "warna": "#FFFFFF",
+      "outline": "2px rgba(15,15,15,.7)",
+      "garis_penunjuk": "2px #FFFFFF 90%",
+      "titik_ujung_px": 6
+    },
+    "label_sumber": {
+      "istilah": "40px 700 #FFFFFF",
+      "sumber": "28px 500 #C9CDD3"
+    },
+    "angka_besar": {
+      "ukuran_px": [
+        105,
+        120
+      ],
+      "berat": 800,
+      "satuan": "30px 600",
+      "sumber": "22px 500 #A9AEB6"
+    },
+    "angka_mono": {
+      "font": "JetBrains Mono/IBM Plex Mono",
+      "ukuran_px": 32,
+      "warna": "#C9CED6"
+    },
+    "disclaimer": {
+      "ukuran_px": 23,
+      "berat": 500,
+      "warna": "rgba(255,255,255,.85)",
+      "x": 60
+    },
+    "grafik_hud": {
+      "garis": "2px #FFFFFF 85%",
+      "ambang": "putus-putus 8/6",
+      "kurva": "#FFC94A 3px",
+      "teks": "28px 700"
+    }
+  },
+  "catatan_music": "referensi tanpa musik (jeda turun ke -46 s/d -57 dBFS). Biarkan 'music' kosong; kalau pemilik ingin musik, pakai 'ambient' di -24 dB.",
+  "pelajaran_uji_1": {
+    "sumber": "konten/2026-10-30_kartu-emoney-tanpa-baterai, dinilai pemilik visual kurang (2026-10-30)",
+    "isi_frame_min_persen": 80,
+    "kosong_maks_persen": 20,
+    "detail": "InstancedMesh ratusan-ribuan elemen kecil + CanvasTexture pola + bump/normal prosedural; >=3 skala detail per frame",
+    "larangan_properti_mainan": true,
+    "energi": "puluhan busur tipis 1-3 px berderet dengan kilau berjalan, bukan cincin tebal",
+    "warna": "satu warna dominan kuat per topik, latar ~#0A0C0E, kurangi fog",
+    "panggung_rumah_min_persen_durasi": 60,
+    "set_tambahan_maks": 3,
+    "topik": "benda dengan isi berlapis",
+    "captionMaxWords": 3,
+    "cek_contact_sheet": [
+      "tidak ada frame >50% kosong",
+      "setiap frame ada detail mikro",
+      "panggung rumah berulang",
+      "tanpa properti mainan"
+    ]
+  },
+  "resep_tangan": {
+    "sumber": "analisis jari token (gaya 6, referensi/token-listrik) + jari layar sentuh; bahan pembanding _detail/token-listrik/; ini versi PBR/dunia gelap",
+    "aturan_framing": [
+      "hanya telunjuk + ujung ibu jari + buku jari mengepal; telapak/pergelangan/lengan di luar frame",
+      "diagonal 20-35 derajat, masuk dari tepi kanan/bawah, ujung di sepertiga kiri/atas",
+      "CU: jari 45-65% diagonal frame, fov 25-30, fokus di ujung (aperture .0008)",
+      "hindari genggaman 5 jari; pakai menunjuk/menekan/mencubit atau sarung rajut",
+      "tangan utuh hanya figur datar kecil (~25% tinggi frame) di WS"
+    ],
+    "geometri": {
+      "tipe": "SkinnedMesh prosedural 96 cincin x 32 radial",
+      "penampang_elips": [
+        1.0,
+        0.86
+      ],
+      "panjang_ruas_W": {
+        "proksimal": 2.3,
+        "tengah": 1.4,
+        "distal": 1.0
+      },
+      "profil_radius": {
+        "0": 1.0,
+        "0.48": 0.93,
+        "0.78": 0.86,
+        "1": 0.8
+      },
+      "ujung": "setengah elipsoid 0.55W",
+      "tonjolan_sendi": 0.04,
+      "bantalan_distal": 0.06,
+      "bone": [
+        "MCP@0",
+        "PIP@0.48",
+        "DIP@0.78",
+        "tip"
+      ],
+      "blend_bobot": 0.05
+    },
+    "kuku": {
+      "panjang_rel_distal": 0.55,
+      "lebar_W": 0.72,
+      "radius_sudut": 0.35,
+      "offset_W": 0.012,
+      "tepi_bebas_W": 0.05,
+      "material": {
+        "type": "MeshPhysicalMaterial",
+        "color": "#F2D2C4",
+        "roughness": 0.25,
+        "clearcoat": 0.8,
+        "clearcoatRoughness": 0.1
+      }
+    },
+    "kulit_pbr": {
+      "type": "MeshPhysicalMaterial",
+      "color": "#D9A48A",
+      "roughness": 0.55,
+      "sheen": 0.35,
+      "sheenColor": "#FFD6C2",
+      "sheenRoughness": 0.5,
+      "clearcoat": 0.06,
+      "sss_palsu": "wrap (NdotL+.45)/1.45; terminator #E0705A*pow(1-|NdotL|,3)*.18; rim pow(1-NdotV,3)*.25",
+      "jangan": "transmission/thickness (hasil seperti jeli)"
+    },
+    "tekstur": {
+      "ukuran": [
+        1024,
+        256
+      ],
+      "kerut_PIP": {
+        "u": [
+          0.46,
+          0.5
+        ],
+        "garis": 3
+      },
+      "kerut_DIP": {
+        "u": [
+          0.76,
+          0.79
+        ],
+        "garis": 2
+      },
+      "sisi": "atas saja v .15-.35",
+      "warna_kerut": "#9E6A55 alpha .6 lebar 2px",
+      "bumpScale": 0.5,
+      "rona_merah": "#E3998A 25% di ujung dan buku jari"
+    },
+    "pose_derajat_MCP_PIP_DIP": {
+      "menunjuk": [
+        10,
+        12,
+        8
+      ],
+      "tekan": [
+        14,
+        20,
+        -4
+      ],
+      "angkat": [
+        8,
+        10,
+        10
+      ],
+      "jari_lain_mengepal": [
+        75,
+        95,
+        50
+      ]
+    },
+    "pergelangan": "pivot di luar frame 1.6 panjang jari di belakang pangkal, putar +-3 derajat",
+    "timing": {
+      "siklus_ketuk_dtk": [
+        0.33,
+        0.4
+      ],
+      "turun_frame": 4,
+      "tahan_frame": [
+        2,
+        3
+      ],
+      "angkat_frame": [
+        4,
+        5
+      ],
+      "tinggi_angkat_frame_pct": 3,
+      "masuk": "0.5 dtk easeOutCubic",
+      "keluar": "0.6 dtk easeInCubic",
+      "sinkron": "T('tik') / kata aksi; LED+SFX di frame kontak"
+    },
+    "kontak": {
+      "bayangan": "sprite radial lebar 1.2W, opacity lerp(.15,.5) mendekat",
+      "tombol_turun_pct": [
+        2,
+        3
+      ],
+      "clamp_tembus": true,
+      "squash_tip_y": 0.94
+    }
+  },
+  "dunia_terang": "gaya 6 (referensi/token-listrik)"
+}

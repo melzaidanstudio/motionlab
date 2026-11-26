@@ -1,0 +1,113 @@
+{
+  "nama": "mf-tubuh-anime",
+  "julukan": "Motion Format - Tubuh Manusia Anime (organ dilukis kode, langit senja, tanpa wajah)",
+  "sumber": "Resep Gaya Motion Format v2 (kelas berbayar, pakai pribadi, jangan dibagikan): tubuh-anime",
+  "gaya_3d": "mf-2d",
+  "template": "pustaka/mf/tubuh-anime.html",
+  "mesin": {
+    "core": "pustaka/mf/_2d/core.js (MF2D.boot: window.ready, renderFrame(t,fps), CUES, SFX, renderCover)",
+    "pasang": "python pustaka/mf/_2d/pasang_2d.py konten/<ep>/scenes --gaya tubuh-anime",
+    "contoh": ["pustaka/mf/contoh/tubuh-anime.mp4", "pustaka/mf/contoh/tubuh-anime.jpg"],
+    "buat_contoh": "python pustaka/mf/_2d/buat_contoh_2d.py --gaya tubuh-anime --hook clean --still 5.6",
+    "pustaka_lokal": ["_2d/gsap.min.js (3.12.5)", "_2d/three-r128.min.js", "_2d/fonts/fonts.css"],
+    "detik_per_frame": 0.1,
+    "subtitle": "adegan (pil gelap MF dari CUES); caption build.py disembunyikan"
+  },
+  "catatan_template": "canvas 2D: kuas organ() 5+ nada (pita cel, rim peach, pantulan hangat), garis tepi #4A1034 tebal-tipis, langit senja + awanSprite 3 lapis, partikel aliran, kamera tabel KAM close-up -> tarik mundur. Jangan campur dengan gaya 4 (3D PBR).",
+  "layout": "full",
+  "style": {
+    "bg": "#2A1A5C", "accent": "#FFD27A", "highlight": "#FFD27A",
+    "captionStyle": "text", "captionSize": 8, "captionBottom": -900,
+    "sourceBottom": 300, "watermark": "auto"
+  },
+  "style_alternatif_mesin": {
+    "pakai_bila": "STUDIO.subtitle = 'mesin' (subtitle adegan dimatikan, caption build.py tampil)",
+    "bg": "#2A1A5C", "accent": "#FFD27A", "highlight": "#FFD27A",
+    "captionStyle": "text", "captionSize": 54, "captionMaxWords": 4, "captionMaxChars": 26,
+    "captionBottom": 400, "sourceBottom": 300, "watermark": "auto"
+  },
+  "overlay": {
+    "header": "tidak dipakai", "kartu": "tidak dipakai", "shade": "JANGAN (menutup teks adegan)",
+    "subtitle": "pil rgba(36,10,46,.78) bingkai peach, Murecho 800 54px, maks 4 kata, y .775, kunci #FFD27A, kata belum diucapkan redup",
+    "label": "pil gelap Murecho 800 46px + titik warna + garis putih ke titik organ, maks 3, di celah kosong di atas organ",
+    "zona_organ_maks_y": 1420
+  },
+  "palet": {
+    "langit": ["#120D36", "#2A2270", "#563A96", "#9A58A6", "#E07F9C", "#FFB289", "#FFDCAE"],
+    "awan_dekat": ["#FFF0D6", "#F7AAB4", "#9A78C4"], "awan_jauh": ["#FFC8BC", "#C47AA8", "#5A429A"],
+    "garis_tepi": "#4A1034", "rim": "#FFE4C4", "pantulan": "#FF9878",
+    "organ": {
+      "paru_lambung": ["#FFC1C9", "#F27393", "#B8406E", "#922F6C", "#4E1248"],
+      "jantung_otot": ["#F46A70", "#CF3446", "#9A1A3C", "#7A0F36", "#3C0626"],
+      "vena": ["#8384F2", "#4B47C4", "#28237F", "#2A2384", "#181255"],
+      "lemak": ["#FFF2B8", "#F1C35C", "#C98C34", "#C27A30", "#8A4C20"],
+      "tulang_rawan": ["#FFE6EA", "#F2B2C2", "#CF7C9C", "#A25486", "#5E2A62"]
+    },
+    "partikel": {"udara_masuk": "rgb(160,236,255)", "udara_keluar": "rgb(255,200,150)"},
+    "aksen": "#FFD27A", "teks": "#FFF6EE"
+  },
+  "varian": {
+    "A_senja": {"aksen": "#FFD27A", "font": ["RocknRoll One", "Murecho"], "cocok": "jantung, lambung, paru, kulit"},
+    "B_malam_berbintang": {"langit": ["#070B2C", "#16205E", "#3A2F86", "#7B4A9E", "#D0739A", "#FFAE86"], "aksen": ["#FFD36A", "#9FD2FF"], "font": ["Dela Gothic One", "Zen Maru Gothic"], "cocok": "mata, otak, telinga"},
+    "C_fajar_lembut": {"langit": ["#2B2A5E", "#5B6FB0", "#9FC6D8", "#FFE0C8", "#FFF3E2"], "aksen": "#7FF0D2", "font": ["Mochiy Pop One", "M PLUS Rounded 1c"], "cocok": "gigi, tulang, rambut, sel"}
+  },
+  "durasi_target_detik": [45, 60],
+  "kata_maks": 155,
+  "kata_target": [110, 150],
+  "kata_per_detik": 2.6,
+  "pauses": {"default": 0.3, "question": 0.45, "scene_end": 0.2},
+  "tail": 1.2,
+  "intro_cover": "TIDAK DIPAKAI (diganti hook beranimasi)",
+  "hook": {
+    "pustaka": "pustaka/hook (lewat STUDIO.hook di adegan pertama)",
+    "gaya_disarankan": ["clean", "editorial"],
+    "contoh": {"gaya": "clean", "baris": "Paru-parumu|**nggak kosong**", "kicker": "KITA BONGKAR"},
+    "tahan": "kosongkan: core.js mencari 'bongkar' di semua baris CUES",
+    "judul_gaya_setelah_hook": "judul RocknRoll masuk +-3,3 dtk (setelah hook keluar)"
+  },
+  "elemen_wajib_studio": {
+    "hook_kalimat": "Kamu tau ga? [organ]-mu [fakta pembalik asumsi]. [Pertanyaan]? Yuk, kita bongkar.",
+    "watermark": {"style.watermark": "auto", "akun": "@jaditauaku"},
+    "cover": "pustaka/hook/ambil_cover.py (puncak hook; --t bila organ masih kabur)",
+    "sumber": "source per adegan (sourceBottom 300) atau #src per baris di adegan"
+  },
+  "struktur": [
+    {"bagian": "hook", "detik": [0, 2.5], "isi": "Kamu tau ga? + fakta pembalik", "kamera": "close-up dinding organ skala 3.2"},
+    {"bagian": "pertanyaan_bongkar", "detik": [2.5, 6], "isi": "Kok bisa? Yuk, kita bongkar.", "kamera": "tarik mundur 3 dtk ke organ utuh"},
+    {"bagian": "kenalan_bagian", "detik": [6, 14], "isi": "2-4 label bergiliran"},
+    {"bagian": "masuk_ke_dalam", "detik": [14, 28], "isi": "zoom menembus ke jaringan, partikel"},
+    {"bagian": "inti_jawaban", "detik": [28, 42], "isi": "proses utama + angka besar menghitung"},
+    {"bagian": "rangkuman", "detik": [42, 50], "isi": "Jadi [organ] bukan A, tapi B."},
+    {"bagian": "penutup_seri", "detik": [50, 56], "isi": "nama organ + Seri · Part N + @jaditauaku"}
+  ],
+  "transisi": {"utama": "zoom menembus (campur 2 adegan 0.4-0.8 dtk)", "lain": ["ikuti aliran", "match cut penampang-organ", "tarik jauh"], "dilarang": "potong keras, kilatan putih"},
+  "tanda_tangan_gerak": "close-up dinding organ -> tarik mundur mulus ke organ utuh yang bernapas/berdenyut",
+  "music": "ambient",
+  "music_db": -16,
+  "duck_db": -8,
+  "catatan_music": "piano lembut + strings + pad +-70 BPM tanpa vokal; pakai --music file bebas royalti bila ada",
+  "sfx_auto": false,
+  "sfx_db": -12,
+  "sfx": {"zoom_menembus": "whoosh -14", "judul_organ": "ding -14", "setelah_bongkar": "impact -10 (cek tidak dobel dengan hook)", "angka_menghitung": "tick -12", "maks": 5},
+  "loudness_lufs": -14,
+  "elevenlabs": {"model_id": "eleven_multilingual_v2", "speed": 1.0, "stability": 0.45, "similarity_boost": 0.8, "style": 0.3},
+  "gemini_style": "Bacakan seperti pencerita sains yang ramah dan kagum, tenang dan jelas, jeda singkat sebelum fakta penting",
+  "edge_voice": "id-ID-ArdiNeural",
+  "edge_rate": "+5%",
+  "cta": "tanpa CTA lisan (kecuali pesanan); penutup seri + CTA di caption IG",
+  "tipografi_1080": {
+    "judul": "RocknRoll One 138-150px, gradasi #FFFFFF->#FFF3E4->#FFC39E, bayangan 0 6px 0 ungu + pendar peach",
+    "chip": "Murecho 800 50px, pil rgba(40,12,52,.66) bingkai peach, kunci 900 #FFD27A",
+    "label": "Murecho 800 46px (min 44)",
+    "subtitle": "Murecho 800 54px pil gelap y .775"
+  },
+  "gambar_uji_detik": [0.3, 1.5, 5],
+  "usulan_fitur_mesin": ["captionStyle 'none' resmi di frame.html", "tipe SFX shimmer dan heartbeat"],
+  "larangan": [
+    "judul/label contoh MF persis (PARU-PARU, trakea/bronkus/lobus atas) sebagai video jadi",
+    "nama Motion Format / @motionformat / 'Seri Tubuh Manusia' mereka",
+    "organ berwajah/chibi, darah, luka, klaim medis",
+    "angka tanpa sumber yang bisa dibuka",
+    "membagikan templat/resep keluar komputer pemilik"
+  ]
+}

@@ -1,0 +1,181 @@
+{
+  "nama": "mf-promo-produk",
+  "julukan": "Motion Format - Promo Produk & Iklan (2.5D: produk berbintang, cahaya bercerita, harga turun, jari mengetuk)",
+  "sumber": "Resep Gaya Motion Format (kelas berbayar, pakai pribadi)",
+  "gaya_3d": "mf",
+  "template": "pustaka/mf/promo-produk.html",
+  "catatan_template": "Salin pustaka/mf/promo-produk.html ke scenes/<id>.html DAN pustaka/mf/_inti/ ke scenes/_inti/. Produk baru = ubah BAGIAN 1 (MEREK, TEKS, PRODUK, PENAWARAN, LATAR, WAKTU) + variabel CSS. Foto: scenes/assets/gambar/produk.png + logo.png. Angka contoh (rating, terjual, harga) FIKTIF: wajib diganti data klien atau dihapus.",
+  "contoh": [
+    "pustaka/mf/contoh/promo-produk.mp4",
+    "pustaka/mf/contoh/promo-produk.jpg"
+  ],
+  "pemakaian": "hanya konten bersponsor/endorse UMKM, promo produk/kelas pemilik, pengumuman; tandai iklan di caption",
+  "layout": "full",
+  "style": {
+    "bg": "#2A1A12",
+    "accent": "#E2913A",
+    "highlight": "#FFD08A",
+    "captionStyle": "bg",
+    "captionFuture": "dim",
+    "captionSize": 8,
+    "captionMaxWords": 3,
+    "captionMaxChars": 20,
+    "captionBottom": -900,
+    "sourceBottom": 1660,
+    "watermark": "auto"
+  },
+  "catatan_style": "Resep: tanpa VO subtitle mati (teks kinetik di adegan = pesan); dengan VO pil gelap y .80, maks 3 kata, kunci = nama produk & angka harga. captionStyle 'bg' = pendekatan pil build.py; highlight emas brand.",
+  "palet": {
+    "hangat_lokal": {
+      "tua": "#2A1A12",
+      "krem": "#F8EBD8",
+      "aksen": "#E2913A",
+      "aksen2": "#3E6B4A",
+      "emas": "#FFD08A",
+      "coret": "#C0392B",
+      "masalah_dingin": [
+        "#10171E",
+        "#27333E"
+      ]
+    },
+    "bersih_premium": {
+      "latar": "#F4F1EC",
+      "tinta": "#1D1D1F",
+      "perak": "#C9CCD1",
+      "aksen": "warna brand"
+    },
+    "pop_berani": {
+      "kuning": "#FFE14D",
+      "magenta": "#FF3D7F",
+      "biru": "#2D5BFF",
+      "hitam": "#141414"
+    }
+  },
+  "font": {
+    "hangat_lokal": "Caprasimo + Plus Jakarta Sans 500-800",
+    "bersih_premium": "Instrument Serif + Onest",
+    "pop_berani": "Bagel Fat One + Sofia Sans Extra Condensed",
+    "lokal": "pustaka/mf/_inti/fonts.css"
+  },
+  "durasi_target_detik": [
+    10,
+    30
+  ],
+  "kata_maks": 60,
+  "vo": "default tanpa VO (musik + SFX); dengan VO kalimat <= 8 kata, ramah-yakin",
+  "pauses": {
+    "default": 0.25,
+    "question": 0.35,
+    "scene_end": 0.2
+  },
+  "struktur": [
+    {
+      "bagian": "hook",
+      "detik": [
+        0,
+        2
+      ],
+      "isi": "masalah/pertanyaan/angka diskon; kata pertama <= 0.1 dtk; hook studio ATAU teks kinetik MF (jangan dobel)"
+    },
+    {
+      "bagian": "buka",
+      "detik": [
+        2,
+        3
+      ],
+      "isi": "tarik mundur + blur, cahaya hangat masuk"
+    },
+    {
+      "bagian": "produk",
+      "detik": [
+        3,
+        9
+      ],
+      "isi": "putar 2.5D, nama 2 baris, 2 label"
+    },
+    {
+      "bagian": "keunggulan",
+      "detik": [
+        9,
+        15
+      ],
+      "isi": "3 keunggulan, satu kata besar per ketukan"
+    },
+    {
+      "bagian": "bukti",
+      "detik": [
+        15,
+        20
+      ],
+      "isi": "rating/kutipan ASLI, rentang tenang"
+    },
+    {
+      "bagian": "penawaran",
+      "detik": [
+        20,
+        25
+      ],
+      "isi": "coret, hitung turun, lencana (hanya data klien)"
+    },
+    {
+      "bagian": "cta",
+      "detik": [
+        25,
+        30
+      ],
+      "isi": "HP naik, jari mengetuk, logo + handle"
+    }
+  ],
+  "hook": {
+    "pustaka": "pustaka/hook/",
+    "gaya_disarankan": [
+      "bold",
+      "komik",
+      "glass"
+    ],
+    "posisi": "atas"
+  },
+  "intro_cover": null,
+  "cover": "still puncak hook atau render3d --cover (SCENE.sampul = produk utuh cahaya hangat)",
+  "snap_uji": [
+    0.3,
+    1.0,
+    3.5
+  ],
+  "music": "ambient",
+  "music_db": -16,
+  "duck_db": -10,
+  "sfx_auto": false,
+  "sfx_db": -8,
+  "catatan_sfx": "SCENE.SFX: pop (cipratan es), whoosh (tarik kamera), snip (harga dicoret), tick (hitung turun), ding (jari mengetuk). Satu bunyi per momen, maks satu tiap 1,5 dtk. Hangat lokal = gitar akustik/lo-fi 90-105 BPM; premium = piano/ambient; pop = funk ringan dengan drop di penawaran. build.py hanya menerima 'ambient' (bed sintetis) atau path file musik: taruh file musik berlisensi di folder episode lalu isi path-nya.",
+  "elevenlabs": {
+    "model_id": "eleven_multilingual_v2",
+    "speed": 1.05,
+    "stability": 0.45,
+    "similarity_boost": 0.8,
+    "style": 0.35
+  },
+  "gemini_style": "Bacakan ramah dan yakin seperti iklan UMKM, kalimat pendek, sedikit bersemangat di harga dan ajakan",
+  "edge_voice": "id-ID-GadisNeural",
+  "edge_rate": "+5%",
+  "larangan": [
+    "angka/rating/testimoni karangan",
+    "merek & kalimat contoh kelas (Kopi Teras)",
+    "logo platform asli (IG/TikTok/GoFood)"
+  ],
+  "style_mesin": {
+    "bg": "#2A1A12",
+    "accent": "#E2913A",
+    "highlight": "#FFD08A",
+    "captionStyle": "bg",
+    "captionFuture": "dim",
+    "captionSize": 56,
+    "captionMaxWords": 3,
+    "captionMaxChars": 20,
+    "captionBottom": 400,
+    "sourceBottom": 1660,
+    "watermark": "auto",
+    "pakai_bila": "window.MF_SUB_MESIN = true (caption build.py tampil, font Inter)"
+  },
+  "subtitle": "adegan: subtitle gaya MF digambar dari CUES dengan font MF (SCENE.sub); caption build.py disembunyikan"
+}

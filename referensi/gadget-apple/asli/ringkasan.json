@@ -1,0 +1,218 @@
+[
+ {
+  "folder": "01_airpods",
+  "file": "referensi\\gadget-apple\\_video\\airpods.mp4",
+  "durasi_detik": 90.37,
+  "lebar": 720,
+  "tinggi": 1280,
+  "fps": 30.0,
+  "ada_audio": true,
+  "potongan_shot": 15,
+  "waktu_potongan": [
+   0.97,
+   12.3,
+   20.33,
+   25.57,
+   27.63,
+   45.6,
+   49.57,
+   54.0,
+   58.8,
+   63.4,
+   66.67,
+   71.9,
+   78.1,
+   86.7,
+   90.0
+  ],
+  "rata_rata_detik_per_shot": 5.65,
+  "lembar": [
+   "lembar_01.jpg",
+   "lembar_02.jpg"
+  ],
+  "detik_per_tile": 1.5,
+  "lembar_potongan": "potongan.jpg",
+  "frame_penuh": [
+   "frame_1.jpg",
+   "frame_2.jpg",
+   "frame_3.jpg",
+   "frame_4.jpg"
+  ],
+  "palet": [
+   {
+    "hex": "#543C38",
+    "porsi": 0.236
+   },
+   {
+    "hex": "#816059",
+    "porsi": 0.221
+   },
+   {
+    "hex": "#C19789",
+    "porsi": 0.15
+   },
+   {
+    "hex": "#C2837B",
+    "porsi": 0.147
+   },
+   {
+    "hex": "#9A7A6F",
+    "porsi": 0.145
+   },
+   {
+    "hex": "#D6C4B6",
+    "porsi": 0.101
+   }
+  ],
+  "bahasa": "id",
+  "jumlah_kata": 309,
+  "kata_per_detik_video": 3.42,
+  "kata_per_detik_bicara": 3.99,
+  "detik_pertama_bicara": 0.0
+ },
+ {
+  "folder": "02_layar-sentuh",
+  "file": "referensi\\gadget-apple\\_video\\layar-sentuh.mp4",
+  "durasi_detik": 80.13,
+  "lebar": 720,
+  "tinggi": 1280,
+  "fps": 30.0,
+  "ada_audio": true,
+  "potongan_shot": 14,
+  "waktu_potongan": [
+   12.03,
+   14.23,
+   21.6,
+   26.63,
+   36.57,
+   40.53,
+   47.7,
+   52.1,
+   62.87,
+   68.6,
+   69.6,
+   70.43,
+   76.13,
+   79.93
+  ],
+  "rata_rata_detik_per_shot": 5.34,
+  "lembar": [
+   "lembar_01.jpg",
+   "lembar_02.jpg"
+  ],
+  "detik_per_tile": 1.5,
+  "lembar_potongan": "potongan.jpg",
+  "frame_penuh": [
+   "frame_1.jpg",
+   "frame_2.jpg",
+   "frame_3.jpg",
+   "frame_4.jpg"
+  ],
+  "palet": [
+   {
+    "hex": "#131619",
+    "porsi": 0.201
+   },
+   {
+    "hex": "#0E1113",
+    "porsi": 0.198
+   },
+   {
+    "hex": "#474A47",
+    "porsi": 0.171
+   },
+   {
+    "hex": "#25272A",
+    "porsi": 0.166
+   },
+   {
+    "hex": "#0B0F11",
+    "porsi": 0.164
+   },
+   {
+    "hex": "#8D8E7A",
+    "porsi": 0.099
+   }
+  ],
+  "bahasa": "id",
+  "jumlah_kata": 271,
+  "kata_per_detik_video": 3.38,
+  "kata_per_detik_bicara": 3.88,
+  "detik_pertama_bicara": 0.0
+ },
+ {
+  "folder": "03_trackpad-macbook",
+  "file": "referensi\\gadget-apple\\_video\\trackpad-macbook.mp4",
+  "durasi_detik": 82.71,
+  "lebar": 720,
+  "tinggi": 1280,
+  "fps": 30.0,
+  "ada_audio": true,
+  "potongan_shot": 19,
+  "waktu_potongan": [
+   3.7,
+   5.43,
+   9.8,
+   13.77,
+   22.13,
+   26.3,
+   30.53,
+   33.77,
+   35.77,
+   42.63,
+   44.83,
+   53.17,
+   56.73,
+   61.63,
+   66.17,
+   68.77,
+   71.3,
+   72.9,
+   82.33
+  ],
+  "rata_rata_detik_per_shot": 4.14,
+  "lembar": [
+   "lembar_01.jpg",
+   "lembar_02.jpg"
+  ],
+  "detik_per_tile": 1.5,
+  "lembar_potongan": "potongan.jpg",
+  "frame_penuh": [
+   "frame_1.jpg",
+   "frame_2.jpg",
+   "frame_3.jpg",
+   "frame_4.jpg"
+  ],
+  "palet": [
+   {
+    "hex": "#4E4641",
+    "porsi": 0.213
+   },
+   {
+    "hex": "#1D1C1D",
+    "porsi": 0.197
+   },
+   {
+    "hex": "#3E322C",
+    "porsi": 0.191
+   },
+   {
+    "hex": "#6C5F53",
+    "porsi": 0.156
+   },
+   {
+    "hex": "#3D2314",
+    "porsi": 0.137
+   },
+   {
+    "hex": "#A69681",
+    "porsi": 0.106
+   }
+  ],
+  "bahasa": "id",
+  "jumlah_kata": 277,
+  "kata_per_detik_video": 3.35,
+  "kata_per_detik_bicara": 4.0,
+  "detik_pertama_bicara": 0.0
+ }
+]

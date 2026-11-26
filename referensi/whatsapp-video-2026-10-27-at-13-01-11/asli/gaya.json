@@ -1,0 +1,73 @@
+{
+  "nama": "whatsapp-video-2026-10-27-at-13-01-11",
+  "sumber_video": ["C:\\Users\\president\\Pictures\\skill konten\\WhatsApp Video 2026-10-27 at 13.01.11.mp4"],
+  "layout": "framed",
+  "style": {
+    "bg": "#F6E3D3",
+    "accent": "#E63946",
+    "highlight": "#FFD400",
+    "captionStyle": "bg"
+  },
+  "durasi_target_detik": [70, 85],
+  "durasi_referensi_detik": 105.27,
+  "kata_maks": 210,
+  "kata_target": [185, 210],
+  "tempo": {
+    "kata_per_detik_bicara_referensi": 3.65,
+    "kata_per_detik_video_referensi": 2.97,
+    "kata_per_detik_target": [2.6, 3.0],
+    "kata_pertama_detik": 0.0,
+    "kata_per_baris": [4, 12],
+    "pause_default": 0.25,
+    "pause_ganti_poin": 0.45
+  },
+  "elevenlabs": {
+    "model_id": "eleven_multilingual_v2",
+    "speed": 1.1,
+    "stability": 0.4,
+    "similarity_boost": 0.8,
+    "style": 0.3
+  },
+  "edge_voice": "id-ID-ArdiNeural",
+  "edge_rate": "+15%",
+  "musik": "opsional, instrumental ringan volume rendah (tidak terkonfirmasi di referensi)",
+  "struktur": [
+    {"bagian": "hook", "detik": [0, 7], "kata": 18, "isi": "fakta/kejadian konkret + kontras 'Padahal ...'", "header": "Kenapa **[subjek]** [aksi] **[kata kunci]**?", "stamp": true},
+    {"bagian": "tanya_janji", "detik": [7, 10], "kata": 10, "isi": "'Terus kenapa ...?' + janji jumlah poin", "header": "**[N] trik psikologi** di baliknya"},
+    {"bagian": "poin", "jumlah": 4, "jumlah_maks": 5, "detik_per_poin": [11, 12], "kata_per_poin": 32, "isi": "nama poin -> kasus konkret + kartu -> analogi sehari-hari -> prinsip 1 kalimat + footnote riset", "header": "**N** · [nama poin 2-4 kata]"},
+    {"bagian": "rem_etis", "detik": [58, 64], "kata": 15, "isi": "'Tapi jelas ya, ...' disclaimer atau fakta penyeimbang", "header": "Tapi [X] tetap **[sikap]**"},
+    {"bagian": "twist", "detik": [64, 76], "kata": 35, "isi": "ganti sudut pandang (penjual atau dompet konsumen), rangkum poin jadi daftar penggalan + sikap", "header": "Buat [penjual/dompetmu]: **ini menarik**", "card": "list"},
+    {"bagian": "cta", "detik": [76, 82], "kata": 15, "isi": "CTA brand.json, kamera zoom-out ke diorama utuh", "header": "**Simpan** & **share** ke temanmu"}
+  ],
+  "kartu_per_poin": ["checklist(reveal sequential)", "note", "progress", "feed", "sign", "checklist(ttlColor green)", "list"],
+  "stamp_maks": 3,
+  "kamera": {
+    "dunia": "satu diorama isometrik low-poly gaya mainan mengambang di ruang krem, sisi tanah coklat terlihat saat zoom-out",
+    "pembuka": "wide isometrik tinggi seluruh diorama, push-in pelan",
+    "ganti_sudut_detik": [3, 6],
+    "sudut_per_poin": [2, 3],
+    "transisi": "whip-pan 0.35 dtk dengan blur, bukan cut",
+    "dolly_dalam_shot": [1.0, 1.15],
+    "saat_kartu": "latar tenang/blur ringan, objek di sisi kartu",
+    "penutup": "zoom-out ke diorama utuh (sama dengan pembuka)",
+    "zona_aman_framed": "subjek di 70% tengah vertikal; sekitar 245 px atas dan bawah terpotong crop 1080x1430"
+  },
+  "palet_adegan": {
+    "krem_latar": "#F8E7D6",
+    "tanah_sisi": "#825F5C",
+    "jalan": "#8A8F8C",
+    "rumput": "#B2B79C",
+    "rumput_muda": "#D3DABB",
+    "kulit": "#F5D2AF",
+    "aksen_merah": "#E63946",
+    "oranye": "#F4A261",
+    "kaca_biru": "#7FB3E0"
+  },
+  "figur": "kepala bola, badan kapsul, kaos merah/kuning/hijau/ungu/oranye, sebagian berhijab, petugas rompi oranye, tanpa wajah detail",
+  "larangan_ringkas": [
+    "set JRF/pagar cut-off/gerbang CUT-OFF POINT 1",
+    "kalimat dan judul kartu referensi",
+    "urutan 5 bias + 5 sitasi yang sama",
+    "nama 'Bertindak Digital' dan CTA 'biar makin jago bisnis'"
+  ]
+}

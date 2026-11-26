@@ -1,0 +1,11 @@
+MOTIONLAB
+
+Studio konten pribadi dengan mesin motlab, whisper.cpp, dan ffmpeg.
+Berjalan berdampingan dengan Studio Konten (motionlab di port 8766, Studio Konten di 8765).
+
+1. Klik dua kali ikon "MotionLab" di desktop (salinannya: MotionLab.vbs di folder ini).
+2. Buka tab Pengaturan untuk melihat status semua mesin.
+
+Log server: data\log\server.log
+Pengaturan lokasi mesin (opsional): data\settings.json
+Rancangan lengkap: RANCANGAN-motionlab.md di folder OneDrive\Documents\Video Claude

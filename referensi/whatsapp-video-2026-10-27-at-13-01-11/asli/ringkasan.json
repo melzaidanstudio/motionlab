@@ -1,0 +1,58 @@
+[
+ {
+  "folder": "01_whatsapp-video-2026-10-27-at-13-01-11",
+  "file": "C:\\Users\\president\\Pictures\\skill konten\\WhatsApp Video 2026-10-27 at 13.01.11.mp4",
+  "durasi_detik": 105.27,
+  "lebar": 464,
+  "tinggi": 832,
+  "fps": 30.0,
+  "ada_audio": true,
+  "potongan_shot": 0,
+  "waktu_potongan": [],
+  "rata_rata_detik_per_shot": 105.27,
+  "lembar": [
+   "lembar_01.jpg",
+   "lembar_02.jpg",
+   "lembar_03.jpg"
+  ],
+  "detik_per_tile": 1.5,
+  "lembar_potongan": null,
+  "frame_penuh": [
+   "frame_1.jpg",
+   "frame_2.jpg",
+   "frame_3.jpg",
+   "frame_4.jpg"
+  ],
+  "palet": [
+   {
+    "hex": "#F8E7D6",
+    "porsi": 0.294
+   },
+   {
+    "hex": "#825F5C",
+    "porsi": 0.233
+   },
+   {
+    "hex": "#8A8F8C",
+    "porsi": 0.209
+   },
+   {
+    "hex": "#B2B79C",
+    "porsi": 0.179
+   },
+   {
+    "hex": "#D3DABB",
+    "porsi": 0.062
+   },
+   {
+    "hex": "#F5D2AF",
+    "porsi": 0.023
+   }
+  ],
+  "bahasa": "id",
+  "jumlah_kata": 313,
+  "kata_per_detik_video": 2.97,
+  "kata_per_detik_bicara": 3.65,
+  "detik_pertama_bicara": 0.0
+ }
+]

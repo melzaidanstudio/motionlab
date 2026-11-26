@@ -1,0 +1,113 @@
+{
+  "nama": "mf-dunia-2d",
+  "julukan": "Motion Format - Dunia 2D Bertekstur (lanskap anime / noir / cat air / ukiran, kamera 2,5D berlapis)",
+  "sumber": "Resep Gaya Motion Format v2 (kelas berbayar, pakai pribadi, jangan dibagikan): dunia-2d",
+  "gaya_3d": "mf-2d",
+  "template": "pustaka/mf/dunia-2d.html",
+  "mesin": {
+    "core": "pustaka/mf/_2d/core.js (MF2D.boot: window.ready, renderFrame(t,fps), CUES, SFX, renderCover)",
+    "pasang": "python pustaka/mf/_2d/pasang_2d.py konten/<ep>/scenes --gaya dunia-2d",
+    "tombol": {"VARIAN": ["anime", "noir", "catair", "ukiran"], "SUASANA": {"anime": ["fajar", "siang", "malam"], "noir": ["malam"], "catair": ["pagi", "siang"], "ukiran": ["kertas"]}, "DIAGRAM": [true, false]},
+    "contoh": ["pustaka/mf/contoh/dunia-2d.mp4", "pustaka/mf/contoh/dunia-2d.jpg", "pustaka/mf/contoh/dunia-2d_noir.jpg", "pustaka/mf/contoh/dunia-2d_catair.jpg", "pustaka/mf/contoh/dunia-2d_ukiran.jpg", "pustaka/mf/contoh/dunia-2d_anime-siang-diagram.jpg"],
+    "buat_contoh": "python pustaka/mf/_2d/buat_contoh_2d.py --gaya dunia-2d --q v=noir --hook mesinketik --still 6",
+    "detik_per_frame": 0.08,
+    "subtitle": "adegan (bentuk per varian dari CUES); caption build.py disembunyikan"
+  },
+  "catatan_template": "canvas 2D digambar ulang tiap frame: >= 6 lapisan dengan paralaks p (.03 langit .. 1.15 rumput), kabut di kaki gunung, perspektif udara lewat palet, satu sumber cahaya (PAL.surya), tekstur per varian ikut lapisan. Topik baru = ganti [6] DAFTAR DUNIA.",
+  "layout": "full",
+  "style": {
+    "bg": "#1E2753", "accent": "#FFD27A", "highlight": "#FFD27A",
+    "captionStyle": "text", "captionSize": 8, "captionBottom": -900,
+    "sourceBottom": 300, "watermark": "auto"
+  },
+  "style_alternatif_mesin": {
+    "pakai_bila": "STUDIO.subtitle = 'mesin'",
+    "bg": "#1E2753", "accent": "#FFD27A", "highlight": "#FFD27A",
+    "captionStyle": "text", "captionSize": 58, "captionMaxWords": 4, "captionMaxChars": 26,
+    "captionBottom": 420, "sourceBottom": 300, "watermark": "auto"
+  },
+  "overlay": {
+    "header": "tidak dipakai", "kartu": "tidak dipakai", "shade": "JANGAN",
+    "subtitle": {"y": 0.77, "maks_kata": 4, "anime": "polos berbayang, kunci kuning", "noir": "kotak komik putih garis 5px + bayangan offset 11px, kunci stabilo #FFC84A", "catair": "sobekan kertas krem", "ukiran": "label krem bingkai ganda"},
+    "label": "label() mesin (titik + garis + teks) ikut kamera lewat layar(x,y,p); >= 44px",
+    "tokoh": "siluet tanpa wajah + rim, kecil (skala)"
+  },
+  "palet": {
+    "anime-fajar": {"langit": ["#1E2753", "#4A4C8C", "#B97498", "#F2A47C", "#FFDDA4"], "gunung": ["#8A84B3", "#6F6A9D", "#55598B"], "subjek": ["#5D5677", "#44556B"], "kabut": "#F6D2C2", "rim": "#FFBF86", "aksen": "#FFD27A"},
+    "anime-siang": {"langit": ["#2A64B8", "#93C4EC", "#DDF0F8"], "hijau": ["#5E93A6", "#4E7A5E", "#2F5D45"], "pasir": "#C9B48F", "air": "#3F86C4", "aksen": "#FFE27A"},
+    "anime-malam": {"langit": ["#070B1E", "#26305E", "#3E4878"], "darat": ["#2D3664", "#1B2342"], "lampu": "#FFC870"},
+    "noir-malam": {"langit": ["#04060B", "#0A1426", "#11223B", "#1E2F49"], "pasir": "#3B4F6C", "kabut": "#6A83A0", "bulan": "#EEF2F5", "hangat_tunggal": "#FFC84A"},
+    "catair": {"kertas": ["#F4EFE4", "#F5F1E8"], "biru": ["#7F9CC8", "#5B77AE"], "hijau": "#6D8C7B", "oker": "#DCC29C", "tinta": "#2B2B35", "aksen": "#A4553A"},
+    "ukiran-kertas": {"kertas": "#E9DCC0", "tinta": "#2B1D14", "sepia": ["#8E8272", "#5C5247"], "vermilion": "#B5442A"},
+    "manuskrip_resep": {"perkamen": "#EADBB6", "lapis": ["#1E3A94", "#101F55"], "vermilion": "#C23A22", "malakit": "#2E8A62", "tinta": "#2B1A10", "emas": ["#8C6A2F", "#F6DC8A", "#B8862E"]},
+    "gouache_resep": {"langit": ["#2C6A9A", "#EDE6C9"], "air": "#79B6C8", "hijau": "#5C8A3E", "krem": "#F7EAD0", "oranye": "#D9542B", "tinta": "#1C2430", "kunci": "#FFC54D"}
+  },
+  "varian": {
+    "anime": {"font": ["Shippori Mincho B1 800", "Zen Maru Gothic 700"], "tekstur": "cel 2 nada + rim, sinar dewa, bloom, noda soft-light, butiran .14", "transisi": "hembusan pasir/cahaya dari kanan", "hook": "editorial (siang sains: clean)"},
+    "noir": {"font": ["Eczar 800", "Bitter 800"], "tekstur": "siluet tinta, kuas bertirus, raster titik heksagonal, butiran .28", "transisi": "cipratan tinta", "hook": "mesinketik / bold"},
+    "catair": {"font": ["Gilda Display", "Alegreya Sans 800"], "tekstur": "sapuan transparan + rembesan, tepi basah, granulasi noda(), kertas multiply", "transisi": "tetes cat mekar", "hook": "editorial"},
+    "ukiran": {"font": ["IM Fell English SC", "Spectral 700"], "tekstur": "arsiran (silang bila gelap), langit bergaris, foxing", "transisi": "tirai arsiran bergaris vermilion", "hook": "editorial / mesinketik"},
+    "manuskrip_resep": {"font": ["Cormorant Garamond 700", "Crimson Pro 700"], "status": "belum ada kode"},
+    "gouache_resep": {"font": ["Ultra", "Cabin 700"], "status": "belum ada kode"},
+    "set_alternatif": {
+      "anime_senja_ungu": {"langit": ["#2B1E3F", "#E0607E", "#FFB36B"], "font": ["Kaisei Decol", "Zen Kaku Gothic New"]},
+      "anime_siang_alt": {"font": ["Zen Old Mincho", "M PLUS Rounded 1c 800"]},
+      "noir_hujan_kota": {"hangat": "#FF5A4E", "font": ["Alfa Slab One", "Bitter"]},
+      "catair_senja_basah": {"warna": ["#F2E6D8", "#8A6FA8", "#E89A5B"], "font": ["Fraunces", "Nunito 800"]},
+      "ukiran_biru_prusia": {"tinta": "#1F3550", "kertas": "#EEE6D3", "aksen": "#C98A3B", "font": ["Cinzel", "EB Garamond 700"]}
+    }
+  },
+  "durasi_target_detik": [40, 60],
+  "kata_maks": 145,
+  "kata_target": [95, 140],
+  "kata_per_detik": 2.4,
+  "pauses": {"default": 0.3, "question": 0.5, "scene_end": 0.3},
+  "tail": 1.2,
+  "intro_cover": "TIDAK DIPAKAI (diganti hook beranimasi)",
+  "hook": {
+    "pustaka": "pustaka/hook (STUDIO.hook di adegan pertama)",
+    "gaya_disarankan": {"anime": "editorial", "anime-siang": "clean", "noir": "mesinketik", "catair": "editorial", "ukiran": "editorial"},
+    "contoh": {"gaya": "editorial", "baris": "Gunung di tengah|**lautan pasir**", "kicker": "KITA BONGKAR"},
+    "sembunyi_bila_hook": "#tKick,#tJudul",
+    "tahan": "kosongkan (dicari 'bongkar' di semua baris CUES)"
+  },
+  "elemen_wajib_studio": {
+    "hook_kalimat": "Kamu tau ga? [fakta tempat/kejadian]. [Pertanyaan]? Yuk, kita bongkar.",
+    "watermark": {"style.watermark": "auto", "akun": "@jaditauaku"},
+    "cover": "pustaka/hook/ambil_cover.py (--t saat dunia sudah tersingkap)",
+    "sumber": "source per adegan (sourceBottom 300); legenda = 'cerita rakyat/konon'"
+  },
+  "struktur": [
+    {"bagian": "hook_dunia_tersingkap", "detik": [0, 2.5], "kamera": "turun/mundur dari langit, awan tersibak"},
+    {"bagian": "tempat_dan_bongkar", "detik": [2.5, 9], "isi": "Yuk, kita bongkar. 1-2 label"},
+    {"bagian": "masuk_mekanisme", "detik": [9, 20], "isi": "menyelam/menembus, diagram bila sains"},
+    {"bagian": "puncak", "detik": [20, 35], "isi": "satu momen wow + satu bunyi"},
+    {"bagian": "jawaban", "detik": [35, 45], "isi": "tarik mundur, kalimat inti"},
+    {"bagian": "penutup", "detik": [45, 55], "isi": "mundur jauh, titik '?' / kesimpulan"}
+  ],
+  "transisi": {"khas_varian": "tutup(c,p,t); adegan baru terbuka <= 0.2 dtk setelah tertutup penuh", "lain": ["menyelam menembus benda", "whip pan + blur", "benda lewat di depan lensa", "match cut bentuk"], "dilarang": "layar putih/polos lama"},
+  "tanda_tangan_gerak": "dunia tersingkap (awan/kabut/tirai/cipratan) sambil kamera turun + transisi khas varian",
+  "music": "ambient",
+  "music_db": -15,
+  "duck_db": -8,
+  "catatan_music": "ambient sinematik; noir cello rendah + pizzicato; ukiran harpa + paduan suara lembut; pakai --music bila ada",
+  "sfx_auto": false,
+  "sfx_db": -12,
+  "sfx": {"awan_tersibak_transisi": "whoosh -14", "sinar_label_emas": "ding -14", "cap_angka_setelah_bongkar": "impact -10 (cek tidak dobel dengan hook)", "aturan": "satu bunyi per momen, di jeda VO"},
+  "loudness_lufs": -14,
+  "elevenlabs": {"model_id": "eleven_multilingual_v2", "speed": 0.95, "stability": 0.5, "similarity_boost": 0.8, "style": 0.35},
+  "gemini_style": "Bacakan seperti pencerita hangat yang mendongeng, pelan dan jelas, beri jeda sebelum fakta yang mengejutkan",
+  "edge_voice": "id-ID-ArdiNeural",
+  "edge_rate": "+0%",
+  "cta": "tanpa CTA lisan (kecuali pesanan); penutup pertanyaan ke penonton; CTA di caption IG",
+  "tipografi_1080": {"judul": "84-150px, font varian", "subtitle": "56-62px 700-800, y .77", "label": ">= 44px", "dilarang": "font teknis/kondensed/mono"},
+  "gambar_uji_detik": [0.3, 1.5, 4, 6, 9],
+  "usulan_fitur_mesin": ["captionStyle 'none' resmi", "tipe SFX chime dan ambience loop"],
+  "larangan": [
+    "contoh MF jadi video (Bromo/lautan pasir/JAWA TIMUR dengan komposisi sama)",
+    "nama Motion Format / @motionformat / judul seri mereka",
+    "legenda ditulis sebagai fakta, angka tanpa sumber",
+    "darah/jenazah; font teknis/mono",
+    "membagikan templat/resep keluar komputer pemilik"
+  ]
+}

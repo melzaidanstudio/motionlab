@@ -1,0 +1,27 @@
+# ---- RAHASIA: kunci API, jangan pernah ikut ----
+data/rahasia.json
+**/rahasia.json
+.env
+*.env
+
+# ---- data harian aplikasi (besar / pribadi / bisa dibuat ulang) ----
+# yang ikut hanya brand.json, pelajaran.md dan log_produksi.md
+data/*
+!data/brand.json
+!data/pelajaran.md
+!data/log_produksi.md
+
+# ---- hasil produksi: video, suara, gambar (±1,8 GB) ----
+konten/
+
+# ---- paket berbayar TypeMotion: lisensinya melarang diunggah ke mana pun ----
+referensi/tm-*/
+docs/TYPEMOTION.md
+
+# ---- sisa kerja ----
+*.log
+*.part.mp4
+*.standar.part.mp4
+*.tmp
+Thumbs.db
+desktop.ini

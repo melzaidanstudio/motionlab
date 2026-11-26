@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><title>01 judul</title></head>
+<body style="margin:0;background:#000"><canvas id="c"></canvas>
+<script>
+// Starter scene made by motionlab: a 9:16 (1080x1920) title card. Edit freely, or let Claude replace it.
+// Page contract for motlab: canvas #c, window.renderAt(t), window.TOTAL, window.ready.
+const JUDUL = __JUDUL__;
+const SUB = 'dibuat dengan motionlab';
+const q = new URLSearchParams(location.search), S = parseFloat(q.get('scale') || '1'), W = 1080, H = 1920;
+const cv = document.getElementById('c'); cv.width = W * S; cv.height = H * S;
+const ctx = cv.getContext('2d');
+const FONT = '"Segoe UI", system-ui, sans-serif';
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => 1 - Math.pow(1 - clamp(x), 3);
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+
+function wrap(text, maxW) {
+  const words = text.split(/\s+/), lines = []; let cur = '';
+  for (const w of words) { const next = cur ? cur + ' ' + w : w; if (ctx.measureText(next).width > maxW && cur) { lines.push(cur); cur = w; } else cur = next; }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+window.TOTAL = 4;
+window.renderAt = t => {
+  ctx.setTransform(S, 0, 0, S, 0, 0); ctx.globalAlpha = 1;
+  const g = ctx.createLinearGradient(0, 0, 0, H);           // teal background, slowly drifting
+  const d = 0.04 * Math.sin(t * 0.8);
+  g.addColorStop(0, '#115e59'); g.addColorStop(0.55 + d, '#0f766e'); g.addColorStop(1, '#042f2e');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  const push = 1 + 0.025 * t / window.TOTAL;                  // slow push in, so nothing is ever still
+  ctx.translate(W / 2, H / 2); ctx.scale(push, push); ctx.translate(-W / 2, -H / 2);
+
+  ctx.font = `800 104px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  const lines = wrap(JUDUL, W - 160), lh = 124, y0 = H / 2 - (lines.length - 1) * lh / 2;
+  lines.forEach((ln, i) => {                                   // lines rise and fade in one after another
+    const p = ease(prog(t, 0.2 + i * 0.18, 0.9 + i * 0.18));
+    ctx.globalAlpha = p; ctx.fillStyle = '#ffffff';
+    ctx.fillText(ln, W / 2, y0 + i * lh + (1 - p) * 50);
+  });
+
+  const p2 = ease(prog(t, 1.1, 1.8));                          // accent bar grows under the title
+  ctx.globalAlpha = 1; ctx.fillStyle = '#5eead4';
+  const bw = 220 * p2; ctx.fillRect(W / 2 - bw / 2, y0 + (lines.length - 1) * lh + 70, bw, 12);
+
+  const p3 = ease(prog(t, 1.5, 2.2));
+  ctx.globalAlpha = p3; ctx.font = `500 44px ${FONT}`; ctx.fillStyle = '#ccfbf1';
+  ctx.fillText(SUB, W / 2, y0 + (lines.length - 1) * lh + 160 + (1 - p3) * 20);
+};
+window.ready = document.fonts.ready.then(() => window.renderAt(parseFloat(q.get('t') || '0')));
+</script></body></html>

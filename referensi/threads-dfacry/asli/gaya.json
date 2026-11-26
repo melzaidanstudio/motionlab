@@ -1,0 +1,22 @@
+{
+  "nama": "threads-dfacry",
+  "gaya_3d": "toon-hud",
+  "template": "templates/three/toon-hud-example.html",
+  "layout": "full",
+  "style": {
+    "bg": "#F2F1EC", "accent": "#E5484D", "highlight": "#FFD84A",
+    "captionStyle": "text", "captionFuture": "dim", "captionSize": 48, "captionMaxWords": 6, "captionMaxChars": 38,
+    "shade": "bottom", "captionBottom": 250, "sourceBottom": 205, "watermark": "auto"
+  },
+  "durasi_target_detik": [60, 85],
+  "kata_maks": 190,
+  "pauses": { "default": 0.35, "question": 0.55, "scene_end": 0.3 },
+  "tail": 2.0,
+  "intro_cover": { "layout": "bongkar", "sec": 1.5, "kicker": "KITA BONGKAR", "arrow": "RAHASIANYA DI SINI",
+                   "title_pola": "[Benda] [kerja]|**bukan karena**|**[asumsi]**", "sticker_pola": "2 kata jawaban" },
+  "music": "ambient", "music_db": -13, "duck_db": -8, "music_mulai": "baris setelah 'Yuk, kita bongkar'",
+  "sfx_auto": true, "sfx_db": -6,
+  "elevenlabs": { "model_id": "eleven_multilingual_v2", "speed": 0.97, "stability": 0.55, "similarity_boost": 0.8, "style": 0.15 },
+  "edge_voice": "id-ID-ArdiNeural", "edge_rate": "+0%",
+  "cta": "tidak ada CTA lisan; penutup = rangkuman 3 kunci + loop ke shot pembuka; CTA hanya di caption Instagram"
+}

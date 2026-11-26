@@ -1,0 +1,126 @@
+{
+  "nama": "token-listrik",
+  "julukan": "Gaya 6 - Bongkar terang (ilustrasi 3D cel-shaded, latar cyan)",
+  "sumber_video": ["referensi/token-listrik/_video/token-listrik.mp4"],
+  "analisis": {"folder": "01_token-listrik/", "detail": "_detail/token-listrik/"},
+  "gaya_3d": "toon-hud",
+  "template": "templates/three/toon-hud-example.html",
+  "catatan_template": "MeshToonMaterial gradientMap 3 tingkat + OutlineEffect thickness .004 warna #2E211C; NoToneMapping; ambient 1.0 + directional 1.6 kiri atas; jangan campur dengan dunia gelap PBR gaya 4",
+  "layout": "full",
+  "style": {
+    "bg": "#57C3E9", "accent": "#E8457A", "highlight": "#FFFFFF",
+    "captionStyle": "text", "captionSize": 52, "captionMaxWords": 5, "captionMaxChars": 28,
+    "captionBottom": 590, "sourceBottom": 470, "watermark": "auto"
+  },
+  "overlay": {
+    "header": "tidak dipakai", "kartu": "tidak dipakai", "shade": "tidak dipakai",
+    "label": "pil putih + titik, 26px 700 #1A1A1A, di HTML adegan",
+    "pil_status": "GERAK LAMBAT: #22262A 90%, putih 30px 800, x45 y190",
+    "ikon_dicoret": "lingkaran putih d105, coret merah #E5484D 6px, pop 0.2 dtk easeOutBack",
+    "zona_caption_bebas_y": [1240, 1360]
+  },
+  "palet": {
+    "latar_tengah": "#76D3EB", "latar_tepi": "#36B7E6", "badan_benda": ["#C8C7C4", "#BFC7C9"], "keypad": "#54575A",
+    "pcb": "#26603D", "jalur_pcb": "#C9A14A", "metafora": ["#E8457A", "#5BE38A", "#F2C230", "#C68A4E"],
+    "lcd": "#C9D3A6", "garis_tinta": "#2E211C", "led": {"hijau": "#3DDC6A", "merah": "#E5484D"}, "dinding_ws": "#C9C2B3"
+  },
+  "level": {"hitam_p1": [33, 40], "putih_p99": 245, "bloom": "hanya LED"},
+  "durasi_target_detik": [40, 52],
+  "durasi_referensi_detik": 41.7,
+  "kata_maks": 145,
+  "kata_target": [115, 145],
+  "kata_per_detik_referensi": 3.97,
+  "pauses": {"default": 0.2, "question": 0.35, "scene_end": 0.15},
+  "tail": 1.0,
+  "intro_cover": {
+    "layout": "bongkar", "sec": 1.5, "kicker": "KITA BONGKAR", "arrow": "RAHASIANYA DI SINI",
+    "title_pola": "[Benda] [kerja]|**bukan karena**|**[asumsi]**", "sticker_pola": "2 kata jawaban",
+    "latar": "window.renderCover(): benda tembus pandang + PCB hijau di latar cyan"
+  },
+  "elemen_wajib_dari_gaya_2": {
+    "sumber": "referensi/threads-dfacry/gaya.md + gaya.json",
+    "cover": "intro_cover bongkar 1.5 dtk",
+    "hook": "Kamu tau ga? [aksi onomatope]. [hasil]. Padahal nggak ada A, B, C. Kok [benda] tau? Yuk, kita bongkar.",
+    "watermark": {"style.watermark": "auto", "akun": "@jaditauaku", "nama_brand": "jaditauaku"}
+  },
+  "struktur": [
+    {"bagian": "kartu_judul_cover", "detik": [0, 1.5]},
+    {"bagian": "hook_aksi", "detik": [1.5, 5], "isi": "Kamu tau ga? [bunyi]-[bunyi], [aksi]. [Bunyi], [hasil]."},
+    {"bagian": "daftar_padahal", "detik": [5, 10], "isi": "3-4 butir 'nggak ada X', tiap butir 1 ikon dicoret"},
+    {"bagian": "pertanyaan_bongkar", "detik": [10, 13], "isi": "Kok dia tau [X]? Yuk, kita bongkar. Rahasianya di [benda kecil]."},
+    {"bagian": "tesis_terbalik", "detik": [13, 16], "isi": "Itu bukan [anggapan], itu [metafora]."},
+    {"bagian": "isi_metafora", "detik": [16, 24]},
+    {"bagian": "proses", "detik": [24, 32], "isi": "Begitu kamu [aksi], ... Terus ngecek ... Lolos. [Bunyi]."},
+    {"bagian": "dua_uji_gagal", "detik": [32, 40], "isi": "Ditolak. ... Ditolak juga."},
+    {"bagian": "twist_loop", "detik": [40, 48], "isi": "Jadi yang [peran] itu ... kamu sendiri. Loop ke shot pembuka."}
+  ],
+  "transisi": {
+    "utama": "dissolve 3-6 frame (0.1-0.2 dtk)", "status_lcd": "1 frame",
+    "xray_dolly_out": "opacity 1->.25 0.3 dtk + dolly-out 1.0 dtk easeOutCubic",
+    "truck_lateral": "0.6-1.0 dtk easeInOutSine", "loop": "dissolve 5 frame ke frame pembuka", "detik_per_shot": [3, 4]
+  },
+  "music": "ambient",
+  "music_db": -14,
+  "duck_db": -6,
+  "catatan_music": "referensi punya bed musik ringan/petik kontinu (~8-10 dB di bawah suara). Pakai file bebas royalti ringan kalau ada (--music), jika tidak 'ambient'.",
+  "sfx_auto": true,
+  "sfx_db": -6,
+  "sfx": {
+    "klik_tombol": "tick -6 dB di frame kontak jari", "tiit_lcd": "ding -6 dB (ideal: beep sinus 2.1 kHz)",
+    "ikon_centang_x": "pop -8 dB", "dissolve_pcb": "whoosh -12 dB", "setelah_bongkar": "impact -6 dB"
+  },
+  "loudness_lufs": -14,
+  "elevenlabs": {"model_id": "eleven_multilingual_v2", "speed": 1.1, "stability": 0.4, "similarity_boost": 0.8, "style": 0.35},
+  "gemini_style": "Bacakan cepat dan ceria seperti teman yang membongkar rahasia, jeda sangat pendek, onomatope diucapkan hidup",
+  "edge_voice": "id-ID-ArdiNeural",
+  "edge_rate": "+15%",
+  "cta": "tanpa CTA lisan; ditutup twist + loop; CTA di caption Instagram",
+  "tipografi_1080": {
+    "caption": {"posisi_pusat_y": 1300, "ukuran_px": 52, "font_ref": "Nunito Black (mesin: Inter 800)", "warna": "putih + outline gelap + bayangan", "maks_baris": 2},
+    "label_pil": "26px 700 #1A1A1A pada putih, titik 10px",
+    "pil_status": "30px 800 putih pada #22262A",
+    "ikon_bulat_px": 105
+  },
+  "resep_tangan": {
+    "sumber": "_detail/token-listrik/jari/ (108 frame), crop_jari_*.png; versi PBR ada di gaya 4 (referensi/gadget-apple)",
+    "aturan_framing": [
+      "hanya telunjuk + ujung ibu jari + buku jari mengepal; telapak/pergelangan/lengan di luar frame",
+      "diagonal 20-25 derajat, masuk dari kanan, ujung di sepertiga kiri",
+      "CU fov 28-30, jari 45-65% diagonal frame",
+      "jangan genggaman 5 jari; tangan utuh hanya figur datar kecil di WS"
+    ],
+    "geometri": {
+      "tipe": "SkinnedMesh prosedural 96x32", "penampang_elips": [1.0, 0.86],
+      "panjang_ruas_W": {"proksimal": 2.3, "tengah": 1.4, "distal": 1.0},
+      "profil_radius": {"0": 1.0, "0.48": 0.93, "0.78": 0.86, "1": 0.80},
+      "ujung": "setengah elipsoid 0.55W", "tonjolan_sendi": 0.04, "bantalan_distal": 0.06,
+      "bone": ["MCP@0", "PIP@0.48", "DIP@0.78", "tip"], "blend_bobot": 0.05
+    },
+    "material_toon": {"type": "MeshToonMaterial", "gradientMap": ["#C58E72", "#DFAC8F", "#F1CAB1"], "outline": {"thickness": 0.004, "color": "#2E211C"}},
+    "kuku": {"panjang_rel_distal": 0.55, "lebar_W": 0.72, "radius_sudut": 0.35, "offset_W": 0.012, "warna": "#F3D6C6", "tepi_bebas": "#FFF3EC"},
+    "tekstur": {
+      "ukuran": [1024, 256], "kerut_PIP": {"u": [0.46, 0.50], "garis": 3}, "kerut_DIP": {"u": [0.76, 0.79], "garis": 2},
+      "sisi": "atas v .15-.35", "warna_kerut": "#8E5E4C 2px", "rona": "#E3998A 20% ujung dan buku jari"
+    },
+    "pose_derajat_MCP_PIP_DIP": {"menunjuk": [10, 12, 8], "tekan": [14, 20, -4], "angkat": [8, 10, 10], "jari_lain_mengepal": [75, 95, 50]},
+    "pergelangan": "pivot di luar frame 1.6 panjang jari di belakang pangkal, putar +-3 derajat",
+    "timing": {
+      "siklus_ketuk_dtk": [0.33, 0.40], "turun_frame": 4, "tahan_frame": [2, 3], "angkat_frame": [4, 5],
+      "tinggi_angkat_frame_pct": 3, "masuk": "0.5 dtk easeOutCubic dari kanan", "keluar": "0.6 dtk easeInCubic",
+      "sinkron": "T('tik'); SFX tick + LCD di frame kontak"
+    },
+    "kontak": {"bayangan": "elips gelap 25% di bawah ujung, mengecil saat mendekat", "tombol_turun_pct": [2, 3], "clamp_tembus": true, "squash_tip_y": 0.94}
+  },
+  "usulan_fitur_mesin": [
+    "captionFont (Nunito 900)",
+    "tipe SFX 'beep' sinus 2.1 kHz 0.25 dtk",
+    "transisi xfade pendek antar scene 3D {type:'fade', dur:0.15}",
+    "folder musik bebas royalti ringan/petik bawaan"
+  ],
+  "larangan": [
+    "topik token PLN dengan metafora gembok/paket/cap waktu yang sama",
+    "merek SOTOY, @hasyaapp, desain meteran persis",
+    "kalimat 'Itu bukan nomor acak, itu pesan yang digembok' dan 'yang nganter pesan ... kamu sendiri'",
+    "urutan visual persis meteran-HP-PCB gembok pink-PLTU"
+  ]
+}

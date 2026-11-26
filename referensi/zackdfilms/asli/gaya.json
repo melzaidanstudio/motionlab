@@ -1,0 +1,670 @@
+{
+  "nama": "zackdfilms",
+  "julukan": "Gaya 5 - 'Kalau kamu ...' film 3D realistis-cerah ala Zack D. Films",
+  "sumber_video": [
+    "referensi/zackdfilms/_video/4fDQWYs71oQ.mp4",
+    "referensi/zackdfilms/_video/9ZMtioiEMcU.mp4",
+    "referensi/zackdfilms/_video/JjOKIfVK3fk.mp4",
+    "referensi/zackdfilms/_video/rnCmPVin8wE.mp4",
+    "referensi/zackdfilms/_video/UnMNFbVDmOs.mp4",
+    "referensi/zackdfilms/_video/XffxtLGdXUQ.mp4"
+  ],
+  "gaya_3d": "lembut",
+  "template": "templates/three/chair-example.html",
+  "catatan_template": "Salin chair-example (blur gerak sub-frame, Bokeh) lalu terapkan 'upgrade_3d': ACES + PMREM env, matahari keras + hemi terang, bloom hanya untuk sorotan neon. Jangan pakai toon-hud/OutlineEffect.",
+  "layout": "full",
+  "style": {
+    "bg": "#2E9BE0",
+    "accent": "#FF7A1A",
+    "highlight": "#FFFFFF",
+    "captionStyle": "text",
+    "captionSize": 70,
+    "captionMaxWords": 4,
+    "captionMaxChars": 22,
+    "captionBottom": 380,
+    "sourceBottom": 1660,
+    "watermark": "auto"
+  },
+  "catatan_style": "Zack: caption frasa 2-4 kata, semua putih, tanpa karaoke/redup, Verdana Bold ~72px, baseline y~1510. highlight #FFFFFF membuat kata aktif tidak berbeda warna. Jangan pakai shade, header, cards, stamp, callouts.",
+  "overlay": {
+    "header": "tidak dipakai",
+    "kartu": "tidak dipakai (penjelasan lewat sorotan neon, panah 3D, cutaway di dunia 3D)",
+    "stamp": "tidak dipakai",
+    "label_teks": "hindari; maksimal 1 kata KAPITAL bila terpaksa",
+    "source": "KEPUTUSAN PEMILIK 2026-10-30: sumber tampil di SUDUT ATAS (kiri atas, y~220 dari atas), 22px putih 85% + bayangan, di setiap baris yang memuat klaim. style.sourceBottom 1660. Jangan di bawah (bertabrakan dengan caption & watermark).",
+    "watermark": "WAJIB style.watermark 'auto' (jaditauaku) + logo diegetik jaditauaku di kaos/sarung/alat (CanvasTexture)"
+  },
+  "durasi_target_detik": [
+    35,
+    45
+  ],
+  "durasi_referensi_detik": [
+    24.4,
+    34.34
+  ],
+  "kata_maks": 110,
+  "kata_target": [
+    85,
+    110
+  ],
+  "kalimat_target": [
+    7,
+    10
+  ],
+  "kata_per_detik_referensi": {
+    "video": [
+      2.64,
+      2.94
+    ],
+    "bicara": [
+      2.99,
+      3.43
+    ],
+    "catatan": "bahasa Inggris; Indonesia ~2,6-2,9 saat bicara"
+  },
+  "pauses": {
+    "default": 0.2,
+    "question": 0.3,
+    "scene_end": 0.15
+  },
+  "tail": 0.7,
+  "intro_cover": {
+    "layout": "bongkar",
+    "sec": 1.5,
+    "kicker": "KITA BONGKAR",
+    "arrow": "RAHASIANYA DI SINI",
+    "title_pola": "[Benda] [kerja]|**bukan karena**|**[asumsi]**  atau  Kalau kamu [aksi]|**ini yang**|**terjadi**",
+    "sticker_pola": "2 kata jawaban",
+    "latar": "window.renderCover() = freeze frame shot pembuka tepat di puncak aksi (cerah, blur gerak dibekukan)"
+  },
+  "struktur": [
+    {
+      "bagian": "cover",
+      "detik": [
+        0,
+        1.5
+      ],
+      "isi": "intro_cover bongkar (wajib gaya 2), freeze aksi pembuka"
+    },
+    {
+      "bagian": "hook_kondisional",
+      "detik": [
+        1.5,
+        6
+      ],
+      "isi": "'Kamu tau ga, kalau kamu [aksi], [akibat aneh]? Yuk, kita bongkar.' Gambar sudah beraksi; impact+whoosh setelah 'bongkar'"
+    },
+    {
+      "bagian": "cara_naif_gagal",
+      "detik": [
+        6,
+        11
+      ],
+      "isi": "'Kebanyakan orang [cara biasa], tapi [gagal].' Visual abu-abu + mundur (T12)"
+    },
+    {
+      "bagian": "pivot",
+      "detik": [
+        11,
+        14
+      ],
+      "isi": "'Padahal,' / 'Caranya,' / 'Ternyata,'"
+    },
+    {
+      "bagian": "mekanisme",
+      "detik": [
+        14,
+        30
+      ],
+      "isi": "2-3 langkah, tiap langkah 1 aksi + 1 sorotan neon; 1 analogi benda (cutaway T13); 1 cutaway tubuh/benda (T4)"
+    },
+    {
+      "bagian": "tapi_kalau",
+      "detik": [
+        30,
+        36
+      ],
+      "isi": "'Tapi kalau [kondisi lebih sulit], ...' + solusi kedua / konsekuensi lucu"
+    },
+    {
+      "bagian": "punchline",
+      "detik": [
+        36,
+        43
+      ],
+      "isi": "gambar resolusi + 'Jadi kalau kamu [kondisi], mending [saran ironis].'"
+    },
+    {
+      "bagian": "loop",
+      "detik": [
+        43,
+        45
+      ],
+      "isi": "tanpa CTA lisan, shot akhir = sudut shot pembuka, tail 0,7"
+    }
+  ],
+  "level": {
+    "hitam_p1": {
+      "dunia_cerah": [
+        12,
+        60
+      ],
+      "interior_gelap_anatomi": [
+        0,
+        9
+      ]
+    },
+    "putih_p99": [
+      155,
+      238
+    ],
+    "catatan": "high-key, jenuh, satu warna dominan per video; highlight jarang clip; ACES exposure 1.1",
+    "grain": "tidak ada",
+    "vinyet": "tidak terlihat / sangat ringan",
+    "chromatic_aberration": "tidak ada",
+    "saturasi": "tinggi; boost 1.1-1.2 boleh"
+  },
+  "palet": {
+    "per_video": {
+      "kursi_rs": [
+        "#459BBB",
+        "#176392",
+        "#0482BF",
+        "#062D5C",
+        "#8EB8CA",
+        "#AC978A"
+      ],
+      "pengukur_02": [
+        "#859490",
+        "#828D98",
+        "#B19572",
+        "#C7A280",
+        "#326275",
+        "#55BDDD"
+      ],
+      "foil_danau": [
+        "#5F857D",
+        "#355751",
+        "#39AEC4",
+        "#56AEBE",
+        "#254A4D",
+        "#A4BFC9"
+      ],
+      "motion_kota_anatomi": [
+        "#2F3538",
+        "#436177",
+        "#574435",
+        "#56CEF2",
+        "#904139",
+        "#421826",
+        "#8A6BFF"
+      ],
+      "anting_kamar_malam": [
+        "#809BB0",
+        "#4A5157",
+        "#131E33",
+        "#181D2E",
+        "#2A3045",
+        "#B79C93"
+      ],
+      "mantis_void": [
+        "#4DB3E8",
+        "#35A1E4",
+        "#68CAEE",
+        "#8E6E5E",
+        "#937958",
+        "#75883B"
+      ]
+    },
+    "sorotan_neon": {
+      "oranye": "#FF7A1A",
+      "magenta": "#E040FB",
+      "merah": "#FF3B30",
+      "hijau": "#4CFF6A",
+      "kuning": "#FFE135",
+      "panah_merah": "#E8102A",
+      "panah_kuning": "#FFD21A",
+      "x_oranye": "#FF5A1F",
+      "petir_ungu": "#8A6BFF"
+    },
+    "langit_gradasi": [
+      "#2E9BE0",
+      "#DFF3FB"
+    ],
+    "studio_cyan": "#56CEF2",
+    "malam": {
+      "latar": "#131E33",
+      "key": "#7F8FBF",
+      "fill": "#6A596B"
+    }
+  },
+  "upgrade_3d": {
+    "renderer": {
+      "toneMapping": "ACESFilmic",
+      "toneMappingExposure": 1.1,
+      "shadowMap": "PCFSoftShadowMap",
+      "shadow_radius": 3
+    },
+    "environment": "PMREMGenerator + RoomEnvironment (scene.environment), latar = bola langit gradasi BackSide",
+    "lampu": {
+      "matahari": "DirectionalLight #FFF4E0 3.2, castShadow, bayangan tegas",
+      "langit": "HemisphereLight #BFE6FF / #8A7A6A 1.2",
+      "interior": "lampu neon putih rata atau gantung hangat #FFD9A8",
+      "malam": "key #7F8FBF + fill #6A596B"
+    },
+    "post": {
+      "bloom": {
+        "strength": 0.8,
+        "radius": 0.5,
+        "threshold": 0.7,
+        "catatan": "hanya sorotan neon"
+      },
+      "dof_makro": {
+        "aperture": [
+          0.002,
+          0.004
+        ],
+        "maxblur": 0.015,
+        "rack_detik": 0.3
+      },
+      "blur_gerak": {
+        "subframe": [
+          12,
+          16
+        ],
+        "shutter": 1.0
+      },
+      "saturasi": 1.15,
+      "grain": 0,
+      "vinyet": "mati atau darkness 0.6"
+    },
+    "kamera": {
+      "detik_per_shot": [
+        1.5,
+        3.5
+      ],
+      "selalu_bergerak": "orbit 10-25 deg/dtk, push 3-8%/dtk, handheld noise 0.3 Hz 0.5 deg",
+      "fov_normal": [
+        30,
+        45
+      ],
+      "fov_makro": [
+        20,
+        30
+      ],
+      "fov_pov_fisheye": [
+        95,
+        115
+      ],
+      "barrel_k": 0.15,
+      "dutch_roll_derajat": [
+        15,
+        90
+      ],
+      "low_angle": "kamera setinggi lantai/benda 5-30 cm",
+      "wajib_per_video": [
+        "1 POV",
+        "2 low angle",
+        "1 dutch",
+        "1 makro DOF"
+      ]
+    },
+    "material": {
+      "kulit_stilisasi": {
+        "type": "MeshPhysicalMaterial",
+        "color": "#E7A57E",
+        "roughness": 0.55,
+        "sheen": 0.5,
+        "sheenColor": "#FFD2B8",
+        "clearcoat": 0.15
+      },
+      "sarung_rajut": {
+        "type": "MeshPhysicalMaterial",
+        "color": "warna brand (#E63946 atau #FFD400), BUKAN tosca",
+        "roughness": 0.9,
+        "sheen": 0.8,
+        "normalMap": "rajutan V"
+      },
+      "denim": {
+        "color": "#3E5C8A",
+        "roughness": 0.85,
+        "normalMap": "twill"
+      },
+      "kaos": {
+        "color": "#F2F2EE",
+        "roughness": 0.95,
+        "sheen": 0.3,
+        "decal": "logo jaditauaku"
+      },
+      "anatomi_basah": {
+        "roughness": 0.35,
+        "clearcoat": 0.6,
+        "warna": [
+          "#904139",
+          "#9A6563",
+          "#C2837B"
+        ]
+      },
+      "permukaan": "tekstur kuat via CanvasTexture: keramik+nat, serat kayu, karpet, aspal, kerikil"
+    }
+  },
+  "transisi": {
+    "T1_cut_awal_frasa": {
+      "porsi": "~40%",
+      "aturan": "match on action, beda skala >=1.5x"
+    },
+    "T2_whip_pan_blur": {
+      "frame": "3-5 (0.10-0.17 dtk)",
+      "sudut": "40-90 derajat",
+      "easing": "easeInOutQuad, mendarat easeOutCubic 0.25-0.35",
+      "blur": "subframe 12-16",
+      "minimal_per_video": 3
+    },
+    "T3_kamera_kontinu": {
+      "orbit_derajat_per_dtk": [
+        10,
+        25
+      ]
+    },
+    "T4_zoom_through_tubuh": {
+      "akselerasi": "0.4-0.6 dtk easeInCubic",
+      "tukar_model": "saat permukaan menutup layar",
+      "mendarat": "easeOutCubic 0.4"
+    },
+    "T5_tarik_mundur": {
+      "durasi": "0.4-0.6 dtk easeOutExpo"
+    },
+    "T6_dissolve_ghost": {
+      "frame": "3-5 (0.1-0.17 dtk)",
+      "ffmpeg": "xfade=transition=fade:duration=0.15"
+    },
+    "T7_zoom_radial": {
+      "frame": "2-3",
+      "shader": "radial blur 12 sampel, strength 0->0.35->0, exposure +0.4",
+      "kapan": "tokoh/benda baru masuk"
+    },
+    "T8_putar_kubus": {
+      "frame": 2,
+      "resep": "RenderTarget shot A di bidang, rotation.y 0->90, latar hitam"
+    },
+    "T9_kedip_mata": {
+      "durasi": "0.2-0.25 dtk (tutup 2 fr, gelap 1-2, buka 2-3)",
+      "resep": "2 bidang hitam tepi gradien 80px"
+    },
+    "T10_portal_lingkaran": {
+      "durasi": "0.5-0.6 dtk easeInCubic",
+      "rim": "biru muda 6px + glow"
+    },
+    "T11_occluder_wipe": {
+      "frame": "4-6",
+      "resep": "pan melewati mesh dekat kamera"
+    },
+    "T12_abu_mundur": {
+      "masuk": "saturasi 0 dalam 1 frame",
+      "rewind": "0.9 dtk, kecepatan 1.6x",
+      "keluar": "warna kembali di kata pivot"
+    },
+    "T13_cutaway_analogi": {
+      "durasi": "2-3 dtk",
+      "masuk_keluar": "dissolve 0.15"
+    },
+    "T14_gerak_patah": {
+      "tahan_pose": "0.2-0.3 dtk",
+      "resep": "t_q = floor(t/0.25)*0.25"
+    },
+    "T15_muncul_hologram": {
+      "durasi": "0.4 dtk",
+      "warna": "#4CFF6A additive -> material asli, skala 0.9->1 easeOutBack"
+    },
+    "T16_loop": "shot akhir = sudut/set shot pembuka",
+    "ritme": "1 transisi spesial (T4,T7-T12) per 6-8 dtk; sisanya T1/T2"
+  },
+  "efek": {
+    "sorotan_glow": {
+      "opacity": [
+        0.45,
+        0.6
+      ],
+      "masuk": "0.15-0.3 easeOut",
+      "tahan": "0.5-1.5",
+      "keluar": 0.2,
+      "denyut_hz": 2,
+      "resep": "clone mesh scale 1.002, MeshBasic additive + fresnel pow 2, bloom"
+    },
+    "panah_3d": {
+      "tinggi_frame_persen": 12,
+      "pop": "0.2 easeOutBack",
+      "pantul_hz": [
+        2,
+        3
+      ],
+      "amplitudo_persen": 6
+    },
+    "chevron": {
+      "jumlah": 3,
+      "siklus_dtk": 0.6
+    },
+    "panah_ukur": {
+      "warna": "#6BFF5A",
+      "tebal_px": 6,
+      "tumbuh_dtk": 0.5
+    },
+    "x_3d": {
+      "warna": "#FF5A1F",
+      "tinggi_frame_persen": 9,
+      "pop_dtk": 0.3
+    },
+    "cincin_target": {
+      "warna": "#4CFF6A",
+      "skala": 1.3
+    },
+    "titik_pindai": {
+      "jumlah": [
+        60,
+        120
+      ],
+      "warna": "#FF3B3B",
+      "kedip_hz": 8,
+      "menyusut_dtk": 1.5
+    },
+    "garis_aliran": {
+      "jumlah": [
+        6,
+        10
+      ],
+      "opacity": 0.6,
+      "kecepatan": "1 panjang / 0.5 dtk"
+    },
+    "awan_pikiran": {
+      "tumbuh": "0.3 easeOutBack",
+      "sketsa_digambar_dtk": 0.8
+    },
+    "retak_terbuka": {
+      "menjalar_dtk": 0.4,
+      "pecah_frame": 1,
+      "keping_jatuh_dtk": 0.3
+    },
+    "petir_saraf": {
+      "warna": "#8A6BFF",
+      "regenerasi": "tiap 2 frame"
+    },
+    "pov_fisheye": {
+      "fov": [
+        95,
+        115
+      ],
+      "barrel_k": 0.15
+    },
+    "dilarang": [
+      "kartu UI",
+      "angka hidup",
+      "HUD",
+      "label teks menempel",
+      "grain",
+      "chromatic aberration"
+    ]
+  },
+  "karakter": {
+    "referensi": "semi-realistis aset game (realisme ~6/10), proporsi dewasa 7-7.5 kepala, mata dibesarkan 10-20%, ekspresi berlebihan; video 02: lengan kartun + sarung rajut POV",
+    "rekomendasi": [
+      "A (default): POV lengan + tangan bersarung prosedural berlogo jaditauaku, fov 45-55",
+      "B (tubuh utuh): GLB CC0 bertulang (Quaternius Universal Base Characters + Universal Animation Library, atau Kenney Animated Characters) disimpan sekali di pustaka/aset/karakter/ + LISENSI.txt; GLTFLoader + SkeletonUtils.clone + mixer.setTime(t); GLB tanpa Draco/KTX2/meshopt",
+      "C (cadangan): figur mainan prosedural kepala bola + badan kapsul",
+      "D (tidak untuk otomatis): ilustrasi AI Ken Burns mode image hanya untuk cover jika pemilik mau"
+    ],
+    "aturan_framing": "wajah maksimal MCU 1.5 dtk; aksi di MS/WS, low angle, POV; ekspresi diganti aksi tubuh + efek di atas kepala + dutch/zoom",
+    "batas": "ekspresi wajah semi-realistis, kulit SSS, rambut strand, kain dan cairan simulasi tidak bisa otomatis di Three.js real-time; animasi kontak rumit butuh pose manual"
+  },
+  "tipografi_1080": {
+    "caption": {
+      "font_referensi": "Verdana Bold",
+      "font_mesin": "Inter 800 (pendekatan)",
+      "ukuran_px_referensi": [
+        72,
+        74
+      ],
+      "ukuran_px_kita": 70,
+      "x_height_px": 40,
+      "ascender_px": 56,
+      "warna": "#FFFFFF semua kata, tanpa highlight/redup",
+      "outline": "hitam 2-3px + bayangan keras offset 3px kanan-bawah",
+      "kata_per_potongan": [
+        2,
+        4
+      ],
+      "baris": 1,
+      "lebar_px": [
+        290,
+        830
+      ],
+      "posisi": "tengah; ascender y 1453-1470, baseline y 1509-1525, tengah blok ~1495 (78%)",
+      "captionBottom": 380,
+      "animasi": "cut per frasa, tanpa animasi",
+      "durasi_frasa_dtk": [
+        0.6,
+        1.3
+      ]
+    },
+    "teks_diegetik": "logo/merek di kaos, sarung tangan, alat, kendaraan",
+    "header_kartu_label_stamp": "tidak ada",
+    "zona_aman": "objek penting jangan di y 1440-1560"
+  },
+  "audio": {
+    "loudness_referensi_lufs": [
+      -12.0,
+      -10.0
+    ],
+    "lra_lu": [
+      1.5,
+      2.6
+    ],
+    "true_peak_dbtp": [
+      -0.2,
+      1.5
+    ],
+    "hening": "tidak ada segmen <-40 dB selama video",
+    "bed": "tonal rendah kontinu ~12-15 dB di bawah suara (celah -17 s/d -29 dBFS RMS), dari detik 0",
+    "narator": "pria, F0 median 158-174 Hz, rentang p10-p90 100-280 Hz, ekspresif, energi tinggi",
+    "sfx": "foley tiap aksi, whoosh 4-11 kHz tiap whip/zoom, bip/shimmer bernada saat sorotan, impact tiap jatuh/retak",
+    "ekor_dtk": [
+      0.55,
+      0.75
+    ],
+    "target_kita": {
+      "lufs": -12,
+      "true_peak": -1
+    }
+  },
+  "music": "ambient",
+  "catatan_music": "Lebih baik file bebas royalti playful (pizzicato/marimba/pluck) via 'music'. Mulai detik 0 (berbeda dari gaya 2; bukan elemen wajib).",
+  "music_db": -20,
+  "duck_db": -5,
+  "sfx_auto": true,
+  "sfx_db": -4,
+  "sfx_scene": [
+    "whoosh -6 dB setiap T2/T4/T5/T7",
+    "impact -4 dB setelah 'Yuk, kita bongkar' dan tiap jatuh/retak",
+    "pop/ding -10 dB tiap sorotan/panah/X/cincin",
+    "snip/tick untuk aksi tangan",
+    "whoosh dibalik untuk T12 abu-abu-mundur"
+  ],
+  "elevenlabs": {
+    "model_id": "eleven_multilingual_v2",
+    "speed": 1.12,
+    "stability": 0.32,
+    "similarity_boost": 0.8,
+    "style": 0.55
+  },
+  "gemini_style": "Bacakan seperti pendongeng yang antusias dan sedikit jahil, tempo cepat dan mengalir, hampir tanpa jeda antarkalimat, intonasi naik-turun lebar, tekan kata kejutan, nada seperti menahan tawa",
+  "edge_voice": "id-ID-ArdiNeural",
+  "edge_rate": "+15%",
+  "cta": "tidak ada CTA lisan; punchline + loop ke shot pembuka; CTA brand hanya di caption Instagram",
+  "elemen_wajib_dari_gaya_2": {
+    "sumber": "referensi/threads-dfacry/gaya.md + gaya.json",
+    "cover": {
+      "intro_cover": {
+        "layout": "bongkar",
+        "sec": 1.5,
+        "kicker": "KITA BONGKAR",
+        "arrow": "RAHASIANYA DI SINI",
+        "title_pola": "[Benda] [kerja]|**bukan karena**|**[asumsi]**",
+        "sticker_pola": "2 kata jawaban"
+      },
+      "latar": "window.renderCover() = freeze frame puncak aksi shot pembuka (gaya Zack: in medias res)",
+      "catatan": "tampil 0-1,5 dtk lalu aksi yang sama langsung berlanjut; dipakai sebagai cover Instagram (out/intro_cover.jpg)"
+    },
+    "hook": {
+      "detik": [
+        1.5,
+        6
+      ],
+      "pola": "'Kamu tau ga, kalau kamu [aksi], [akibat aneh]? Yuk, kita bongkar.' (kalimat_pembuka brand + kondisional Zack + penanda gaya 2), maks 4,5 dtk, impact+whoosh setelah 'bongkar'",
+      "contoh_pola": "Kamu tau ga, kalau kamu tiup lilin dari jarak sejengkal, apinya malah condong ke arah kamu? Yuk, kita bongkar. (contoh bentuk; wajib cek fakta)"
+    },
+    "watermark": {
+      "style.watermark": "auto",
+      "akun": "@jaditauaku",
+      "nama_brand": "jaditauaku",
+      "bonus": "logo diegetik jaditauaku di kaos/sarung/alat"
+    }
+  },
+  "topik_cocok": "situasi 'kalau kamu ...' dengan benda sehari-hari Indonesia yang berakibat visual; bongkar mitos yang bisa diperagakan (cara salah abu-abu -> cara benar); tubuh & sains sehari-hari dengan cutaway",
+  "larangan": [
+    "tokoh khas Zack (wanita pink bersanggul, pria jaket putih-abu, pria kaos abu, satpam RS) dan logo D / ZACK D FILMS / sarung tosca berlogo",
+    "terjemahan kalimat asli",
+    "topik: anting+senter/kerikil, motion blindness, foil surfing, mantis vs kadal, pengukur bentuk sedotan, dua teman terjepit kursi",
+    "komposisi khas: tengkorak retak ke otak sudut sama, orang di dalam bola mata, sayap pesawat berlivery akun, awan pikiran berisi anting",
+    "kekerasan grafis",
+    "klaim tanpa sumber"
+  ],
+  "analisis_detail": "referensi/zackdfilms/_detail/<01_kursi|02_pengukur|03_foil|04_motion|05_anting|06_mantis>/ (transisi_*.jpg, efek.jpg, full_*.png, crop_*.png, sampel_penuh.jpg, metrik.json, palet_per_shot.json, spektrum.png) + _detail/loop_awal_akhir.jpg + _detail/crop_karakter_1.jpg",
+  "usulan_fitur_mesin": [
+    "captionFont: 'Verdana' (atau font lokal tebal lebar) + captionOutline 'thin' (2px + bayangan keras 3px)",
+    "captionHighlight: 'none' (resmi, tanpa harus highlight #FFFFFF)",
+    "loudnorm di mux: loudnorm=I=-12:TP=-1:LRA=7 (referensi -10 s/d -12 LUFS)",
+    "transisi antar-scene di build.py: xfade fade 0.15, zoom radial, kedip, putar kubus (sekarang hanya cut)",
+    "folder aset bersama pustaka/aset/karakter/ dilayani render3d (atau disalin otomatis ke folder scene) untuk GLB karakter CC0",
+    "helper figur: makeGlovedHand(color, logo) dan loadCharacter(glb, clipName) di template supaya sutradara tidak menulis ulang",
+    "ShaderPass siap pakai di lib/template: barrel fisheye, radial blur, saturasi (untuk T12), mask lingkaran (T10)",
+    "music_from 0 + duck dangkal (-5 dB) sebagai preset 'bed'"
+  ],
+  "versi_aman": {
+    "tanggal": "2026-10-30",
+    "pakai": [
+      "POV tangan",
+      "close-up tangan",
+      "cutaway tembus tubuh/benda",
+      "sorotan neon",
+      "panah/X/cincin 3D",
+      "tempo cepat",
+      "teks putih 2-4 kata",
+      "cara salah abu-abu diputar mundur"
+    ],
+    "hindari": [
+      "tokoh berbadan utuh",
+      "set ruangan/kota lengkap"
+    ],
+    "latar": "permukaan dekat bertekstur mengisi layar + latar jauh buram",
+    "topik": "aksi sehari-hari dengan akibat di dalam tubuh/benda"
+  }
+}

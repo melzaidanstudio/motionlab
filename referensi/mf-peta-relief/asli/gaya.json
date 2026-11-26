@@ -1,0 +1,115 @@
+{
+  "nama": "mf-peta-relief",
+  "julukan": "Motion Format - Peta Relief Sinematik (bola dunia -> tembus awan -> peta relief data nyata, rute emas)",
+  "sumber": "Resep Gaya Motion Format v2 (kelas berbayar, pakai pribadi, jangan dibagikan): peta-relief",
+  "gaya_3d": "mf-2d",
+  "template": "pustaka/mf/peta-relief.html",
+  "mesin": {
+    "core": "pustaka/mf/_2d/core.js (MF2D.boot: window.ready, renderFrame(t,fps), CUES, SFX, renderCover)",
+    "pasang": "python pustaka/mf/_2d/pasang_2d.py konten/<ep>/scenes --gaya peta-relief",
+    "data": "pustaka/mf/data/daratan-50m.js (Natural Earth 1:50 jt, domain publik) -> scenes/data/",
+    "three": "_2d/three-r128.min.js (global THREE r128; JANGAN /lib/three.module.min.js skill)",
+    "contoh": ["pustaka/mf/contoh/peta-relief.mp4", "pustaka/mf/contoh/peta-relief.jpg"],
+    "buat_contoh": "python pustaka/mf/_2d/buat_contoh_2d.py --gaya peta-relief --hook bold --still 6",
+    "detik_per_frame": 0.06,
+    "subtitle": "adegan (polos, maks 3 kata, slotSub pindah ke ruang kosong); caption build.py disembunyikan"
+  },
+  "catatan_template": "three r128: bola dunia (tekstur equirectangular dari data) + medan relief (tinggi dipanggang sekali: hillshade + AO + bayangan jatuh + warna kedalaman + gema pantai) + shader laut/pantai fwidth; canvas overlay rute/kapal/awan; DOM teks. Kamera KB/KM Catmull-Rom.",
+  "layout": "full",
+  "style": {
+    "bg": "#0A1426", "accent": "#FFC76E", "highlight": "#FFC76E",
+    "captionStyle": "text", "captionSize": 8, "captionBottom": -900,
+    "sourceBottom": 220, "watermark": "auto"
+  },
+  "style_alternatif_mesin": {
+    "pakai_bila": "STUDIO.subtitle = 'mesin' (kehilangan subtitle berpindah ke ruang kosong)",
+    "bg": "#0A1426", "accent": "#FFC76E", "highlight": "#FFC76E",
+    "captionStyle": "text", "captionSize": 64, "captionMaxWords": 3, "captionMaxChars": 22,
+    "captionBottom": 430, "sourceBottom": 220, "watermark": "auto"
+  },
+  "overlay": {
+    "header": "tidak dipakai", "kartu": "tidak dipakai", "shade": "JANGAN",
+    "subtitle": "Pathway Extreme 800 70px krem, kunci emas #FFC76E, tanpa kotak, maks 3 kata, slot terjauh dari label (slotSub/halangan)",
+    "nama_wilayah": "Radio Canada 700 50px KAPITAL spasi .22em, tempel(el, lon, lat, t, a, b)",
+    "label_kota": "label() mesin mengikuti proyeksi kamera",
+    "penghitung": "#hit: cap 46px, angka Pathway 800 168px, keterangan emas 54px; scrim radial #scrimB",
+    "lapisan_sinematik": ["tilt-shift backdrop-filter", "vignette", "grainOn(.16)", "kabut udara", "kabut tipis depan lensa"]
+  },
+  "palet": {
+    "darat": {"hutan": ["#2B5226", "#41702D"], "kebun": "#8A9450", "sawah": "#9AA65A", "dataran_tinggi": "#6D6447", "batu": "#8C8270", "pasir": "#D8C99A"},
+    "laut": {"dangkal": "#4FB7BD", "paparan": "#1F7F9C", "dalam": "#0F3C66", "palung": "#0A2547", "buih": "#D9F4EE"},
+    "langit_kabut": ["#3D6680", "#86A6B0", "#C5C8B8", "#D6C6A2"],
+    "angkasa": ["#17305A", "#0B1730", "#050A16"],
+    "teks": ["#FFFAF0", "#FFF6E6"], "aksen_emas": "#FFC76E", "garis_emas": "#C98A2C", "bayangan_navy": "rgba(6,20,32,.6)"
+  },
+  "cahaya": {"matahari_sore_barat_daya": [-0.55, 0.62, 0.56], "matahari_pagi_timur": [0.6, 0.55, 0.4], "relief_dilebihkan": "15-20x", "lereng_bayang": 2.2},
+  "varian": {
+    "A_siang_tropis": {"font": ["Pathway Extreme", "Radio Canada"], "cocok": "selat, pulau, jalur dagang", "hook": "bold"},
+    "B_malam_bercahaya": {"darat": ["#1E2A3A", "#2C3B4F"], "laut": ["#050D1C", "#0D2340"], "pendar": ["#FF8A3D", "#FFD27A"], "font": ["Bebas Neue", "Oswald 600"], "cocok": "gunung api, gempa", "hook": "neon"},
+    "C_senja_membara": {"langit": ["#2B2350", "#E9925A"], "matahari_y": 0.35, "font": ["Mona Sans 900 + italic"], "cocok": "letusan, perubahan zaman", "hook": "editorial"},
+    "D_atlas_pagi": {"laut": ["#7CC4D0", "#2F7FA8"], "darat": "#9DB37A", "teks": "#16324A", "font": ["Fraunces 800", "Instrument Sans"], "cocok": "perbandingan ukuran, edukatif", "hook": "clean"},
+    "aturan": "satu set per video; jangan ganti palet + font + gerak sekaligus; rute emas/putih putus-putus (migrasi)/merah (ancaman)"
+  },
+  "durasi_target_detik": [40, 60],
+  "kata_maks": 160,
+  "kata_target": [105, 155],
+  "kata_per_detik": 2.7,
+  "pauses": {"default": 0.3, "question": 0.45, "scene_end": 0.25},
+  "tail": 1.2,
+  "intro_cover": "TIDAK DIPAKAI (diganti hook beranimasi)",
+  "hook": {
+    "pustaka": "pustaka/hook (STUDIO.hook di adegan pertama, di atas bola dunia)",
+    "gaya_disarankan": ["bold", "clean", "neon", "editorial"],
+    "contoh": {"gaya": "bold", "baris": "Selat sempit|**jalur tersibuk**", "kicker": "KITA BONGKAR"},
+    "sembunyi_bila_hook": "#kick1",
+    "tahan": "kosongkan (dicari 'bongkar' di semua baris CUES)"
+  },
+  "elemen_wajib_studio": {
+    "hook_kalimat": "Kamu tau ga? [fakta lokasi/angka]. [Pertanyaan]? Yuk, kita bongkar.",
+    "watermark": {"style.watermark": "auto", "akun": "@jaditauaku"},
+    "cover": "pustaka/hook/ambil_cover.py (puncak hook di atas bola dunia, atau --t saat peta relief)",
+    "sumber": "source per adegan (sourceBottom 220); perkiraan ditandai 'perkiraan'"
+  },
+  "struktur": [
+    {"bagian": "hook_bola_dunia", "detik": [0, 2.5], "kamera": "bola berputar, jarak 7.2 -> 1.45"},
+    {"bagian": "tembus_awan_bongkar", "detik": [2.2, 3.0], "isi": "Yuk, kita bongkar.", "kamera": "awan + dip biru gelap"},
+    {"bagian": "peta_dari_atas", "detik": [3, 8], "isi": "judul tempat, nama wilayah, rute digambar"},
+    {"bagian": "fakta_1", "detik": [8, 20], "isi": "angka menghitung, kapal bergerak"},
+    {"bagian": "fakta_2_3", "detik": [20, 35], "isi": "label kota, perubahan peta"},
+    {"bagian": "puncak", "detik": [35, 50], "isi": "semua menyala, sebelum vs sesudah"},
+    {"bagian": "penutup", "detik": [50, 58], "isi": "kesimpulan, keadaan stabil"}
+  ],
+  "transisi": {"utama": "gerak kamera menyambung (tembus awan, menyusuri rute, terbang, orbit)", "awan": "tutupan 1.7->2.2, puncak 2.5, terbuka 2.5->3.0, selubung biru maks 90%", "dilarang": "potongan keras, fade hitam, kilatan putih"},
+  "tanda_tangan_gerak": "terbang tanpa putus bola dunia -> tembus awan -> peta tegak lurus -> crane turun menyusuri rute emas",
+  "music": "ambient",
+  "music_db": -15,
+  "duck_db": -8,
+  "catatan_music": "ambient sinematik pelan (pad + perkusi lembut), pakai --music bila ada",
+  "sfx_auto": false,
+  "sfx_db": -12,
+  "sfx": {"tembus_awan": "whoosh -14", "rute_tergambar": "snip -14", "angka_menghitung": "tick -12", "wilayah_menyatu_setelah_bongkar": "impact -10 (cek tidak dobel dengan hook)"},
+  "loudness_lufs": -14,
+  "elevenlabs": {"model_id": "eleven_multilingual_v2", "speed": 1.0, "stability": 0.5, "similarity_boost": 0.8, "style": 0.3},
+  "gemini_style": "Bacakan seperti narator dokumenter yang hangat, tempo sedang, terdengar membuka rahasia, tegas saat menyebut angka",
+  "edge_voice": "id-ID-ArdiNeural",
+  "edge_rate": "+5%",
+  "cta": "tanpa CTA lisan (kecuali pesanan); keadaan akhir stabil/loop; CTA di caption IG",
+  "tipografi_1080": {
+    "kicker": "Pathway Extreme 700 40px spasi .12em + garis emas",
+    "judul": "Pathway Extreme 900 94px font-stretch 90%",
+    "angka": "Pathway Extreme 800 168px",
+    "subtitle": "Pathway Extreme 800 70px",
+    "wilayah": "Radio Canada 700 50px KAPITAL spasi .22em",
+    "keterangan": "Radio Canada 600 54px emas",
+    "laut": "Radio Canada italic 600 46px"
+  },
+  "gambar_uji_detik": [0.6, 1.5, 3.0, 6.0, "akhir"],
+  "usulan_fitur_mesin": ["captionStyle 'none' resmi", "tipe SFX swish dan ocean"],
+  "larangan": [
+    "contoh MF jadi video (Selat Malaka + penghitung kapal yang sama); angka di templat = contoh",
+    "nama Motion Format / @motionformat",
+    "angka/tanggal tanpa sumber; perkiraan diklaim presisi",
+    "peta skala kota/jalan dengan data 1:50 jt",
+    "membagikan templat/resep keluar komputer pemilik"
+  ]
+}

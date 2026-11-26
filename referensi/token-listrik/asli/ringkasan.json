@@ -1,0 +1,62 @@
+[
+ {
+  "folder": "01_token-listrik",
+  "file": "referensi\\gadget-apple\\_video\\token-listrik.mp4",
+  "durasi_detik": 41.72,
+  "lebar": 720,
+  "tinggi": 1280,
+  "fps": 30.0,
+  "ada_audio": true,
+  "potongan_shot": 5,
+  "waktu_potongan": [
+   2.37,
+   29.53,
+   32.2,
+   34.97,
+   36.83
+  ],
+  "rata_rata_detik_per_shot": 6.95,
+  "lembar": [
+   "lembar_01.jpg"
+  ],
+  "detik_per_tile": 1.5,
+  "lembar_potongan": "potongan.jpg",
+  "frame_penuh": [
+   "frame_1.jpg",
+   "frame_2.jpg",
+   "frame_3.jpg",
+   "frame_4.jpg"
+  ],
+  "palet": [
+   {
+    "hex": "#61CEE8",
+    "porsi": 0.264
+   },
+   {
+    "hex": "#3C6449",
+    "porsi": 0.243
+   },
+   {
+    "hex": "#76D3EB",
+    "porsi": 0.215
+   },
+   {
+    "hex": "#B3B2AE",
+    "porsi": 0.145
+   },
+   {
+    "hex": "#BAD4D7",
+    "porsi": 0.106
+   },
+   {
+    "hex": "#55B2C9",
+    "porsi": 0.027
+   }
+  ],
+  "bahasa": "id",
+  "jumlah_kata": 130,
+  "kata_per_detik_video": 3.12,
+  "kata_per_detik_bicara": 3.97,
+  "detik_pertama_bicara": 0.0
+ }
+]

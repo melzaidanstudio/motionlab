@@ -1,0 +1,63 @@
+[
+ {
+  "folder": "01_igexport-threads-dfacry1m-yf-1",
+  "file": "C:\\Users\\president\\Downloads\\igexport-threads-DfACRY1m_yf-1.mp4",
+  "durasi_detik": 92.41,
+  "lebar": 720,
+  "tinggi": 1280,
+  "fps": 30.0,
+  "ada_audio": true,
+  "potongan_shot": 4,
+  "waktu_potongan": [
+   14.47,
+   25.57,
+   28.8,
+   33.67
+  ],
+  "rata_rata_detik_per_shot": 18.48,
+  "lembar": [
+   "lembar_01.jpg",
+   "lembar_02.jpg",
+   "lembar_03.jpg"
+  ],
+  "detik_per_tile": 1.5,
+  "lembar_potongan": "potongan.jpg",
+  "frame_penuh": [
+   "frame_1.jpg",
+   "frame_2.jpg",
+   "frame_3.jpg",
+   "frame_4.jpg"
+  ],
+  "palet": [
+   {
+    "hex": "#60A57B",
+    "porsi": 0.224
+   },
+   {
+    "hex": "#5A5C56",
+    "porsi": 0.2
+   },
+   {
+    "hex": "#FBFDFA",
+    "porsi": 0.19
+   },
+   {
+    "hex": "#AFC7B7",
+    "porsi": 0.14
+   },
+   {
+    "hex": "#9D9C80",
+    "porsi": 0.132
+   },
+   {
+    "hex": "#F3F0EE",
+    "porsi": 0.114
+   }
+  ],
+  "bahasa": "id",
+  "jumlah_kata": 201,
+  "kata_per_detik_video": 2.18,
+  "kata_per_detik_bicara": 3.05,
+  "detik_pertama_bicara": 1.78
+ }
+]

@@ -1,0 +1,56 @@
+{
+ "nama": "3d-alur-bebas",
+ "judul": "3D Alur Bebas",
+ "gaya_3d": "realistis-cerah (visual Gaya 5 zackdfilms)",
+ "template": "pustaka/bawang-pisau-*.html (titik awal), resep visual referensi/zackdfilms/gaya.md",
+ "layout": "full",
+ "durasi_target_detik": [
+  35,
+  70
+ ],
+ "kata_target": [
+  80,
+  150
+ ],
+ "kata_maks": 150,
+ "alur": "bebas",
+ "alur_menu": [
+  "bongkar-mitos",
+  "masuk-ke-dalam",
+  "kenapa-karena-berantai",
+  "percobaan",
+  "kartu-daftar",
+  "perbandingan",
+  "cerita-kejadian",
+  "bayangin"
+ ],
+ "alur_catatan": "Penulis memilih alur paling cocok untuk topik dan menulisnya di script.json 'alur' {nama, alasan}. Pagar wajib di gaya.md.",
+ "pauses": {
+  "default": 0.4,
+  "question": 0.5,
+  "scene_end": 0.3
+ },
+ "tail": 1.2,
+ "music": "ambient",
+ "music_db": -20,
+ "sfx_auto": false,
+ "sfx_maks": 25,
+ "suara": "brand.json",
+ "edge_voice": "id-ID-ArdiNeural",
+ "edge_rate": "-2%",
+ "cta": "brand.json.kalimat_penutup diucapkan di akhir",
+ "visual_dari": "zackdfilms",
+ "style": {
+  "bg": "#2E9BE0",
+  "accent": "#FF7A1A",
+  "highlight": "#FFFFFF",
+  "captionStyle": "text",
+  "captionSize": 70,
+  "captionMaxWords": 4,
+  "captionMaxChars": 22,
+  "captionBottom": 380,
+  "sourceBottom": 1660,
+  "watermark": "auto"
+ },
+ "catatan_visual": "Visual = Gaya 5 penuh; alur/naskah = bebas (bukan kerangka Gaya 5)."
+}

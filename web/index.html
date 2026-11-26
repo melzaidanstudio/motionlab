@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Papan Video · motionlab</title>
+<link rel="icon" href="ikon.png">
+<script>/* apply saved theme and text size before paint, so nothing jumps */
+try {
+  const t = localStorage.getItem('motionlab.tema') || 'light'; if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+  const z = localStorage.getItem('motionlab.huruf'); if (z === 'besar' || z === 'xbesar') document.documentElement.dataset.huruf = z;
+} catch {}
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-buat" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-hasil" viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="9.5" y="4" width="5" height="11" rx="1.5"/><rect x="16" y="4" width="5" height="7" rx="1.5"/></symbol>
+    <symbol id="i-studio" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-atur" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></symbol>
+    <symbol id="a-status" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></symbol>
+    <symbol id="a-akun" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.4-6.5 8-6.5s7 2 8 6.5"/></symbol>
+    <symbol id="a-suara" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+    <symbol id="a-sosmed" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></symbol>
+    <symbol id="a-teknisi" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+<nav aria-label="Menu utama">
+  <div class="brand"><img src="ikon.png" alt=""><div>motionlab<small>Studio video Anda</small></div></div>
+
+  <button class="tab" data-t="buat" aria-label="Buat Video"><svg aria-hidden="true" focusable="false"><use href="#i-buat"/></svg><span>Buat Video<small aria-hidden="true">Tulis topik baru</small></span></button>
+  <button class="tab" data-t="papan" aria-label="Papan Video"><svg aria-hidden="true" focusable="false"><use href="#i-hasil"/></svg><span>Papan Video<small aria-hidden="true">Semua video Anda</small><b class="cnt" id="dotPapan" hidden></b></span>
+    <b class="warn-dot" id="dotPerlu" hidden><span aria-hidden="true">!</span><span class="sr">ada video yang perlu dicek</span></b></button>
+  <button class="tab" data-t="studio" aria-label="Studio"><svg aria-hidden="true" focusable="false"><use href="#i-studio"/></svg><span>Studio<small aria-hidden="true">Ubah video sendiri</small></span></button>
+  <button class="tab" data-t="atur" aria-label="Pengaturan"><svg aria-hidden="true" focusable="false"><use href="#i-atur"/></svg><span>Pengaturan<small aria-hidden="true">Tampilan &amp; akun</small></span>
+    <b class="warn-dot" id="dotAtur" hidden><span aria-hidden="true">!</span><span class="sr">ada yang perlu dibetulkan</span></b></button>
+
+  <button class="tab chat-btn" id="chatBtn" aria-haspopup="dialog" aria-label="Tanya Asisten"><svg aria-hidden="true" focusable="false"><use href="#i-chat"/></svg><span>Tanya Asisten<small aria-hidden="true">Minta bantuan</small></span></button>
+
+  <div class="foot">
+    <div class="ctl-label" id="lblHuruf">Ukuran huruf</div>
+    <div class="seg" role="radiogroup" aria-labelledby="lblHuruf">
+      <button role="radio" data-huruf="normal" style="font-size:1rem">A</button>
+      <button role="radio" data-huruf="besar" style="font-size:1.2rem">A</button>
+      <button role="radio" data-huruf="xbesar" style="font-size:1.4rem">A</button>
+    </div>
+    <div class="ctl-label" id="lblTema">Tampilan</div>
+    <div class="seg" role="radiogroup" aria-labelledby="lblTema">
+      <button role="radio" data-tema="light"><span class="ic" aria-hidden="true">☀</span><span class="tx">Terang</span></button>
+      <button role="radio" data-tema="dark"><span class="ic" aria-hidden="true">☾</span><span class="tx">Gelap</span></button>
+      <button role="radio" data-tema="auto"><span class="ic" aria-hidden="true">◐</span><span class="tx">Otomatis</span></button>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <!-- one short sentence while something runs; nothing otherwise -->
+  <div class="busy" id="sibuk" hidden><span class="spin" aria-hidden="true"></span><span id="sibukTeks" role="status"></span><button class="link" type="button" id="sibukHenti" hidden>Hentikan</button></div>
+  <div class="notice" id="putus" role="status" hidden>Sedang menyambung ulang… Tunggu sebentar.</div>
+
+  <!-- ===== Papan Video: videos move left to right ===== -->
+  <section id="papan" aria-labelledby="papanH">
+    <div class="board-head">
+      <h1 id="papanH" tabindex="-1">Papan Video</h1>
+      <button class="chip-err" id="perluChip" hidden><span aria-hidden="true">!</span> <span id="perluChipTeks"></span></button>
+      <button class="btn primary big" data-goto="buat">+ Pesan video baru</button>
+    </div>
+    <div class="card papan-kosong" id="papanKosong" hidden>
+      <p>Belum ada video.</p>
+      <button class="btn primary big" data-goto="buat">Mulai buat video</button>
+    </div>
+    <div class="perlu" id="perlu" role="region" aria-labelledby="perluH" hidden>
+      <h2 id="perluH"><span aria-hidden="true">!</span> Perlu dicek <span class="count" id="n-perlu"></span></h2>
+      <ul class="lane-list perlu-list" id="lane-perlu"></ul>
+    </div>
+    <div class="board" id="board">
+      <div class="lane" data-lane="antre" role="region" aria-labelledby="h-antre">
+        <div class="col-head"><h2 id="h-antre">Antre</h2><span class="count" id="n-antre">0</span></div>
+        <p class="col-sub">Menunggu giliran</p>
+        <ul class="lane-list" id="lane-antre"></ul>
+        <p class="col-empty" id="e-antre">Tidak ada yang menunggu.</p>
+      </div>
+      <div class="lane" data-lane="dibuat" role="region" aria-labelledby="h-dibuat">
+        <div class="col-head"><h2 id="h-dibuat">Sedang dibuat</h2><span class="count" id="n-dibuat">0</span></div>
+        <p class="col-sub">Tim mengerjakan sendiri</p>
+        <ul class="lane-list" id="lane-dibuat"></ul>
+        <p class="col-empty" id="e-dibuat">Tim sedang santai.</p>
+      </div>
+      <div class="lane" data-lane="siap" role="region" aria-labelledby="h-siap">
+        <div class="col-head"><h2 id="h-siap">Siap diunggah</h2><span class="count" id="n-siap">0</span></div>
+        <p class="col-sub">Simpan ke komputer, lalu kirim ke TikTok/Instagram</p>
+        <ul class="lane-list" id="lane-siap"></ul>
+        <p class="col-empty" id="e-siap">Belum ada video yang siap.</p>
+      </div>
+      <div class="lane" data-lane="sudah" role="region" aria-labelledby="h-sudah">
+        <div class="col-head"><h2 id="h-sudah">Sudah diunggah</h2><span class="count" id="n-sudah">0</span></div>
+        <p class="col-sub">Selesai</p>
+        <ul class="lane-list" id="lane-sudah"></ul>
+        <p class="col-empty" id="e-sudah">Belum ada.</p>
+        <button class="btn" id="sudahSemua" hidden>Lihat semua</button>
+      </div>
+    </div>
+    <button class="link" type="button" id="tampilSembunyi" hidden></button>
+    <p class="sr" id="papanSr" role="status"></p>
+  </section>
+
+  <!-- ===== Buat Video: short order form ===== -->
+  <section id="buat">
+    <h1>Buat Video</h1>
+    <p class="sub">Tulis topiknya, tim kami yang membuatkan videonya.</p>
+    <div class="akun-bar" id="bkAkun" hidden>
+      <label for="bkAkunPilih">Video untuk akun</label>
+      <select id="bkAkunPilih" title="Daftar akun diambil dari Repliz"></select>
+      <span class="hint" id="bkAkunInfo" aria-live="polite"></span>
+    </div>
+    <div class="notice" id="bkPeringatan" hidden></div>
+    <form class="card order" id="formProduksi">
+      <div class="order-main">
+        <label class="lbl" for="tema">Topik video</label>
+        <textarea id="tema" rows="3" placeholder="Contoh: kenapa AC meneteskan air"></textarea>
+        <p class="hint">Boleh dikosongkan, tim akan memilih topik sendiri. Mau beberapa topik berbeda? Pisahkan dengan titik koma ( ; ), satu video untuk setiap topik.</p>
+        <label class="lbl mt" for="catatan">Pesan untuk tim <span class="opt">(boleh kosong)</span></label>
+        <textarea id="catatan" rows="2" placeholder="Contoh: buat yang lucu, untuk ibu rumah tangga"></textarea>
+      </div>
+      <div class="order-side">
+        <span class="lbl" id="lblJumlah">Berapa video?</span>
+        <div class="num" role="group" aria-labelledby="lblJumlah">
+          <button type="button" class="btn" id="jmlMin" aria-label="Kurangi jumlah video">−</button>
+          <input type="number" id="jumlah" min="1" max="10" value="1" aria-labelledby="lblJumlah">
+          <button type="button" class="btn" id="jmlPlus" aria-label="Tambah jumlah video">+</button>
+        </div>
+        <p class="hint" id="jumlahTeks" aria-live="polite">1 video akan dibuat.</p>
+        <fieldset class="mode-pick"><legend class="lbl">Cara membuat</legend>
+          <label class="opt-card"><input type="radio" name="mode" value="cepat"><b>⚡ Cepat</b><span>Selesai lebih cepat</span></label>
+          <label class="opt-card"><input type="radio" name="mode" value="teliti"><b>🔎 Teliti</b><span>Isinya diperiksa lebih cermat</span></label>
+        </fieldset>
+        <p class="hint">Topik kesehatan, keuangan, dan hukum otomatis dibuat Teliti.</p>
+        <span class="lbl mt" id="lblGaya">Gaya video</span>
+        <div class="gaya-now" role="group" aria-labelledby="lblGaya"><span class="gthumb" id="gayaNowImg" aria-hidden="true">✦</span><b id="gayaNowNama">Biar tim yang pilih</b>
+          <button type="button" class="btn" id="gayaBuka" aria-haspopup="dialog">Pilih gaya…</button></div>
+      </div>
+      <div class="order-foot">
+        <button class="btn primary block" type="submit" id="btnMulai">Mulai buat video</button>
+        <p class="hint" id="mulaiInfo">Biasanya selesai dalam 20–60 menit. Anda boleh menutup jendela ini.</p>
+      </div>
+    </form>
+  </section>
+
+  <!-- ===== Studio: change a video yourself ===== -->
+  <section id="studio">
+    <h1>Studio</h1>
+    <p class="sub">Alat untuk mengubah video sendiri. Tidak wajib dipakai.</p>
+    <div class="subtabs" role="group" aria-label="Bagian studio">
+      <button data-s="proyek" aria-pressed="true">Video saya</button>
+      <button data-s="suara" aria-pressed="false">Ganti suara</button>
+      <span class="subtabs-adv">
+        <span class="subtabs-sep">Alat lanjutan:</span>
+        <button class="quiet" data-s="editor" aria-pressed="false">Ubah tampilan (bahasa Inggris)</button>
+        <button class="quiet" data-s="transkrip" aria-pressed="false">Tulisan dari suara</button>
+        <button class="quiet" data-s="potong" aria-pressed="false">Potong &amp; gabung</button>
+      </span>
+    </div>
+
+    <div class="card pick-bar" id="pickBar" hidden>
+      <label for="stPilih" class="lbl">Video yang diubah</label>
+      <select id="stPilih"></select>
+    </div>
+
+    <div class="pane on" id="s-proyek">
+      <h2 class="pane-h">Video saya</h2>
+      <div id="epList" class="ep-grid"><p class="empty">Belum ada video.</p></div>
+
+      <div class="card" id="epDetail" hidden>
+        <div class="detail">
+          <img id="dGambar" alt="" class="thumb big">
+          <div class="detail-main">
+            <div class="badge-row"><span class="badge inline" id="dStatus"></span></div>
+            <h3 id="dJudul" class="detail-title"></h3>
+            <p class="sub2" id="dInfo"></p>
+            <div class="actions">
+              <button class="btn primary" id="dRender">Jadikan video</button>
+              <button class="link" id="dEditor">Ubah tampilan (alat lanjutan, bahasa Inggris)</button>
+            </div>
+            <details class="teknisi"><summary>Detail untuk teknisi</summary><button class="btn" id="dFolder">Buka folder</button></details>
+          </div>
+        </div>
+        <h3>Bahan video</h3>
+        <p class="sub2">Rekaman, suara, musik, logo, atau foto yang ingin dipakai di video ini.</p>
+        <label class="drop" id="drop">
+          <input type="file" id="fileInput" multiple hidden>
+          <b>Seret file ke sini</b> atau <u>klik untuk memilih file</u>
+          <span>Video, suara, musik, atau foto.</span>
+        </label>
+        <div id="bahanList" class="bahan"></div>
+      </div>
+
+      <form class="card new-ep" id="formBaru">
+        <label for="judulBaru"><h3 class="card-title">Buat video kosong sendiri</h3></label>
+        <p class="sub2">Tulis judulnya. Video baru langsung dibuat dalam ukuran untuk Reels dan TikTok.</p>
+        <div class="row-input">
+          <input type="text" id="judulBaru" maxlength="120" placeholder="Contoh: Kenapa AC netes air?" autocomplete="off">
+          <button class="btn primary" type="submit">Buat video</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="pane" id="s-editor">
+      <h2 class="pane-h">Ubah tampilan</h2>
+      <div class="editor-bar">
+        <button class="btn primary" id="edRender">Jadikan video</button>
+        <button class="btn" id="edJendela">Buka di jendela besar</button>
+      </div>
+      <p class="hint">Tekan tombol putar untuk melihat. Untuk meminta perubahan dengan kata-kata, pakai Tanya Asisten.</p>
+      <div class="frame-wrap" id="edWrap">
+        <p class="empty" id="edKosong">Pilih video di atas, atau buat video baru di <b>Video saya</b>.</p>
+        <iframe id="edFrame" title="Editor video" hidden></iframe>
+      </div>
+    </div>
+
+    <div class="pane" id="s-transkrip">
+      <h2 class="pane-h">Tulisan dari suara</h2>
+      <div class="card">
+        <h3 class="card-title">Ubah suara jadi tulisan</h3>
+        <p class="sub2">Pilih rekaman dari bahan video ini. Komputer mendengarkan dan menulis setiap kata beserta waktunya.</p>
+        <div class="form-row">
+          <label class="fld">Rekaman<select id="trSumber"></select></label>
+          <label class="fld">Bahasa yang diucapkan
+            <select id="trBahasa"><option value="id">Indonesia</option><option value="en">Inggris</option><option value="auto">Deteksi otomatis</option></select></label>
+          <button class="btn primary" id="trMulai">Buat tulisan</button>
+        </div>
+        <p class="hint" id="trCatatan"></p>
+      </div>
+
+      <div class="card" id="trHasil" hidden>
+        <div class="card-head">
+          <div><h3 class="card-title">Periksa dan perbaiki tulisan</h3><p class="sub2" id="trInfo"></p></div>
+          <div class="actions" style="margin:0">
+            <button class="btn primary" id="trSimpan" disabled>Simpan perubahan</button>
+            <a class="btn" id="trSrt" download>Unduh teks takarir</a>
+          </div>
+        </div>
+        <p class="hint">Klik waktu di kiri untuk memutar bagian itu. Baris yang sedang terdengar ditandai. Tulisan di video memakai tulisan yang Anda simpan di sini.</p>
+        <div class="tr-layout">
+          <video id="trVideo" controls preload="metadata"></video>
+          <div class="tr-side">
+            <div class="shift" role="group" aria-label="Geser semua waktu">
+              <span>Geser semua waktu</span>
+              <button class="btn" data-geser="-0.1" aria-label="Lebih awal 0,1 detik">− 0,1 detik</button>
+              <output id="trGeser">0,0 detik</output>
+              <button class="btn" data-geser="0.1" aria-label="Lebih lambat 0,1 detik">+ 0,1 detik</button>
+            </div>
+            <p class="hint" style="margin-top:.2rem">Pakai kalau tulisan muncul terlalu cepat (geser +) atau terlambat (geser −).</p>
+            <ol id="trBaris" class="tr-lines"></ol>
+          </div>
+        </div>
+        <p class="unsaved" id="trBelum" hidden>Ada perubahan yang belum disimpan.</p>
+      </div>
+    </div>
+
+    <div class="pane" id="s-potong">
+      <h2 class="pane-h">Potong &amp; gabung</h2>
+      <p class="hint" style="margin-top:0">Alat ini membuat rekaman baru. Rekaman asli tidak diubah.</p>
+
+      <div class="card tool">
+        <h3 class="card-title">Potong awal dan akhir</h3>
+        <p class="sub2">Buang bagian yang tidak dipakai di awal atau di akhir rekaman.</p>
+        <div class="form-row"><label class="fld grow">Rekaman<select id="ptSumber" data-jenis="semua"></select></label></div>
+        <video id="ptVideo" controls preload="metadata" class="tool-preview"></video>
+        <div class="form-row">
+          <label class="fld">Mulai dari detik<input type="number" id="ptMulai" min="0" step="0.1" value="0"></label>
+          <button class="btn" type="button" data-posisi="ptMulai">Pakai posisi video sekarang</button>
+        </div>
+        <div class="form-row">
+          <label class="fld">Selesai di detik<input type="number" id="ptSelesai" min="0" step="0.1"></label>
+          <button class="btn" type="button" data-posisi="ptSelesai">Pakai posisi video sekarang</button>
+        </div>
+        <p class="hint" id="ptInfo"></p>
+        <div class="actions"><button class="btn primary" id="ptJalan">Potong</button></div>
+      </div>
+
+      <div class="card tool">
+        <h3 class="card-title">Buang jeda diam</h3>
+        <p class="sub2">Bagian yang hening (misalnya saat berpikir atau menarik napas panjang) dibuang otomatis, supaya video lebih padat.</p>
+        <div class="form-row">
+          <label class="fld grow">Rekaman<select id="jdSumber" data-jenis="semua"></select></label>
+          <label class="fld">Buang jeda yang lebih lama dari
+            <select id="jdMinimal"><option value="0.4">0,4 detik (sangat rapat)</option><option value="0.6" selected>0,6 detik (disarankan)</option><option value="1">1 detik (hanya jeda panjang)</option></select></label>
+          <label class="fld">Keadaan ruangan
+            <select id="jdBatas"><option value="-40">Sangat sunyi</option><option value="-35" selected>Biasa (disarankan)</option><option value="-30">Agak berisik</option></select></label>
+        </div>
+        <div class="actions"><button class="btn primary" id="jdJalan">Buang jeda</button></div>
+      </div>
+
+      <div class="card tool">
+        <h3 class="card-title">Gabung rekaman</h3>
+        <p class="sub2">Centang rekaman sesuai urutan yang Anda mau. Nomor urutnya muncul di samping nama.</p>
+        <ul class="pick-list" id="gbDaftar"></ul>
+        <div class="actions"><button class="btn primary" id="gbJalan" disabled>Gabung</button><button class="btn" id="gbUlang">Kosongkan pilihan</button></div>
+      </div>
+
+      <div class="card tool">
+        <h3 class="card-title">Tambah musik latar</h3>
+        <p class="sub2">Musik diputar di bawah suara asli. Tambahkan file musik lewat Video saya kalau belum ada.</p>
+        <div class="form-row">
+          <label class="fld grow">Video<select id="msVideo" data-jenis="footage"></select></label>
+          <label class="fld grow">Musik<select id="msMusik" data-jenis="audio"></select></label>
+        </div>
+        <div class="form-row">
+          <label class="fld grow">Volume musik: <output id="msVolOut">20%</output>
+            <input type="range" id="msVol" min="0" max="100" step="5" value="20"></label>
+          <label class="check"><input type="checkbox" id="msFade" checked> Musik mengecil pelan di akhir</label>
+        </div>
+        <div class="actions"><button class="btn primary" id="msJalan">Tambah musik</button></div>
+      </div>
+    </div>
+
+    <div class="pane" id="s-suara">
+      <h2 class="pane-h">Suara video ini</h2>
+      <div class="card">
+        <p class="sub2" id="svInfo" style="margin-top:0">Memuat…</p>
+        <audio id="svAudio" controls hidden></audio>
+      </div>
+      <div class="card">
+        <h3 class="card-title">Ganti suara pembaca</h3>
+        <p class="sub2">Isi video dibacakan ulang dengan suara lain, lalu video dibuat ulang. Butuh beberapa menit.</p>
+        <div class="form-row">
+          <label class="fld grow">Suara<select id="svVoice"></select></label>
+          <label class="fld">Gaya bicara
+            <select id="svGaya"><option value="ceria">Ceria</option><option value="tenang">Tenang</option><option value="semangat">Sangat bersemangat</option><option value="serius">Serius</option></select></label>
+          <label class="fld">Kecepatan bicara
+            <select id="svCepat"><option value="0.8">0.8 (pelan)</option><option value="0.9">0.9</option><option value="1" selected>1 (biasa)</option><option value="1.1">1.1</option><option value="1.15">1.15</option><option value="1.2">1.2</option><option value="1.3">1.3 (cepat)</option></select></label>
+        </div>
+        <div class="actions"><button class="btn primary" id="svGanti">Ganti suara</button></div>
+        <p class="hint" id="svCatatan"></p>
+      </div>
+      <div class="card">
+        <h3 class="card-title">Pakai rekaman suara sendiri</h3>
+        <p class="sub2">Bacakan teksnya dengan HP Anda, lalu masukkan rekamannya di sini. Tulisan di video otomatis mengikuti suara Anda.</p>
+        <label class="drop" id="svDrop">
+          <input type="file" id="svFile" accept=".wav,.mp3,.m4a,.aac,.ogg,.flac,.webm,audio/*" hidden>
+          <b>Seret rekaman ke sini</b> atau <u>klik untuk memilih</u>
+          <span>Pilih rekaman suara dari komputer atau HP Anda.</span>
+        </label>
+        <details class="mt"><summary class="link">Lihat teks untuk dibaca</summary><div class="caption-box" id="svNaskah"></div></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Pengaturan ===== -->
+  <section id="atur" aria-labelledby="aturH">
+  <div class="atur-menu">
+    <h1 id="aturH">Pengaturan</h1>
+    <div class="atur-tabs" role="tablist" aria-orientation="vertical" aria-label="Bagian pengaturan">
+      <button role="tab" id="at-status" data-p="status" aria-controls="ap-status" aria-selected="false" tabindex="-1"><svg aria-hidden="true" focusable="false"><use href="#a-status"/></svg><span>Keadaan aplikasi<small>Siap dipakai atau belum</small></span><b class="adot" id="adot-status" hidden aria-hidden="true">!</b></button>
+      <button role="tab" id="at-akun" data-p="akun" aria-controls="ap-akun" aria-selected="false" tabindex="-1"><svg aria-hidden="true" focusable="false"><use href="#a-akun"/></svg><span>Akun &amp; konten<small>Nama, tema, penonton</small></span><b class="adot" id="adot-akun" hidden aria-hidden="true">!</b></button>
+      <button role="tab" id="at-suara" data-p="suara" aria-controls="ap-suara" aria-selected="false" tabindex="-1"><svg aria-hidden="true" focusable="false"><use href="#a-suara"/></svg><span>Suara pembaca<small>Suara di dalam video</small></span><b class="adot" id="adot-suara" hidden aria-hidden="true">!</b></button>
+      <button role="tab" id="at-asisten" data-p="asisten" aria-controls="ap-asisten" aria-selected="false" tabindex="-1"><svg aria-hidden="true" focusable="false"><use href="#i-chat"/></svg><span>Asisten AI<small>Otak aplikasi</small></span><b class="adot" id="adot-asisten" hidden aria-hidden="true">!</b></button>
+      <button role="tab" id="at-sosmed" data-p="sosmed" aria-controls="ap-sosmed" aria-selected="false" tabindex="-1"><svg aria-hidden="true" focusable="false"><use href="#a-sosmed"/></svg><span>Media sosial<small>Kirim lewat Repliz</small></span><b class="adot" id="adot-sosmed" hidden aria-hidden="true">!</b></button>
+      <button role="tab" id="at-teknisi" data-p="teknisi" aria-controls="ap-teknisi" aria-selected="false" tabindex="-1"><svg aria-hidden="true" focusable="false"><use href="#a-teknisi"/></svg><span>Untuk teknisi<small>Detail program</small></span><b class="adot" id="adot-teknisi" hidden aria-hidden="true">!</b></button>
+    </div>
+  </div>
+  <div class="atur-isi">
+    <div class="apanel" role="tabpanel" id="ap-status" aria-labelledby="at-status" tabindex="-1" hidden>
+    <h2 class="pane-h">Keadaan aplikasi</h2>
+    <div class="status-hero" id="statusHero" data-state="wait">
+      <span class="ic" id="statusIc" aria-hidden="true"></span>
+      <div class="grow"><b id="statusJudul">Sedang memeriksa aplikasi…</b><p id="statusTeks"></p></div>
+      <button class="btn primary" id="statusAksi" hidden>Tanya Asisten</button>
+    </div>
+    <p class="hint">Aplikasi memeriksa dirinya sendiri setiap kali dibuka. Kalau ada masalah, penjelasannya muncul di sini.</p>
+    <div class="atur-pintas">
+      <button class="pintas" type="button" data-pindah="akun"><b>Akun &amp; konten</b><span id="pintasAkun">Nama, tema, penonton</span></button>
+      <button class="pintas" type="button" data-pindah="suara"><b>Suara pembaca</b><span id="pintasSuara">Suara di dalam video</span></button>
+      <button class="pintas" type="button" data-pindah="asisten"><b>Asisten AI</b><span id="pintasAsisten">Otak aplikasi</span></button>
+      <button class="pintas" type="button" data-pindah="sosmed"><b>Media sosial</b><span id="pintasSosmed">Kirim lewat Repliz</span></button>
+    </div>
+    </div>
+    <div class="apanel" role="tabpanel" id="ap-akun" aria-labelledby="at-akun" tabindex="-1" hidden>
+    <form class="card" id="formBrand">
+      <h2>Akun Anda</h2>
+      <p class="sub2">Dipakai tim untuk memilih topik, gaya bahasa, dan caption. Boleh diisi sebagian dulu.</p>
+      <div id="brandGagal"></div>
+      <div class="form-row">
+        <label class="fld grow" id="bAkunTulis">Nama akun<input type="text" id="bAkun" placeholder="@namaakun"></label>
+        <label class="fld grow" id="bAkunDaftar" hidden>Nama akun<select id="bAkunPilih" title="Daftar akun diambil dari Repliz"></select></label>
+        <label class="fld grow">Nama yang tampil di video<input type="text" id="bNama" placeholder="Contoh: Fakta Unik Bersama Pak Budi"></label>
+      </div>
+      <label class="fld mt">Tema konten Anda<textarea id="bNiche" rows="2" placeholder="Contoh: fakta sains dan cara kerja benda sehari-hari"></textarea></label>
+      <label class="fld mt">Target penonton<input type="text" id="bTarget" placeholder="Contoh: orang Indonesia 25–45 tahun yang suka belajar hal baru"></label>
+      <label class="fld mt">Topik-topik utama (satu per baris)<textarea id="bPilar" rows="3"></textarea></label>
+      <div class="form-row">
+        <label class="fld">Video per hari<input type="number" id="bPerHari" min="1" max="10"></label>
+        <label class="fld">Durasi paling pendek (detik)<input type="number" id="bDurMin" min="10" max="180"></label>
+        <label class="fld">Durasi paling panjang (detik)<input type="number" id="bDurMax" min="10" max="180"></label>
+      </div>
+      <label class="fld mt">Kalimat pembuka khas (boleh kosong)<input type="text" id="bPembuka"></label>
+      <label class="fld mt">Kalimat penutup khas (boleh kosong)<input type="text" id="bPenutup"></label>
+      <label class="fld mt">Tagar yang selalu dipakai (pisahkan dengan spasi)<input type="text" id="bHashtag" placeholder="#faktaunik #belajar"></label>
+      <div class="actions"><button class="btn primary" type="submit" id="simpanBrand">Simpan</button></div>
+    </form>
+    </div>
+    <div class="apanel" role="tabpanel" id="ap-suara" aria-labelledby="at-suara" tabindex="-1" hidden>
+    <div class="card" id="kartuSuara">
+      <h2>Suara pembaca video</h2>
+      <p class="sub2">Suara yang membacakan isi video.</p>
+      <div class="form-row">
+        <label class="fld grow">Suara<select id="pilihSuara"></select></label>
+        <label class="fld">Gaya bicara
+          <select id="pilihGaya"><option value="ceria">Ceria</option><option value="tenang">Tenang</option><option value="semangat">Sangat bersemangat</option><option value="serius">Serius</option></select></label>
+      </div>
+      <label class="fld mt">Arahan khusus (boleh kosong, menggantikan gaya di atas)
+        <textarea id="arahanSuara" rows="2" placeholder="Contoh: bicara seperti kakak yang menjelaskan ke adiknya, santai dan hangat"></textarea></label>
+      <div class="actions">
+        <button class="btn primary" id="simpanSuara">Simpan pilihan suara</button>
+        <button class="btn" id="tesSuara">Dengarkan contoh</button>
+      </div>
+      <p class="hint" id="suaraCatatan" hidden>Suara pembaca belum tersambung, jadi contoh belum bisa diputar. Minta bantuan teknisi.</p>
+      <audio id="audioTes" controls hidden></audio>
+
+      <details class="teknisi"><summary>Sambungan suara (untuk teknisi)</summary>
+        <p class="status-line" id="kunciStatus">Memeriksa…</p>
+        <form class="form-row" id="formKunci" autocomplete="off">
+          <label class="fld grow">Kunci Speko (diawali sk_)
+            <input type="password" id="kunciSpeko" autocomplete="off" spellcheck="false" placeholder="sk_live_…"></label>
+          <button class="btn primary" type="submit">Simpan kunci</button>
+          <button class="btn" type="button" id="hapusKunci">Hapus kunci</button>
+        </form>
+        <p class="hint">Kunci hanya disimpan di komputer ini.</p>
+      </details>
+    </div>
+    </div>
+    <div class="apanel" role="tabpanel" id="ap-asisten" aria-labelledby="at-asisten" tabindex="-1" hidden>
+    <div class="card" id="asistenCard">
+      <h2>Asisten MotionLab</h2>
+      <p class="hint">AI milik aplikasi ini. Dipakai oleh Tanya Asisten dan oleh tim pembuat video. Asisten bekerja di folder sendiri, terpisah dari Claude yang Anda pakai sehari-hari di laptop ini: tidak membawa memori, konektor (Gmail, Drive, dan lainnya), atau pengaturan pribadi.</p>
+      <p class="status-line" id="asistenStatus">Memeriksa…</p>
+      <div class="row" id="asistenAksi" hidden>
+        <button class="btn" type="button" id="asistenTes">Uji sambungan</button>
+      </div>
+      <fieldset class="cara-pilih" id="asistenCara">
+        <legend>Cara menyambung</legend>
+        <label class="cara"><input type="radio" name="caraAI" value="login"><span><b>Masuk dengan akun Claude</b><small>Paling mudah. Pakai langganan Claude (Pro/Max).</small></span></label>
+        <label class="cara"><input type="radio" name="caraAI" value="9router"><span><b>9router</b><small>Router AI yang berjalan di komputer ini.</small></span></label>
+        <label class="cara"><input type="radio" name="caraAI" value="server"><span><b>Server lain</b><small>Server AI lain yang cocok dengan Claude.</small></span></label>
+        <label class="cara"><input type="radio" name="caraAI" value="kunci"><span><b>Kunci Claude</b><small>Kunci langganan atau kunci API.</small></span></label>
+      </fieldset>
+
+      <div class="cara-isi" id="caraLogin" hidden>
+        <p class="status-line" id="loginStatus"></p>
+        <div class="row">
+          <button class="btn primary" type="button" id="loginMasuk">Masuk dengan akun Claude</button>
+          <button class="btn" type="button" id="loginKeluar" hidden>Keluar dari akun</button>
+        </div>
+        <div id="loginBantu" hidden>
+          <p class="hint">Halaman masuk Claude terbuka di browser. Masuk dengan akun Anda, lalu kembali ke sini. Kalau halamannya tidak terbuka, <a id="loginLink" href="#" target="_blank" rel="noopener">klik di sini</a>.</p>
+          <form class="form-row" id="formKodeLogin" autocomplete="off">
+            <label class="fld grow">Kalau halaman meminta Anda menyalin kode, tempel di sini
+              <input type="text" id="loginKode" autocomplete="off" spellcheck="false"></label>
+            <button class="btn" type="submit">Kirim kode</button>
+          </form>
+        </div>
+      </div>
+
+      <form class="cara-isi form-col" id="caraServer" hidden autocomplete="off">
+        <label class="fld">Server
+          <input type="url" id="aiServer" autocomplete="off" spellcheck="false" placeholder="https://…"></label>
+        <label class="fld">Secret key <span class="muted" id="aiKeyOpsi"></span>
+          <input type="password" id="aiKey" autocomplete="off" spellcheck="false"></label>
+        <div class="row"><button class="btn primary" type="submit" id="aiSimpan">Sambungkan</button></div>
+      </form>
+
+      <form class="cara-isi form-col" id="caraKunci" hidden autocomplete="off">
+        <label class="fld">Kunci Claude
+          <input type="password" id="asistenKunci" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"></label>
+        <p class="hint">Kunci langganan dibuat dengan <code>claude setup-token</code> (diawali sk-ant-oat). Kunci API dari console.anthropic.com (diawali sk-ant-api) dibayar per pemakaian.</p>
+        <div class="row"><button class="btn primary" type="submit">Sambungkan</button></div>
+      </form>
+
+      <p class="hint">Sambungan diuji dulu sebelum disimpan. Kunci hanya disimpan di komputer ini, dan tim pembuat video tidak bisa membacanya.</p>
+      <button class="link" type="button" id="asistenPutus" hidden>Putuskan sambungan Asisten</button>
+    </div>
+    </div>
+    <div class="apanel" role="tabpanel" id="ap-sosmed" aria-labelledby="at-sosmed" tabindex="-1" hidden>
+    <div class="card" id="replizCard">
+      <h2>Kirim otomatis ke media sosial</h2>
+      <p class="hint">Lewat Repliz, video yang sudah jadi bisa dijadwalkan langsung ke TikTok, Instagram, YouTube, dan lainnya, tanpa mengunggah sendiri.</p>
+      <p class="status-line" id="replizStatus">Memeriksa…</p>
+      <ul class="repliz-akun" id="replizAkun"></ul>
+      <details class="teknisi" id="replizKunciBox"><summary id="replizKunciJudul">Hubungkan Repliz</summary>
+        <ol class="langkah-isi">
+          <li>Buka <b>repliz.com</b> dan masuk ke akun Anda.</li>
+          <li>Pilih menu <b>Setting → Public API</b>.</li>
+          <li>Salin <b>Access Key</b> dan <b>Secret Key</b>, lalu tempel di bawah.</li>
+        </ol>
+        <form class="form-col" id="formRepliz" autocomplete="off">
+          <label class="fld">Access Key
+            <input type="password" id="replizAccess" autocomplete="off" spellcheck="false"></label>
+          <label class="fld">Secret Key
+            <input type="password" id="replizSecret" autocomplete="off" spellcheck="false"></label>
+          <div class="row">
+            <button class="btn primary" type="submit">Hubungkan</button>
+            <button class="btn" type="button" id="replizPutus" hidden>Putuskan sambungan</button>
+          </div>
+        </form>
+        <p class="hint">Kunci hanya disimpan di komputer ini. Penjadwalan butuh paket Repliz Premium atau Gold, dan ruang simpan (add-on Storage) untuk videonya.</p>
+      </details>
+    </div>
+    </div>
+    <div class="apanel" role="tabpanel" id="ap-teknisi" aria-labelledby="at-teknisi" tabindex="-1" hidden>
+    <div class="card" id="teknisi">
+      <h2>Untuk teknisi</h2>
+      <p class="sub2">Daftar program pendukung. Biasanya tidak perlu dibuka.</p>
+      <div class="card-head mt">
+        <p class="sub2" id="ringkas">Belum diperiksa.</p>
+        <button class="btn" id="cekMesin">Periksa ulang</button>
+      </div>
+      <div id="mesin" class="list"></div>
+      <h3>Tentang aplikasi</h3>
+      <dl class="kv" id="info"></dl>
+    </div>
+    </div>
+  </div>
+  </section>
+</main>
+
+<!-- detail drawer for one card -->
+<dialog class="sheet" id="kartu" aria-labelledby="kJudul">
+  <div class="sheet-in">
+    <div class="sheet-head"><h2 id="kJudul"></h2><button class="btn tutup" data-tutup>Tutup ✕</button></div>
+    <div class="sheet-body">
+      <div class="k-media" id="kMedia"></div>
+      <div class="k-main">
+        <span class="badge inline err" id="kBadge" hidden><span aria-hidden="true">!</span> Perlu dicek</span>
+        <p class="k-say" id="kSay"></p>
+        <p class="k-meta" id="kMeta"></p>
+        <div class="k-aksi" id="kAksi"></div>
+        <div id="kCaption"></div>
+        <section class="k-repliz" id="kRepliz" hidden aria-labelledby="kReplizJudul"></section>
+        <div class="k-more" id="kMore"></div>
+        <details class="teknisi" id="kTeknis" hidden><summary>Detail untuk teknisi</summary><div id="kTeknisIsi"></div></details>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<!-- in-app yes/no question -->
+<dialog class="ask" id="tanya" aria-labelledby="tanyaTeks">
+  <form method="dialog" class="sheet-in">
+    <p id="tanyaTeks"></p>
+    <div class="actions"><button class="btn" value="tidak" id="tanyaTidak"></button><button class="btn primary" value="ya" id="tanyaYa"></button></div>
+  </form>
+</dialog>
+
+<!-- style picker -->
+<dialog class="pop" id="gayaDialog" aria-labelledby="gayaJudul">
+  <div class="sheet-in">
+    <div class="sheet-head"><h2 id="gayaJudul">Pilih gaya video</h2><button class="btn tutup" data-tutup>Tutup ✕</button></div>
+    <div class="gaya-kat" id="gayaKat" role="group" aria-label="Saring gaya menurut jenis video"></div>
+    <div class="gaya-grid" id="gayaGrid"></div>
+  </div>
+</dialog>
+
+<!-- Tanya Asisten -->
+<dialog class="sheet chat" id="chat" aria-labelledby="chatJudul">
+  <div class="sheet-in">
+    <div class="sheet-head"><h2 id="chatJudul">Tanya Asisten MotionLab</h2><button class="btn tutup" data-tutup>Tutup ✕</button></div>
+    <div class="chat-ctx">
+      <label for="chatTentang" class="lbl">Tentang</label>
+      <select id="chatTentang"></select>
+      <button class="link" id="chatBaru">Percakapan baru</button>
+    </div>
+    <div class="chat-body" id="chatBody"></div>
+    <p class="sr" id="chatSr" role="status"></p>
+    <div class="chips" id="chatSaran"></div>
+    <form class="chat-input" id="chatForm">
+      <textarea id="chatTeks" rows="2" placeholder="Tulis pertanyaan Anda, lalu tekan Enter untuk mengirim" aria-label="Pesan untuk Asisten"></textarea>
+      <div class="chat-btns">
+        <button class="btn primary" type="submit" id="chatKirim">Kirim</button>
+        <button class="btn" type="button" id="chatStop" hidden>Hentikan</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden>
+  <span class="toast-ic" id="toastIc" aria-hidden="true"></span><p id="toastTeks"></p>
+  <button class="btn" id="toastAksi" hidden></button><button class="btn" id="toastTutup" aria-label="Tutup pesan">✕</button>
+</div>
+<script src="app.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+{
+  "nama": "mf-kartun-cel",
+  "julukan": "Motion Format - Kartun Cel Cerah (tokoh anime menjelaskan lewat balon kata, cel 3 nada, garis tinta plum)",
+  "sumber": "Resep Gaya Motion Format v2 (kelas berbayar, pakai pribadi, jangan dibagikan): kartun-cel",
+  "gaya_3d": "mf-2d",
+  "template": "pustaka/mf/kartun-cel.html",
+  "mesin": {
+    "core": "pustaka/mf/_2d/core.js (MF2D.boot: window.ready, renderFrame(t,fps), CUES, SFX, renderCover)",
+    "pasang": "python pustaka/mf/_2d/pasang_2d.py konten/<ep>/scenes --gaya kartun-cel",
+    "contoh": ["pustaka/mf/contoh/kartun-cel.mp4", "pustaka/mf/contoh/kartun-cel.jpg"],
+    "buat_contoh": "python pustaka/mf/_2d/buat_contoh_2d.py --gaya kartun-cel --hook komik --still 2.8",
+    "detik_per_frame": 0.06,
+    "subtitle": "balon kata digambar adegan dari CUES (STUDIO.pembicara untuk 2 tokoh); caption build.py disembunyikan",
+    "catatan": "amplop.js opsional (404 di konsol normal); tanpa amplop mulut mengikuti suku kata CUES 15 fps"
+  },
+  "catatan_template": "canvas 2D: tokoh 6 kepala (POSE/EKSPRESI/kunci), garis tinta plum #2B1A3F hanya di tokoh & benda yang disentuh, latar 7 lapis paralaks tanpa garis, zoom kejut + garis fokus, lensa pembesar, balon kata.",
+  "layout": "full",
+  "style": {
+    "bg": "#CBF2E5", "accent": "#FF4F64", "highlight": "#FF4F64",
+    "captionStyle": "text", "captionSize": 8, "captionBottom": -900,
+    "sourceBottom": 1690, "watermark": "auto"
+  },
+  "style_alternatif_mesin": {
+    "pakai_bila": "STUDIO.subtitle = 'mesin' (balon dimatikan: kehilangan ciri utama gaya, hindari)",
+    "bg": "#CBF2E5", "accent": "#FF4F64", "highlight": "#FFD84A",
+    "captionStyle": "bg", "captionSize": 56, "captionMaxWords": 5, "captionMaxChars": 28,
+    "captionBottom": 400, "sourceBottom": 1690, "watermark": "auto"
+  },
+  "overlay": {
+    "header": "tidak dipakai", "kartu": "tidak dipakai", "shade": "JANGAN",
+    "balon": "kotak putih garis tinta 7px, bayangan geser (8,12), lebar 860 x70-930, dasar AMAN.bawah 1540, ekor <=95px ke mulut, kata aktif koral, berikut pudar 32%, maks 8 kata",
+    "label_nama": "Dela Gothic One 40px di pita warna tokoh, miring -3 derajat",
+    "label": "label() Kanit 52px warna aksen",
+    "lensa": "lingkaran bergaris tinta 12px + chip judul atas + chip hasil bawah"
+  },
+  "palet": {
+    "langit": ["#2B9BF4", "#7CC8FF", "#D4F1FF"], "awan": ["#FFFFFF", "#DCEBFF", "#A9C3EE"],
+    "dinding": "#CBF2E5", "kayu": "#E9A563", "lemari": "#44A1EE",
+    "aksen": ["#FF4F64", "#2EC5FF"], "kulit": ["#FFD6B6", "#ECA77F", "#BC7253"], "tinta": "#2B1A3F",
+    "dilarang": "navy + krem + kuning (gaya rumah MF)"
+  },
+  "varian": {
+    "A_dapur_pagi": {"palet": ["#CBF2E5", "#FF4F64", "#2EC5FF"], "font": ["Dela Gothic One", "Kanit 800"]},
+    "B_sore_keemasan": {"langit": ["#FF9F6B", "#FFD2A1"], "dinding": "#FFE4CF", "tinta": "#3A1F2B", "aksen": "#7A4DFF", "font": ["Reggae One", "M PLUS 1p 800"]},
+    "C_kelas_sains": {"dinding": "#E6ECFF", "papan": "#2F6B57", "aksen": ["#FF4FD8", "#16D3F0"], "font": ["Bangers", "Rubik 800"]},
+    "aturan": "ganti minimal 3 dari palet, font, lokasi, tokoh, waktu hari; tokoh maskot studio boleh tetap sama antar video"
+  },
+  "durasi_target_detik": [30, 50],
+  "kata_maks": 115,
+  "kata_target": [65, 110],
+  "kata_per_detik": 2.2,
+  "pauses": {"default": 0.25, "question": 0.35, "scene_end": 0.2},
+  "tail": 1.0,
+  "intro_cover": "TIDAK DIPAKAI (diganti hook beranimasi)",
+  "hook": {
+    "pustaka": "pustaka/hook (STUDIO.hook di adegan pertama)",
+    "gaya_disarankan": ["komik", "brutal"],
+    "contoh": {"gaya": "komik", "baris": "Iris bawang|**bikin nangis?**", "kicker": "KITA BONGKAR"},
+    "sembunyi_bila_hook": "#judul",
+    "tahan": "kosongkan (dicari 'bongkar' di semua baris CUES)"
+  },
+  "elemen_wajib_studio": {
+    "hook_kalimat": "(diucapkan tokoh) Kamu tau ga? [aksi] bikin [akibat aneh]. Kok bisa? Yuk, kita bongkar.",
+    "watermark": {"style.watermark": "auto", "akun": "@jaditauaku"},
+    "cover": "pustaka/hook/ambil_cover.py (--t di ekspresi terkuat bila perlu)",
+    "sumber": "source per adegan di ATAS (sourceBottom 1690); #src kecil di adegan untuk per baris"
+  },
+  "struktur": [
+    {"bagian": "hook_aksi", "detik": [0, 2], "kamera": "dekat ke tangan/benda zoom 2, crane naik"},
+    {"bagian": "masalah", "detik": [2, 5], "isi": "Aduh... kok ...?! Yuk, kita bongkar."},
+    {"bagian": "punchline_emosi", "detik": [5, 6], "kamera": "zoom kejut + garis fokus"},
+    {"bagian": "penjelasan_1", "detik": [6, 16], "isi": "tokoh menunjuk, lensa pembesar, label"},
+    {"bagian": "penjelasan_2", "detik": [16, 28], "isi": "whip pan ke diagram kedua"},
+    {"bagian": "bukti_angka", "detik": [28, 40], "isi": "chip angka bersumber"},
+    {"bagian": "tips", "detik": [40, 48]},
+    {"bagian": "penutup", "detik": [48, 52], "isi": "kalimat pamungkas + 'Kamu tim ...?'"}
+  ],
+  "transisi": {"utama": "whip pan + garis kecepatan", "lain": ["benda melintas lensa", "kilat putih singkat", "zoom menembus ke lensa", "close-up wajah -> lebar"], "dilarang": "fade silang lambat, benda meluncur tanpa easing"},
+  "tanda_tangan_gerak": "zoom kejut 0,3 dtk ke wajah + garis fokus + ekspresi anime, tarik balik ke tokoh menunjuk lensa",
+  "music": "ambient",
+  "music_db": -18,
+  "duck_db": -8,
+  "catatan_music": "pop anime/lo-fi ceria instrumental via --music, fade-in 1,5 dtk",
+  "sfx_auto": false,
+  "sfx_db": -10,
+  "sfx": {"pisau_benturan": "snip/tick -10 (2 dari 5 potongan)", "lensa_muncul": "ding -12", "tanda_seru_chip": "pop -10", "zoom_kejut": "whoosh -12", "setelah_bongkar": "impact -8 (cek tidak dobel dengan hook)"},
+  "loudness_lufs": -14,
+  "elevenlabs": {"model_id": "eleven_multilingual_v2", "speed": 1.08, "stability": 0.35, "similarity_boost": 0.8, "style": 0.5},
+  "gemini_style": "Bacakan seperti tokoh kartun yang ekspresif dan ceria, kaget dan penasaran terdengar jelas, tempo sedikit cepat",
+  "edge_voice": "id-ID-GadisNeural",
+  "edge_rate": "+10%",
+  "dua_suara": "hanya edge per baris ('voice' di baris script.json); gemini_web satu suara per adegan",
+  "cta": "kartu penutup 'Kamu tim ...?'; CTA brand di caption IG",
+  "tipografi_1080": {
+    "judul": "Dela Gothic One 3 baris (74/158/74px), text-stroke 13px tinta + bayangan 11px",
+    "balon": "Kanit 800 56px", "chip_label": "Kanit 800 38-52px", "label_nama": "Dela Gothic One 40px miring -3"
+  },
+  "gambar_uji_detik": [0.3, 2.0, 4.0],
+  "usulan_fitur_mesin": ["voice per baris untuk gemini_web", "ekspor amplop suara per adegan dari build.py", "captionStyle 'none' resmi"],
+  "larangan": [
+    "tokoh LARAS / dapur / topik bawang dari contoh MF sebagai video jadi",
+    "karakter berhak cipta atau wajah orang nyata",
+    "palet navy + krem + kuning",
+    "topik duka/bencana/kriminal/politik dengan tokoh ceria",
+    "angka tanpa sumber; membagikan templat/resep"
+  ]
+}

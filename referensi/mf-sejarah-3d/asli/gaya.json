@@ -1,0 +1,199 @@
+{
+  "nama": "mf-sejarah-3d",
+  "julukan": "Motion Format - Sejarah 3D Sinematik (objek bersejarah skala nyata, kabut berlapis, sinar-x)",
+  "sumber": "Resep Gaya Motion Format (kelas berbayar, pakai pribadi)",
+  "gaya_3d": "mf",
+  "template": "pustaka/mf/sejarah-3d.html",
+  "catatan_template": "Salin pustaka/mf/sejarah-3d.html ke scenes/<id>.html DAN pustaka/mf/_inti/ ke scenes/_inti/. KATA otomatis dari CUES (window.KATA_CUES), MOMEN dari kt('kata'), DUR dari CUES.duration. Bagian [5] OBJEK UTAMA diganti seluruhnya per topik.",
+  "contoh": [
+    "pustaka/mf/contoh/sejarah-3d.mp4",
+    "pustaka/mf/contoh/sejarah-3d.jpg"
+  ],
+  "layout": "full",
+  "style": {
+    "bg": "#203556",
+    "accent": "#FFC27A",
+    "highlight": "#FFC27A",
+    "captionStyle": "text",
+    "captionFuture": "dim",
+    "captionSize": 8,
+    "captionMaxWords": 4,
+    "captionMaxChars": 26,
+    "captionBottom": -900,
+    "sourceBottom": 1660,
+    "watermark": "auto"
+  },
+  "catatan_style": "Resep: subtitle sans 800 58-64 px dekat kaki objek, frasa <=4 kata, kata kunci warna aksen, tanpa kotak. build.py: highlight = aksen palet set yang dipakai. Sumber di atas (y ~260) karena bawah dipakai caption.",
+  "palet": {
+    "set_A_fajar_laut": {
+      "langit": [
+        "#203556",
+        "#EDB58C"
+      ],
+      "kabut": "#B9A3A0",
+      "kayu": "#3A2418",
+      "lak": "#A3291C",
+      "layar": "#93402A",
+      "aksen": "#FFC27A",
+      "sinar_x": "#9FE8FF"
+    },
+    "set_B_batu_senja": {
+      "batu": "#D9C3A0",
+      "bayangan": "#5E4330",
+      "langit": [
+        "#8DB4D6",
+        "#F2A66B"
+      ],
+      "rumput": "#4E6B34",
+      "aksen": "#F0B35A"
+    },
+    "set_C_malam_biru": {
+      "navy": "#0A1424",
+      "es": "#CFE6F2",
+      "lampu": "#FFC86B",
+      "logam": "#8C6A4A",
+      "aksen_dingin": "#7FE3FF"
+    },
+    "set_D_kabut_gunung": {
+      "granit": "#9C9A92",
+      "hijau": "#4E7A3A",
+      "awan": "#E8EEF2",
+      "langit": "#5E8FC8",
+      "aksen": "#FFD08A"
+    }
+  },
+  "font": {
+    "A": "Marcellus + Hanken Grotesk 800",
+    "B": "Cormorant Garamond 600 + Figtree 800",
+    "C": "Instrument Serif + Onest 800",
+    "D": "Gloock + Schibsted Grotesk 800",
+    "lokal": "pustaka/mf/_inti/fonts.css",
+    "hindari": [
+      "Italiana",
+      "Aboreto",
+      "Federo",
+      "Della Respira",
+      "Rosarivo",
+      "Castoro",
+      "Sorts Mill Goudy",
+      "Gowun Batang",
+      "Zen Old Mincho"
+    ]
+  },
+  "durasi_target_detik": [
+    40,
+    60
+  ],
+  "kata_target": [
+    95,
+    140
+  ],
+  "kata_maks": 150,
+  "pauses": {
+    "default": 0.35,
+    "question": 0.5,
+    "scene_end": 0.4
+  },
+  "struktur": [
+    {
+      "bagian": "hook",
+      "detik": [
+        0,
+        2
+      ],
+      "isi": "kalimat_pembuka brand + pertanyaan 'kenapa/gimana' (pustaka/hook gaya editorial/raksasa) di atas kamera rendah"
+    },
+    {
+      "bagian": "reveal",
+      "detik": [
+        2,
+        8
+      ],
+      "isi": "crane sampai objek utuh, judul tahun serif, label angka pertama"
+    },
+    {
+      "bagian": "latar_sejarah",
+      "detik": [
+        8,
+        16
+      ],
+      "isi": "dibangun bertahap / dulu vs sekarang"
+    },
+    {
+      "bagian": "inti_mekanisme",
+      "detik": [
+        16,
+        26
+      ],
+      "isi": "dolly masuk, sinar-x, 1-2 label"
+    },
+    {
+      "bagian": "peristiwa",
+      "detik": [
+        26,
+        36
+      ],
+      "isi": "gerak dramatis"
+    },
+    {
+      "bagian": "penutup",
+      "detik": [
+        36,
+        45
+      ],
+      "isi": "jawaban + kalimat_penutup brand bila diminta, dip ke gelap"
+    }
+  ],
+  "hook": {
+    "pustaka": "pustaka/hook/",
+    "gaya_disarankan": [
+      "editorial",
+      "raksasa"
+    ],
+    "posisi": "atas",
+    "catatan": "judul tahun MF masuk setelah hook keluar"
+  },
+  "intro_cover": null,
+  "cover": "still puncak hook (ambil_cover.py); latar bersih render3d --cover (SCENE.sampul t=6 objek utuh)",
+  "snap_uji": [
+    0.3,
+    1.5,
+    6.0
+  ],
+  "music": "ambient",
+  "music_db": -22,
+  "duck_db": -10,
+  "sfx_auto": false,
+  "sfx_db": -10,
+  "catatan_sfx": "Resep: orkestra ambient/drone hangat pelan, SFX satu per momen di jeda VO (dentum judul, whoosh crane, ding sinar-x) dari SCENE.SFX; loop ambience ombak/angin sangat pelan.",
+  "elevenlabs": {
+    "model_id": "eleven_multilingual_v2",
+    "speed": 0.95,
+    "stability": 0.55,
+    "similarity_boost": 0.8,
+    "style": 0.25
+  },
+  "gemini_style": "Bacakan seperti narator dokumenter yang hangat dan tenang, tempo sedang, jeda dramatis singkat antar bagian",
+  "edge_voice": "id-ID-ArdiNeural",
+  "edge_rate": "-3%",
+  "usulan_fitur_mesin": [
+    "caption mengikuti posisi objek (sub.y fungsi) belum bisa di build.py",
+    "captionFont lokal",
+    "loudnorm -14 LUFS"
+  ],
+  "style_mesin": {
+    "bg": "#203556",
+    "accent": "#FFC27A",
+    "highlight": "#FFC27A",
+    "captionStyle": "text",
+    "captionFuture": "dim",
+    "captionSize": 60,
+    "captionMaxWords": 4,
+    "captionMaxChars": 26,
+    "captionBottom": 420,
+    "sourceBottom": 1660,
+    "watermark": "auto",
+    "pakai_bila": "window.MF_SUB_MESIN = true (caption build.py tampil, font Inter)"
+  },
+  "subtitle": "adegan: subtitle gaya MF digambar dari CUES dengan font MF (SCENE.sub); caption build.py disembunyikan"
+}

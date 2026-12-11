@@ -54,6 +54,7 @@ const AKTIF = j => j.status === 'antri' || j.status === 'jalan';
 const BUSY_TEXT = j => j.jenis === 'produksi' ? 'Tim sedang membuat video Anda. Anda boleh menutup jendela ini.'
   : ['render', 'ganti-suara'].includes(j.jenis) ? 'Video sedang disiapkan…'
   : j.jenis === 'tes-suara' ? 'Contoh suara sedang dibuat…'
+  : j.jenis === 'uji-gpu' ? 'Kartu grafis sewaan sedang disiapkan…'
   : j.jenis === 'repliz' ? 'Video sedang dikirim ke Repliz…' : 'Sedang dikerjakan…';
 let busyJob = null;                                 // the job the busy line talks about (its "Hentikan" stops it)
 function renderBusy() {
@@ -144,7 +145,7 @@ function showSub(s) {
 $$('.subtabs button').forEach(b => b.addEventListener('click', () => showSub(b.dataset.s)));
 
 // Pengaturan: menu | sub-menu | one panel at a time
-const ATUR = ['status', 'akun', 'suara', 'asisten', 'sosmed', 'teknisi'];
+const ATUR = ['status', 'akun', 'suara', 'asisten', 'sosmed', 'gpu', 'teknisi'];
 function showAtur(p, { focus = false } = {}) {
   if (!ATUR.includes(p)) p = 'status';
   $$('.atur-tabs [role=tab]').forEach(b => {
@@ -157,6 +158,7 @@ function showAtur(p, { focus = false } = {}) {
   if (focus) $('#ap-' + p).focus({ preventScroll: true });
   if (p === 'sosmed') setTimeout(() => loadRepliz(true));
   if (p === 'asisten') setTimeout(() => loadAsisten());
+  if (p === 'gpu') setTimeout(() => loadGpu(true));
 }
 $$('.atur-tabs [role=tab]').forEach(b => b.addEventListener('click', () => showAtur(b.dataset.p)));
 $('.atur-tabs').addEventListener('keydown', e => {       // arrow keys move between sections, like any list of tabs
@@ -1503,6 +1505,62 @@ $('#replizPutus').addEventListener('click', async () => {
   if (!(await ask('Putuskan sambungan Repliz dari komputer ini? Jadwal yang sudah dibuat di Repliz tetap berjalan.', { ya: 'Ya, putuskan', tidak: 'Jangan', bahaya: true }))) return;
   try { await api('/api/repliz/kunci', { method: 'POST', body: { access: '', secret: '' } }); toast('ok', 'Sambungan Repliz diputus.'); await loadRepliz(true); }
   catch (err) { toast('err', friendly(err)); }
+});
+
+// ---------------------------------------------------------------- kartu grafis sewaan (Vast.ai)
+const usd = x => `${Number(x || 0).toFixed(2)} USD`;
+async function loadGpu(saldo = false) {
+  let g;
+  try { g = await api('/api/gpu' + (saldo ? '?saldo=1' : '')); } catch { $('#gpuStatus').textContent = 'Belum bisa diperiksa.'; return; }
+  const st = $('#gpuStatus'), set = g.setelan;
+  if (!g.adaKunci) { st.textContent = 'Belum tersambung ke Vast.ai. Semua pekerjaan dikerjakan di komputer ini.'; st.className = 'status-line'; }
+  else if (!g.adaSsh) { st.textContent = '! Program ssh tidak ditemukan di komputer ini, jadi kartu grafis sewaan belum bisa dipakai.'; st.className = 'status-line warn'; }
+  else if (g.galat) { st.textContent = `! ${g.galat}`; st.className = 'status-line warn'; }
+  else if (g.sewa) { st.textContent = `● Sedang menyewa ${String(g.sewa.gpu || 'GPU').replace(/_/g, ' ')} (${usd(g.sewa.harga)} per jam, status ${g.sewa.status}). Dihancurkan otomatis setelah menganggur ${set.diamMenit} menit.`; st.className = 'status-line warn'; }
+  else { st.textContent = `✓ Tersambung ke Vast.ai${g.saldo != null ? `, saldo ${usd(g.saldo)}` : ''}. ${set.pakai ? 'Whisper memakai kartu grafis sewaan.' : 'Belum dipakai (whisper masih di komputer ini).'} Tidak ada mesin yang sedang disewa.`; st.className = 'status-line ok'; }
+  $('#gpuSewaBaris').hidden = !g.sewa;
+  $('#gpuPakai').checked = set.pakai; $('#gpuPakai').disabled = !g.adaKunci;
+  $('#gpuHarga').value = set.maksHarga; $('#gpuDiam').value = set.diamMenit; $('#gpuMaks').value = set.maksJam;
+  $('#gpuUji').disabled = !g.adaKunci || !g.adaSsh;
+  $('#gpuPutus').hidden = !g.adaKunci;
+  $('#gpuKunciJudul').textContent = g.adaKunci ? 'Ganti atau hapus kunci Vast.ai' : 'Hubungkan Vast.ai';
+  $('#gpuKunciBox').open = !g.adaKunci;
+  tandaAtur('gpu', Boolean(g.sewa));
+}
+$('#formGpu').addEventListener('submit', e => {
+  e.preventDefault();
+  busyClick(e.submitter || $('#formGpu button[type=submit]'), async () => {
+    try {
+      await api('/api/gpu/setelan', { method: 'POST', body: { pakai: $('#gpuPakai').checked, maksHarga: $('#gpuHarga').value, diamMenit: $('#gpuDiam').value, maksJam: $('#gpuMaks').value } });
+      toast('ok', $('#gpuPakai').checked ? 'Disimpan. Whisper berikutnya memakai kartu grafis sewaan.' : 'Disimpan. Semua dikerjakan di komputer ini.');
+      loadGpu();
+    } catch (err) { toast('err', err.status === 400 && err.message ? err.message : friendly(err)); }
+  });
+});
+$('#formGpuKunci').addEventListener('submit', e => {
+  e.preventDefault();
+  const kunci = $('#gpuKunci').value.trim();
+  if (!kunci) { $('#gpuKunci').focus(); return; }
+  busyClick(e.submitter || $('#formGpuKunci button[type=submit]'), async () => {
+    try { const r = await api('/api/gpu/kunci', { method: 'POST', body: { kunci } }); $('#gpuKunci').value = ''; toast('ok', `Vast.ai tersambung${r.saldo != null ? `, saldo ${usd(r.saldo)}` : ''}.`); loadGpu(); }
+    catch (err) { toast('err', err.status === 400 && err.message ? err.message : friendly(err)); }
+  });
+});
+$('#gpuPutus').addEventListener('click', async () => {
+  if (!(await ask('Hapus kunci Vast.ai dari komputer ini? Mesin sewaan yang masih menyala dihancurkan dulu.', { ya: 'Ya, hapus', tidak: 'Jangan', bahaya: true }))) return;
+  try { await api('/api/gpu/kunci', { method: 'POST', body: { kunci: '' } }); toast('ok', 'Kunci Vast.ai dihapus.'); loadGpu(); }
+  catch (err) { toast('err', friendly(err)); }
+});
+$('#gpuMatikan').addEventListener('click', e => busyClick(e.currentTarget, async () => {
+  try { const r = await api('/api/gpu/matikan', { method: 'POST' }); toast('ok', r.dimatikan ? 'Mesin sewaan dihancurkan. Tagihan berhenti.' : 'Tidak ada mesin sewaan yang menyala.'); loadGpu(); }
+  catch (err) { toast('err', err.status === 400 && err.message ? err.message : friendly(err)); }
+}));
+$('#gpuUji').addEventListener('click', async e => {
+  if (!(await ask('Sewa satu kartu grafis sekarang untuk diuji? Biayanya beberapa sen USD, dan mesin dihancurkan otomatis setelah menganggur.', { ya: 'Ya, uji', tidak: 'Jangan' }))) return;
+  busyClick(e.target, async () => {
+    try { await api('/api/gpu/uji', { method: 'POST' }); toast('ok', 'Uji sewa dimulai. Perkembangannya terlihat di daftar pekerjaan.'); setTimeout(() => loadGpu(), 15000); }
+    catch (err) { toast('err', friendly(err)); }
+  });
 });
 
 const KIRIM_STATUS = { pending: 'terjadwal', success: '✓ sudah tayang', error: '! gagal tayang', dihapus: 'dibatalkan' };

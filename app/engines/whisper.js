@@ -8,6 +8,7 @@ import { readSettings } from '../config.js';
 import { which, firstExisting } from './run.js';
 import { killTree } from './motlab.js';
 import { ffmpegRun, probe } from './ffmpeg.js';
+import { sewaAktif, whisperSewaan, gpuSetelan } from './vast.js';
 
 const MAX_CHARS = 38;     // a caption line on a 9:16 video
 const MAX_GAP = 0.7;      // a pause this long starts a new line
@@ -52,8 +53,10 @@ function wordsFromWhisper(json) {
 export async function transcribe(srcFile, workDir, { bahasa = 'id' } = {}, ctx) {
   const bin = whisperBin();
   const model = readSettings().whisperModel;
-  if (!bin) throw Object.assign(new Error('Program whisper tidak ditemukan.'), { saran: 'Periksa menu Pengaturan.' });
-  if (!fs.existsSync(model)) throw Object.assign(new Error('Model whisper tidak ditemukan.'), { saran: `Lokasi yang dicari: ${model}` });
+  const sewa = sewaAktif();   // Pengaturan → Kartu grafis: whisper di GPU sewaan Vast.ai
+  const lokalAda = Boolean(bin) && fs.existsSync(model);
+  if (!sewa && !bin) throw Object.assign(new Error('Program whisper tidak ditemukan.'), { saran: 'Periksa menu Pengaturan.' });
+  if (!sewa && !fs.existsSync(model)) throw Object.assign(new Error('Model whisper tidak ditemukan.'), { saran: `Lokasi yang dicari: ${model}` });
   fs.mkdirSync(workDir, { recursive: true });
   const wav = path.join(workDir, 'suara-16k.wav');
   const base = path.join(workDir, 'whisper');
@@ -65,8 +68,21 @@ export async function transcribe(srcFile, workDir, { bahasa = 'id' } = {}, ctx) 
   ctx.step('Mengambil suara dari rekaman', 'Suara diubah ke format yang dibaca whisper (16 kHz, mono). File asli tidak diubah.', 0.03);
   await ffmpegRun(['-i', srcFile, '-vn', '-ac', '1', '-ar', '16000', '-c:a', 'pcm_s16le', wav], { duration: dur, signal: ctx.signal, onProgress: p => ctx.progress(0.03 + 0.07 * p), onLine: ctx.line });
 
-  ctx.step('Mendengarkan dan menulis kata per kata', `Memakai kartu grafis. Untuk rekaman ${Math.round(dur)} detik biasanya butuh sekitar ${Math.max(10, Math.round(dur / 3))} detik. Saat pertama setelah komputer menyala bisa lebih lama.`, 0.1);
   const args = ['-m', model, '-f', wav, '-l', bahasa, '-ml', '1', '-sow', '-oj', '-of', base, '-pp', '-sns'];
+  let selesai = false;
+  if (sewa) {
+    try {
+      const m = `/models/ggml-${gpuSetelan().model}.bin`;
+      await whisperSewaan(wav, base, args.map(a => (a === model ? m : a)), ctx);
+      selesai = true;
+    } catch (e) {
+      if (e.message === 'Dibatalkan' || ctx.signal.aborted) throw e;
+      if (!lokalAda) throw Object.assign(new Error(`GPU sewaan gagal: ${e.message}`), { saran: 'Periksa Pengaturan → Kartu grafis.' });
+      ctx.line(`GPU sewaan gagal (${e.message}), pindah ke komputer ini.`);
+    }
+  }
+  if (!selesai) {
+  ctx.step('Mendengarkan dan menulis kata per kata', `Memakai kartu grafis. Untuk rekaman ${Math.round(dur)} detik biasanya butuh sekitar ${Math.max(10, Math.round(dur / 3))} detik. Saat pertama setelah komputer menyala bisa lebih lama.`, 0.1);
   await new Promise((resolve, reject) => {
     const child = spawn(bin, args, { windowsHide: true, cwd: workDir });
     const onAbort = () => killTree(child.pid);
@@ -90,6 +106,7 @@ export async function transcribe(srcFile, workDir, { bahasa = 'id' } = {}, ctx) 
       resolve();
     });
   });
+  }
 
   ctx.step('Menyusun kata menjadi baris caption', `Satu baris paling banyak ${MAX_CHARS} huruf, dan baris baru dimulai setelah jeda atau akhir kalimat.`, 0.97);
   const json = JSON.parse(fs.readFileSync(base + '.json', 'utf8'));

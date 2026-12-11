@@ -26,6 +26,7 @@ import { buatNarasi, scriptText } from './narasi.js';
 import { readTranscript as readTr } from './engines/whisper.js';
 import { withGpu } from './engines/gpulock.js';
 import { readSettings, saveSettings } from './config.js';
+import { keadaan as gpuKeadaan, cekKunci as vastCekKunci, simpanGpuSetelan, matikanSemua as vastMatikan, jagaSewa, ujiSewa, VastError } from './engines/vast.js';
 import { hasKeys as replizHasKeys, me as replizMe, accounts as replizAccounts, forgetAccounts as replizForget, upload, createSchedule, getSchedule, removeSchedule, removeFile, jadwalToIso, ReplizError } from './engines/repliz.js';
 
 /** Hold the shared GPU lock for a job, telling the window while it waits for a parallel worker. */
@@ -467,6 +468,10 @@ async function bersihkanRepliz({ paksa = false } = {}) {
 setInterval(() => bersihkanRepliz().catch(e => log('Repliz bersih', e.message)), 3600000).unref();
 setTimeout(() => bersihkanRepliz().catch(() => {}), 120000).unref();
 setTimeout(() => pollRepliz().catch(() => {}), 30000).unref();
+// sewa GPU Vast.ai: tagihan berjalan sampai mesin dihancurkan, jadi diperiksa setiap menit (dan saat server menyala)
+setInterval(() => jagaSewa().catch(e => log('Vast jaga', e.message)), 60000).unref();
+setTimeout(() => jagaSewa().catch(e => log('Vast jaga', e.message)), 5000).unref();
+const vastErr = e => { if (e instanceof VastError) throw new HttpError(400, e.message); throw e; };
 
 // ---------------------------------------------------------------- API
 const routes = [
@@ -602,6 +607,36 @@ const routes = [
     k.status = 'dihapus'; writeRepliz(dir, r);
     return { kiriman: r.kiriman };
   }],
+  // Kartu grafis sewaan (Vast.ai). Kuncinya di data/rahasia.json (VAST_API_KEY), tidak pernah dikirim balik.
+  ['GET', /^\/api\/gpu$/, async (req, url) => gpuKeadaan({ cekSaldo: url.searchParams.get('saldo') === '1' })],
+  ['POST', /^\/api\/gpu\/kunci$/, async req => {
+    const kunci = String((await readBody(req)).kunci || '').trim();
+    if (!kunci) {
+      await vastMatikan('kunci dihapus').catch(() => {});
+      saveSecret('VAST_API_KEY', ''); simpanGpuSetelan({ pakai: false });
+      log('Kunci Vast.ai dihapus.');
+      return gpuKeadaan();
+    }
+    need(/^[\x21-\x7e]{20,300}$/.test(kunci), 400, 'Kunci API Vast.ai belum benar. Salin lagi dari halaman Keys di console.vast.ai.');
+    let r; try { r = await vastCekKunci(kunci); } catch (e) { vastErr(e); }
+    saveSecret('VAST_API_KEY', kunci);
+    log('Kunci Vast.ai disimpan.');
+    return { ...(await gpuKeadaan()), saldo: r.saldo };
+  }],
+  ['POST', /^\/api\/gpu\/setelan$/, async req => {
+    const b = await readBody(req);
+    return { setelan: simpanGpuSetelan({ pakai: b.pakai, maksHarga: b.maksHarga, diamMenit: b.diamMenit, maksJam: b.maksJam }) };
+  }],
+  ['POST', /^\/api\/gpu\/matikan$/, async () => { let n; try { n = await vastMatikan('tombol Matikan sekarang'); } catch (e) { vastErr(e); } return { dimatikan: n }; }],
+  ['POST', /^\/api\/gpu\/uji$/, async () => ({
+    tugas: enqueue({
+      jenis: 'uji-gpu', judul: 'Menguji kartu grafis sewaan',
+      run: async ctx => {
+        const r = await ujiSewa(ctx);
+        return `Kartu grafis sewaan siap: ${r.gpu} (${Number(r.harga || 0).toFixed(2)} USD per jam). Mesin dihancurkan otomatis setelah menganggur.`;
+      },
+    }),
+  })],
   ['GET', /^\/api\/brand$/, () => ({ brand: readBrand() })],
   ['POST', /^\/api\/brand$/, async req => {
     const b = await readBody(req);

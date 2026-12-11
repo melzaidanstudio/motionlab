@@ -1333,9 +1333,9 @@ $('#tesSuara').addEventListener('click', e => busyClick(e.currentTarget, async (
 function playSample() { const a = $('#audioTes'); a.src = `/api/suara/tes.wav?t=${Date.now()}`; a.hidden = false; a.play().catch(() => {}); }
 
 // ================================================================ Asisten MotionLab: the app's own AI connection
-// Four ways: login (Claude account), 9router, another server, a Claude key. Server and router show only "Server" + "Secret key".
+// Five ways: login (Claude account), 9router, another server, a Claude key, Muse AI (Meta). Server and router show only "Server" + "Secret key"; Muse only its key.
 let asistenInfo = null, caraDipilih = null, loginPoll = null;
-const CARA_TEKS = { login: 'akun Claude', kunci: 'kunci Claude', '9router': '9router', server: 'server lain' };
+const CARA_TEKS = { login: 'akun Claude', kunci: 'kunci Claude', '9router': '9router', server: 'server lain', muse: 'Muse AI (Meta)' };
 async function loadAsisten() {
   let r = { mode: '', siap: false };
   try { r = await api('/api/asisten'); } catch {}
@@ -1357,6 +1357,7 @@ function pilihCara(cara, { dariServer = false } = {}) {
   $('#caraLogin').hidden = cara !== 'login';
   $('#caraServer').hidden = !['9router', 'server'].includes(cara);
   $('#caraKunci').hidden = cara !== 'kunci';
+  $('#caraMuse').hidden = cara !== 'muse';
   const r = asistenInfo || {};
   if (cara === 'login') isiLogin(r.mode === 'login' ? r.login : null);
   if (cara === '9router' || cara === 'server') {
@@ -1369,6 +1370,12 @@ function pilihCara(cara, { dariServer = false } = {}) {
     $('#aiKeyOpsi').textContent = cara === '9router' ? '(boleh kosong)' : '';
   }
   if (cara === 'kunci') $('#asistenKunci').placeholder = r.mode === 'kunci' && r.adaKunci ? 'Tersimpan. Isi untuk mengganti.' : 'sk-ant-…';
+  if (cara === 'muse') {
+    $('#museKunci').placeholder = r.mode === 'muse' && r.adaKunci ? 'Tersimpan. Isi untuk mengganti.' : '';
+    const m = r.mode === 'muse' && r.museModel;
+    $('#museModel').hidden = !m;
+    if (m) $('#museModel').textContent = `Model yang dipakai: ${m.utama} (utama), ${m.sonnet} (anggota tim), ${m.haiku} (tugas kecil).`;
+  }
 }
 $('#asistenCara').addEventListener('change', e => { if (e.target.name === 'caraAI') pilihCara(e.target.value); });
 
@@ -1434,6 +1441,12 @@ $('#caraKunci').addEventListener('submit', e => {
   const key = $('#asistenKunci').value.trim();
   if (!key && !(asistenInfo?.mode === 'kunci' && asistenInfo.adaKunci)) { $('#asistenKunci').focus(); return; }
   simpanCara(e.submitter, { mode: 'kunci', key }, () => { $('#asistenKunci').value = ''; });
+});
+$('#caraMuse').addEventListener('submit', e => {
+  e.preventDefault();
+  const key = $('#museKunci').value.trim();
+  if (!key && !(asistenInfo?.mode === 'muse' && asistenInfo.adaKunci)) { $('#museKunci').focus(); return; }
+  simpanCara(e.submitter, { mode: 'muse', key }, () => { $('#museKunci').value = ''; });
 });
 $('#asistenTes').addEventListener('click', e => busyClick(e.currentTarget, async () => {
   const b = e.currentTarget, old = b.textContent; b.textContent = 'Menguji…';

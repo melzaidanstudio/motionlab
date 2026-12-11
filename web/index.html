@@ -450,6 +450,7 @@ try {
         <label class="cara"><input type="radio" name="caraAI" value="9router"><span><b>9router</b><small>Router AI yang berjalan di komputer ini.</small></span></label>
         <label class="cara"><input type="radio" name="caraAI" value="server"><span><b>Server lain</b><small>Server AI lain yang cocok dengan Claude.</small></span></label>
         <label class="cara"><input type="radio" name="caraAI" value="kunci"><span><b>Kunci Claude</b><small>Kunci langganan atau kunci API.</small></span></label>
+        <label class="cara"><input type="radio" name="caraAI" value="muse"><span><b>Muse AI (Meta)</b><small>Otak dari Meta: Muse Wonder, Spark, dan Ember.</small></span></label>
       </fieldset>
 
       <div class="cara-isi" id="caraLogin" hidden>
@@ -480,6 +481,14 @@ try {
         <label class="fld">Kunci Claude
           <input type="password" id="asistenKunci" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"></label>
         <p class="hint">Kunci langganan dibuat dengan <code>claude setup-token</code> (diawali sk-ant-oat). Kunci API dari console.anthropic.com (diawali sk-ant-api) dibayar per pemakaian.</p>
+        <div class="row"><button class="btn primary" type="submit">Sambungkan</button></div>
+      </form>
+
+      <form class="cara-isi form-col" id="caraMuse" hidden autocomplete="off">
+        <label class="fld">Kunci Model API Meta
+          <input type="password" id="museKunci" autocomplete="off" spellcheck="false"></label>
+        <p class="hint">Buat kunci di <a href="https://dev.meta.ai/platform" target="_blank" rel="noopener">dev.meta.ai</a> (dibayar per pemakaian). Aplikasi tetap bekerja dengan cara yang sama, hanya otaknya yang diganti: Muse Wonder untuk manajer produksi, Muse Spark untuk anggota tim yang ringan, Muse Ember untuk tugas kecil.</p>
+        <p class="hint" id="museModel" hidden></p>
         <div class="row"><button class="btn primary" type="submit">Sambungkan</button></div>
       </form>
 

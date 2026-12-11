@@ -1,18 +1,28 @@
 // Which brain "Asisten MotionLab" uses. Always Claude Code with the app's own folder (data/claude-app), never this
-// laptop's own Claude login, memory, plugins or connectors. Four ways to connect it:
+// laptop's own Claude login, memory, plugins or connectors. Five ways to connect it:
 //   login   — "Masuk dengan akun Claude": OAuth login stored inside data/claude-app
 //   kunci   — a Claude key: subscription token from `claude setup-token` (sk-ant-oat…) or API key (sk-ant-api…)
 //   9router — a local 9router (default http://localhost:20128) + its secret key
 //   server  — any other Anthropic-compatible server + its secret key
+//   muse    — Muse AI from Meta (Meta Model API, https://api.meta.ai, Anthropic-compatible) + a Model API key.
+//             Claude Code stays the engine; Muse Wonder / Spark / Ember answer instead of Claude.
+//             Setup follows https://dev.meta.ai/docs/coding-agents (Claude Code section).
 // Non-secret choices live in data/settings.json (asisten.*); keys live in data/rahasia.json.
 import fs from 'node:fs';
 import path from 'node:path';
 import { DIRS, readSettings, saveSettings, readSecrets, saveSecret } from './config.js';
 
-export const MODES = ['login', 'kunci', '9router', 'server'];
+export const MODES = ['login', 'kunci', '9router', 'server', 'muse'];
 export const KUNCI_RE = /^sk-ant-(oat|api)\d{2}-[\w-]{20,400}$/;
 export const DEFAULT_9ROUTER = 'http://localhost:20128';
-const SECRET = { kunci: 'ASISTEN_KUNCI', '9router': 'ASISTEN_KEY_9ROUTER', server: 'ASISTEN_KEY_SERVER' };
+const SECRET = { kunci: 'ASISTEN_KUNCI', '9router': 'ASISTEN_KEY_9ROUTER', server: 'ASISTEN_KEY_SERVER', muse: 'ASISTEN_KEY_MUSE' };
+// Muse AI (Meta Model API). Claude Code adds /v1/messages itself, so the address has no /v1.
+export const MUSE_BASE = 'https://api.meta.ai';
+// Claude Code's three tiers → Muse models. "opus" and the main loop: Muse Wonder (strongest);
+// "sonnet" (the agents that ask for it, and runs started with --model sonnet): Muse Spark; "haiku": Muse Ember.
+export const MUSE_MODEL = { utama: 'muse-wonder-1.0', opus: 'muse-wonder-1.0', sonnet: 'muse-spark-1.3', haiku: 'muse-ember-1.1' };
+/** Muse models in use: data/settings.json asisten.museModel (same keys as MUSE_MODEL) wins, for when Meta ships newer ones. */
+export const museModel = () => ({ ...MUSE_MODEL, ...(readSettings().asisten?.museModel || {}) });
 
 export const jenisKunci = k => (/^sk-ant-oat/.test(k || '') ? 'langganan' : /^sk-ant-api/.test(k || '') ? 'api' : '');
 export const loginFile = () => path.join(DIRS.claude, '.credentials.json');
@@ -22,7 +32,7 @@ export function aiConfig() {
   const st = readSettings().asisten || {};
   const s = readSecrets();
   const mode = MODES.includes(st.mode) ? st.mode : (s.ASISTEN_KUNCI ? 'kunci' : '');
-  const base = mode === '9router' ? (st.base9router || DEFAULT_9ROUTER) : mode === 'server' ? (st.baseServer || '') : '';
+  const base = mode === '9router' ? (st.base9router || DEFAULT_9ROUTER) : mode === 'server' ? (st.baseServer || '') : mode === 'muse' ? MUSE_BASE : '';
   return { mode, base, key: SECRET[mode] ? String(s[SECRET[mode]] || '').trim() : '' };
 }
 
@@ -32,6 +42,7 @@ export function aiSiap(c = aiConfig()) {
   if (c.mode === 'kunci') return KUNCI_RE.test(c.key);
   if (c.mode === '9router') return Boolean(c.base);
   if (c.mode === 'server') return Boolean(c.base && c.key);
+  if (c.mode === 'muse') return Boolean(c.key);
   return false;
 }
 
@@ -58,7 +69,7 @@ export function rapikanBase(u) {
 
 const STRIP = ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'ANTHROPIC_BASE_URL', 'ANTHROPIC_MODEL', 'ANTHROPIC_SMALL_FAST_MODEL',
   'ANTHROPIC_DEFAULT_HAIKU_MODEL', 'ANTHROPIC_DEFAULT_SONNET_MODEL', 'ANTHROPIC_DEFAULT_OPUS_MODEL',
-  'CLAUDE_CODE_OAUTH_TOKEN', 'CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT'];
+  'CLAUDE_CODE_OAUTH_TOKEN', 'CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT', 'CLAUDE_CODE_SUBAGENT_MODEL', 'ENABLE_TOOL_SEARCH'];
 /** Environment for a Claude Code process with connection `c`. */
 /** Every Claude Code run of the app also gets this: no MCP servers except none. */
 export const NO_MCP = ['--strict-mcp-config'];
@@ -71,6 +82,20 @@ export function envFor(c, extra = {}) {
     env.ANTHROPIC_BASE_URL = rapikanBase(c.base);
     env.ANTHROPIC_AUTH_TOKEN = c.key || 'tanpa-kunci';     // 9router may run without a key
     env.CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = '1';
+  }
+  if (c.mode === 'muse') {
+    // every tier points at a Muse model, or plan mode, subagents and background calls would ask Meta for a Claude model
+    const m = museModel();
+    env.ANTHROPIC_BASE_URL = MUSE_BASE;
+    env.ANTHROPIC_AUTH_TOKEN = c.key;                  // Bearer header, as Meta's Model API wants (not x-api-key)
+    env.ANTHROPIC_MODEL = m.utama;
+    env.ANTHROPIC_DEFAULT_OPUS_MODEL = m.opus;
+    env.ANTHROPIC_DEFAULT_SONNET_MODEL = m.sonnet;
+    env.ANTHROPIC_DEFAULT_HAIKU_MODEL = m.haiku;
+    env.ANTHROPIC_SMALL_FAST_MODEL = m.haiku;          // older Claude Code versions read this for background calls
+    env.CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = '1';
+    // CLAUDE_CODE_SUBAGENT_MODEL is left unset on purpose: the team's agents (research, script, scenes, QC) keep
+    // the tier they ask for ("sonnet" → Muse Spark, none → Muse Wonder) instead of all dropping to Muse Ember.
   }
   return env;
 }

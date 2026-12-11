@@ -191,9 +191,10 @@ export function tesAsisten(c = aiConfig()) {
     if (!exe) return resolve({ ok: false, pesan: 'Claude Code belum terpasang di komputer ini. Minta bantuan teknisi.' });
     if (!c.mode) return resolve({ ok: false, pesan: 'Asisten belum disambungkan.' });
     const env = envFor(c);
-    const server = c.mode === '9router' || c.mode === 'server';
-    // Claude itself: the cheapest model; a router or other server answers with its own default model
-    const args = ['-p', 'Balas hanya dengan satu kata: siap', '--output-format', 'json', ...(server ? [] : ['--model', 'haiku']), ...NO_MCP];
+    const server = c.mode === '9router' || c.mode === 'server' || c.mode === 'muse';
+    // Claude itself and Muse: the cheapest tier (haiku → Muse Ember); a router or other server answers with its own default model
+    const murah = c.mode !== '9router' && c.mode !== 'server';
+    const args = ['-p', 'Balas hanya dengan satu kata: siap', '--output-format', 'json', ...(murah ? ['--model', 'haiku'] : []), ...NO_MCP];
     const child = spawn(exe, args, { cwd: ROOT, windowsHide: true, env });
     let out = '', err = '';
     const timer = setTimeout(() => { killTree(child.pid); resolve({ ok: false, pesan: 'Asisten tidak menjawab dalam 2 menit. Periksa internet, lalu coba lagi.' }); }, 120000);
@@ -205,10 +206,11 @@ export function tesAsisten(c = aiConfig()) {
       let j = null; try { j = JSON.parse(out.trim().split('\n').pop()); } catch {}
       if (j && !j.is_error) return resolve({ ok: true, pesan: 'Asisten MotionLab menjawab. Sambungan berhasil.' });
       const why = `${j?.result || ''} ${err}`.toLowerCase();
-      if (server && /econnrefused|enotfound|fetch failed|unable to connect|connection error|connect/.test(why)) return resolve({ ok: false, pesan: c.mode === '9router' ? '9router tidak bisa dihubungi. Pastikan 9router sudah berjalan, dan alamat servernya benar.' : 'Server tidak bisa dihubungi. Periksa alamat servernya.' });
-      if (/401|403|invalid|unauthori|authentication|expired|revoked|not logged in|login/.test(why)) return resolve({ ok: false, pesan: c.mode === 'login' ? 'Akun Claude belum masuk atau sudah keluar. Tekan "Masuk dengan akun Claude".' : 'Secret key ditolak. Salin lagi dengan lengkap, atau buat yang baru.' });
-      if (server && /model/.test(why)) return resolve({ ok: false, pesan: 'Server menjawab, tetapi tidak mengenal model Claude yang diminta. Atur model bawaan di server itu.' });
-      if (/credit|balance|billing|quota|usage limit|rate limit|429/.test(why)) return resolve({ ok: false, pesan: 'Kuota atau saldo Claude untuk kunci ini habis. Coba lagi nanti, atau isi saldo.' });
+      const muse = c.mode === 'muse';
+      if (server && /econnrefused|enotfound|fetch failed|unable to connect|connection error|connect/.test(why)) return resolve({ ok: false, pesan: c.mode === '9router' ? '9router tidak bisa dihubungi. Pastikan 9router sudah berjalan, dan alamat servernya benar.' : muse ? 'Muse AI (api.meta.ai) tidak bisa dihubungi. Periksa internet Anda.' : 'Server tidak bisa dihubungi. Periksa alamat servernya.' });
+      if (/401|403|invalid|unauthori|authentication|expired|revoked|not logged in|login/.test(why)) return resolve({ ok: false, pesan: c.mode === 'login' ? 'Akun Claude belum masuk atau sudah keluar. Tekan "Masuk dengan akun Claude".' : muse ? 'Kunci Muse AI ditolak. Salin lagi dari dev.meta.ai dengan lengkap, atau buat yang baru.' : 'Secret key ditolak. Salin lagi dengan lengkap, atau buat yang baru.' });
+      if (server && /model/.test(why)) return resolve({ ok: false, pesan: muse ? 'Muse AI menjawab, tetapi tidak mengenal model yang diminta. Mungkin nama modelnya sudah berganti; atur asisten.museModel di data/settings.json.' : 'Server menjawab, tetapi tidak mengenal model Claude yang diminta. Atur model bawaan di server itu.' });
+      if (/credit|balance|billing|quota|usage limit|rate limit|429/.test(why)) return resolve({ ok: false, pesan: muse ? 'Kuota atau saldo Muse AI untuk kunci ini habis. Isi saldo di dev.meta.ai, atau coba lagi nanti.' : 'Kuota atau saldo Claude untuk kunci ini habis. Coba lagi nanti, atau isi saldo.' });
       if (/enotfound|network|econn|timed out/.test(why)) return resolve({ ok: false, pesan: 'Tidak bisa tersambung ke internet. Periksa koneksi, lalu coba lagi.' });
       resolve({ ok: false, pesan: 'Asisten belum bisa menjawab. Coba lagi sebentar lagi.', teknis: (j?.result || err).slice(0, 300) });
     });

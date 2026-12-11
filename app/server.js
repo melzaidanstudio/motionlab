@@ -18,7 +18,7 @@ import { materialPath, newMaterial } from './episodes.js';
 import { readBrand, saveBrand, saveSecret, ROOT } from './config.js';
 import { synthesize, hasKey, VOICES, GAYA } from './engines/suara.js';
 import { runTeam, tesAsisten, mulaiLogin, kirimKodeLogin, statusLogin, keluarLogin } from './engines/claude.js';
-import { aiConfig, aiSiap, KUNCI_RE, jenisKunci, rapikanBase, simpanAsisten, putusAsisten, DEFAULT_9ROUTER } from './asisten.js';
+import { aiConfig, aiSiap, KUNCI_RE, jenisKunci, rapikanBase, simpanAsisten, putusAsisten, DEFAULT_9ROUTER, MUSE_BASE, museModel } from './asisten.js';
 import { activeJob } from './jobs.js';
 import { claudeExe } from './engines/status.js';
 import { readChat, sendMessage, stopChat, resetChat, isBusy } from './chat.js';
@@ -474,6 +474,7 @@ const routes = [
   ['GET', /^\/api\/asisten$/, async () => {
     const c = aiConfig();
     const out = { mode: c.mode, siap: aiSiap(c), base: c.base, adaKunci: Boolean(c.key), jenis: c.mode === 'kunci' ? jenisKunci(c.key) : '', bawaan9router: DEFAULT_9ROUTER };
+    if (c.mode === 'muse') out.museModel = museModel();
     if (c.mode === 'login') out.login = await statusLogin();
     return out;
   }],
@@ -481,13 +482,16 @@ const routes = [
   ['POST', /^\/api\/asisten\/simpan$/, async req => {
     const b = await readBody(req);
     const mode = String(b.mode || '');
-    need(['kunci', '9router', 'server'].includes(mode), 400, 'Cara menyambung tidak dikenal.');
+    need(['kunci', '9router', 'server', 'muse'].includes(mode), 400, 'Cara menyambung tidak dikenal.');
     const old = aiConfig();
     const key = String(b.key || '').trim();
     let c;
     if (mode === 'kunci') {
       need(KUNCI_RE.test(key) || (!key && old.mode === 'kunci' && old.key), 400, 'Kunci ini tidak dikenali. Kunci langganan diawali "sk-ant-oat", kunci API diawali "sk-ant-api".');
       c = { mode, base: '', key: key || old.key };
+    } else if (mode === 'muse') {
+      need(key || (old.mode === 'muse' && old.key), 400, 'Isi kunci Model API dari dev.meta.ai.');
+      c = { mode, base: MUSE_BASE, key: key || old.key };
     } else {
       const base = rapikanBase(b.base || (mode === '9router' ? DEFAULT_9ROUTER : ''));
       need(base, 400, 'Alamat server belum benar. Contoh: http://localhost:20128');
@@ -497,7 +501,7 @@ const routes = [
     need(/^[\x21-\x7e]{0,500}$/.test(c.key), 400, 'Secret key berisi huruf yang tidak dikenal. Salin lagi.');
     if (c.mode !== 'kunci') {   // a quick knock first: a server that is not there answers in seconds, not after Claude's 2-minute retries
       try { await fetch(c.base + '/v1/models', { headers: c.key ? { Authorization: `Bearer ${c.key}`, 'x-api-key': c.key } : {}, signal: AbortSignal.timeout(6000) }); }
-      catch { throw new HttpError(400, mode === '9router' ? `9router tidak ditemukan di ${c.base}. Pastikan 9router sudah dinyalakan, lalu coba lagi.` : `Server ${c.base} tidak bisa dihubungi. Periksa alamatnya dan internet Anda.`); }
+      catch { throw new HttpError(400, mode === '9router' ? `9router tidak ditemukan di ${c.base}. Pastikan 9router sudah dinyalakan, lalu coba lagi.` : mode === 'muse' ? 'Server Muse AI (api.meta.ai) tidak bisa dihubungi. Periksa internet Anda, lalu coba lagi.' : `Server ${c.base} tidak bisa dihubungi. Periksa alamatnya dan internet Anda.`); }
     }
     const t = await tesAsisten(c);
     need(t.ok, 400, t.pesan);

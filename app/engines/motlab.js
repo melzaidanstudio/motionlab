@@ -12,6 +12,7 @@ const bin = () => path.join(readSettings().motlabDir, 'bin', 'motlab.js');
 /** Ends a process and everything it started (Chrome), which child.kill() does not do on Windows. */
 export function killTree(pid) {
   if (!pid) return;
+  if (process.platform !== 'win32') { try { process.kill(pid, 'SIGTERM'); } catch {} return; }   // Mac / Linux: no taskkill
   spawn('taskkill', ['/pid', String(pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' }).on('error', () => {});
 }
 

@@ -18,7 +18,7 @@ import { materialPath, newMaterial } from './episodes.js';
 import { readBrand, saveBrand, saveSecret, ROOT } from './config.js';
 import { synthesize, hasKey, VOICES, GAYA } from './engines/suara.js';
 import { runTeam, tesAsisten, mulaiLogin, kirimKodeLogin, statusLogin, keluarLogin } from './engines/claude.js';
-import { aiConfig, aiSiap, KUNCI_RE, jenisKunci, rapikanBase, simpanAsisten, putusAsisten, DEFAULT_9ROUTER, MUSE_BASE, museModel } from './asisten.js';
+import { aiConfig, aiSiap, KUNCI_RE, jenisKunci, rapikanBase, simpanAsisten, putusAsisten, DEFAULT_9ROUTER, MUSE_BASE, museModel, pilihMuseModel } from './asisten.js';
 import { activeJob } from './jobs.js';
 import { claudeExe } from './engines/status.js';
 import { readChat, sendMessage, stopChat, resetChat, isBusy } from './chat.js';
@@ -503,9 +503,20 @@ const routes = [
       try { await fetch(c.base + '/v1/models', { headers: c.key ? { Authorization: `Bearer ${c.key}`, 'x-api-key': c.key } : {}, signal: AbortSignal.timeout(6000) }); }
       catch { throw new HttpError(400, mode === '9router' ? `9router tidak ditemukan di ${c.base}. Pastikan 9router sudah dinyalakan, lalu coba lagi.` : mode === 'muse' ? 'Server Muse AI (api.meta.ai) tidak bisa dihubungi. Periksa internet Anda, lalu coba lagi.' : `Server ${c.base} tidak bisa dihubungi. Periksa alamatnya dan internet Anda.`); }
     }
+    if (mode === 'muse') {   // ask Meta which models this key may use, and pick per tier from those
+      let r = null, j = null;
+      try { r = await fetch(MUSE_BASE + '/v1/models', { headers: { Authorization: `Bearer ${c.key}` }, signal: AbortSignal.timeout(10000) }); j = await r.json().catch(() => null); } catch {}
+      need(!r || ![401, 403].includes(r.status), 400, 'Kunci Muse AI ditolak. Salin lagi dari dev.meta.ai dengan lengkap, atau buat yang baru.');
+      const ids = (j?.data || j?.models || []).map(m => m?.id || m?.name).filter(Boolean);
+      log(`Muse AI: model untuk kunci ini: ${ids.join(', ') || '(daftar kosong)'}`);
+      if (ids.length) {
+        c.museModel = pilihMuseModel(ids);
+        need(c.museModel, 400, `Kunci ini belum bisa memakai Muse Wonder, Spark, atau Ember. Model yang terbuka: ${ids.slice(0, 8).join(', ')}.`);
+      }
+    }
     const t = await tesAsisten(c);
-    need(t.ok, 400, t.pesan);
-    simpanAsisten({ mode, base: c.base, key: c.key });
+    need(t.ok, 400, t.pesan + (t.teknis ? ` (${t.teknis})` : ''));
+    simpanAsisten({ mode, base: c.base, key: c.key, museModel: c.museModel });
     log(`Asisten disambungkan (${mode}).`);
     return { siap: true, pesan: t.pesan };
   }],

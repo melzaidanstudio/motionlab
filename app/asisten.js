@@ -23,6 +23,23 @@ export const MUSE_BASE = 'https://api.meta.ai';
 export const MUSE_MODEL = { utama: 'muse-wonder-1.0', opus: 'muse-wonder-1.0', sonnet: 'muse-spark-1.3', haiku: 'muse-ember-1.1' };
 /** Muse models in use: data/settings.json asisten.museModel (same keys as MUSE_MODEL) wins, for when Meta ships newer ones. */
 export const museModel = () => ({ ...MUSE_MODEL, ...(readSettings().asisten?.museModel || {}) });
+// What each tier may fall back to when a key cannot use the first choice (Muse Wonder is a preview; models vary by country).
+const MUSE_PILIHAN = {
+  utama: ['muse-wonder-1.0', 'muse-spark-1.3', 'muse-spark-1.2', 'muse-spark-1.1'],
+  opus: ['muse-wonder-1.0', 'muse-spark-1.3', 'muse-spark-1.2', 'muse-spark-1.1'],
+  sonnet: ['muse-spark-1.3', 'muse-spark-1.2', 'muse-spark-1.1', 'muse-wonder-1.0'],
+  haiku: ['muse-ember-1.1', 'muse-ember-1.0', 'muse-spark-1.3', 'muse-spark-1.2', 'muse-spark-1.1'],
+};
+/** Pick, per tier, the best Muse model that this key's /v1/models list offers. null when none of ours is there. */
+export function pilihMuseModel(ids) {
+  const ada = new Set(ids);
+  const out = {};
+  for (const [tier, daftar] of Object.entries(MUSE_PILIHAN)) {
+    out[tier] = daftar.find(m => ada.has(m)) || [...ada].find(m => /^muse-(wonder|spark|ember)/.test(m));
+    if (!out[tier]) return null;
+  }
+  return out;
+}
 
 export const jenisKunci = k => (/^sk-ant-oat/.test(k || '') ? 'langganan' : /^sk-ant-api/.test(k || '') ? 'api' : '');
 export const loginFile = () => path.join(DIRS.claude, '.credentials.json');
@@ -47,9 +64,10 @@ export function aiSiap(c = aiConfig()) {
 }
 
 /** Store a connection (after it was tested). */
-export function simpanAsisten({ mode, base, key }) {
+export function simpanAsisten({ mode, base, key, museModel: mm }) {
   const cur = readSettings().asisten || {};
   const next = { ...cur, mode };
+  if (mode === 'muse' && mm) next.museModel = mm;
   if (mode === '9router') next.base9router = base || DEFAULT_9ROUTER;
   if (mode === 'server') next.baseServer = base;
   saveSettings({ asisten: next });
@@ -85,7 +103,7 @@ export function envFor(c, extra = {}) {
   }
   if (c.mode === 'muse') {
     // every tier points at a Muse model, or plan mode, subagents and background calls would ask Meta for a Claude model
-    const m = museModel();
+    const m = c.museModel || museModel();
     env.ANTHROPIC_BASE_URL = MUSE_BASE;
     env.ANTHROPIC_AUTH_TOKEN = c.key;                  // Bearer header, as Meta's Model API wants (not x-api-key)
     env.ANTHROPIC_MODEL = m.utama;

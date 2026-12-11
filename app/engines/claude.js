@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process';
 import { ROOT } from '../config.js';
 import { claudeExe } from './status.js';
 import { killTree } from './motlab.js';
-import { aiConfig, aiSiap, envFor, setLoginOk, NO_MCP } from '../asisten.js';
+import { aiConfig, aiSiap, envFor, setLoginOk, NO_MCP, cocokkanMuse, simpanMuseModel, museModel } from '../asisten.js';
 
 // ---------------------------------------------------------------- the app's own AI ("Asisten MotionLab"), see app/asisten.js
 export function claudeEnv(extra = {}) {
@@ -185,7 +185,21 @@ export function runTeam(prompt, ctx, { model } = {}) {
 }
 
 /** One tiny question with the app's own connection: ok, or a plain reason. */
-export function tesAsisten(c = aiConfig()) {
+export async function tesAsisten(c = aiConfig()) {
+  if (c.mode === 'muse' && c.key) {
+    // pick the models this key may use before asking anything; kept only when the test answers
+    const k = await cocokkanMuse(c.key);
+    if (k.status === 401 || k.status === 403) return { ok: false, pesan: 'Kunci Muse AI ditolak. Salin lagi dari dev.meta.ai dengan lengkap, atau buat yang baru.' };
+    if (k.ids && !k.model) return { ok: false, pesan: `Kunci ini belum punya akses ke model obrolan Muse (Wonder, Spark, atau Ember). Model yang terbuka untuk kunci ini: ${k.ids.join(', ') || 'tidak ada'}. Aktifkan modelnya di dev.meta.ai.` };
+    if (k.model) c = { ...c, museModel: k.model };
+  }
+  const t = await tesJalan(c);
+  if (t.ok && c.museModel) simpanMuseModel(c.museModel);
+  // the reason Claude Code gave goes to data/log/server.log (key masked), so a technician can see what the server said
+  if (!t.ok && t.teknis) console.error(`[${new Date().toISOString()}] tes asisten (${c.mode}) gagal: ${c.key ? t.teknis.split(c.key).join('[kunci]') : t.teknis}`);
+  return t;
+}
+function tesJalan(c) {
   return new Promise(resolve => {
     const exe = claudeExe();
     if (!exe) return resolve({ ok: false, pesan: 'Claude Code belum terpasang di komputer ini. Minta bantuan teknisi.' });
@@ -209,7 +223,7 @@ export function tesAsisten(c = aiConfig()) {
       const muse = c.mode === 'muse';
       if (server && /econnrefused|enotfound|fetch failed|unable to connect|connection error|connect/.test(why)) return resolve({ ok: false, pesan: c.mode === '9router' ? '9router tidak bisa dihubungi. Pastikan 9router sudah berjalan, dan alamat servernya benar.' : muse ? 'Muse AI (api.meta.ai) tidak bisa dihubungi. Periksa internet Anda.' : 'Server tidak bisa dihubungi. Periksa alamat servernya.' });
       if (/401|403|invalid|unauthori|authentication|expired|revoked|not logged in|login/.test(why)) return resolve({ ok: false, pesan: c.mode === 'login' ? 'Akun Claude belum masuk atau sudah keluar. Tekan "Masuk dengan akun Claude".' : muse ? 'Kunci Muse AI ditolak. Salin lagi dari dev.meta.ai dengan lengkap, atau buat yang baru.' : 'Secret key ditolak. Salin lagi dengan lengkap, atau buat yang baru.' });
-      if (server && /model/.test(why)) return resolve({ ok: false, pesan: muse ? 'Muse AI menjawab, tetapi tidak mengenal model yang diminta. Mungkin nama modelnya sudah berganti; atur asisten.museModel di data/settings.json.' : 'Server menjawab, tetapi tidak mengenal model Claude yang diminta. Atur model bawaan di server itu.' });
+      if (server && /model/.test(why)) return resolve({ ok: false, pesan: muse ? `Muse AI menjawab, tetapi menolak model yang diminta (${[...new Set(Object.values(c.museModel || museModel()))].join(', ')}). Pastikan model itu aktif untuk kunci Anda di dev.meta.ai.` : 'Server menjawab, tetapi tidak mengenal model Claude yang diminta. Atur model bawaan di server itu.', teknis: (j?.result || err).slice(0, 300) });
       if (/credit|balance|billing|quota|usage limit|rate limit|429/.test(why)) return resolve({ ok: false, pesan: muse ? 'Kuota atau saldo Muse AI untuk kunci ini habis. Isi saldo di dev.meta.ai, atau coba lagi nanti.' : 'Kuota atau saldo Claude untuk kunci ini habis. Coba lagi nanti, atau isi saldo.' });
       if (/enotfound|network|econn|timed out/.test(why)) return resolve({ ok: false, pesan: 'Tidak bisa tersambung ke internet. Periksa koneksi, lalu coba lagi.' });
       resolve({ ok: false, pesan: 'Asisten belum bisa menjawab. Coba lagi sebentar lagi.', teknis: (j?.result || err).slice(0, 300) });

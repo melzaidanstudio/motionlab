@@ -24,6 +24,39 @@ export const MUSE_MODEL = { utama: 'muse-wonder-1.0', opus: 'muse-wonder-1.0', s
 /** Muse models in use: data/settings.json asisten.museModel (same keys as MUSE_MODEL) wins, for when Meta ships newer ones. */
 export const museModel = () => ({ ...MUSE_MODEL, ...(readSettings().asisten?.museModel || {}) });
 
+// A Model API key only reaches the models Meta enabled for its team (Muse Wonder is a preview, for one), so on connect
+// the app asks GET /v1/models and gives each tier the best model this key can use. Order = preference per tier.
+const MUSE_PILIHAN = {
+  utama: ['muse-wonder', 'muse-spark', 'muse-ember'],
+  opus: ['muse-wonder', 'muse-spark', 'muse-ember'],
+  sonnet: ['muse-spark', 'muse-wonder', 'muse-ember'],
+  haiku: ['muse-ember', 'muse-spark', 'muse-wonder'],
+};
+const versi = id => (id.match(/(\d+(?:\.\d+)*)$/)?.[1] || '0').split('.').map(Number);
+const lebihBaru = (a, b) => { const x = versi(a), y = versi(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (y[i] || 0) - (x[i] || 0); if (d) return d; } return 0; };
+/** Tier → model from the ids a key may use; null when none of them is a Muse chat model. */
+export function pilihMuseModel(ids) {
+  // chat models only, newest first; "-contributor" variants share prompts with Meta for training, so never picked by itself
+  const chat = ids.filter(id => /^muse-(wonder|spark|ember)-\d/.test(id) && !/contributor/.test(id)).sort(lebihBaru);
+  if (!chat.length) return null;
+  const out = {};
+  for (const [tier, keluarga] of Object.entries(MUSE_PILIHAN)) {
+    const pas = id => id === MUSE_MODEL[tier];
+    out[tier] = chat.find(pas) || keluarga.map(k => chat.find(id => id.startsWith(k + '-'))).find(Boolean);
+  }
+  return out;
+}
+/** Ask Meta which models this key may use: { ids, model } (model null if none fit), or { ids: null } if it would not say. */
+export async function cocokkanMuse(key) {
+  try {
+    const r = await fetch(MUSE_BASE + '/v1/models', { headers: { Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(10000) });
+    if (!r.ok) return { ids: null, status: r.status };
+    const ids = ((await r.json()).data || []).map(m => String(m.id || '')).filter(Boolean);
+    return { ids, model: pilihMuseModel(ids) };
+  } catch { return { ids: null }; }
+}
+export function simpanMuseModel(m) { saveSettings({ asisten: { ...(readSettings().asisten || {}), museModel: m } }); }
+
 export const jenisKunci = k => (/^sk-ant-oat/.test(k || '') ? 'langganan' : /^sk-ant-api/.test(k || '') ? 'api' : '');
 export const loginFile = () => path.join(DIRS.claude, '.credentials.json');
 
@@ -85,7 +118,7 @@ export function envFor(c, extra = {}) {
   }
   if (c.mode === 'muse') {
     // every tier points at a Muse model, or plan mode, subagents and background calls would ask Meta for a Claude model
-    const m = museModel();
+    const m = c.museModel || museModel();   // a connection being tested brings the models that key may use
     env.ANTHROPIC_BASE_URL = MUSE_BASE;
     env.ANTHROPIC_AUTH_TOKEN = c.key;                  // Bearer header, as Meta's Model API wants (not x-api-key)
     env.ANTHROPIC_MODEL = m.utama;

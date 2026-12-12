@@ -10,7 +10,8 @@ Paket berbayar **Editor Brain** milik pemilik: 111 gaya bernomor 001-111 dengan 
 - Pasang / perbarui: `node "C:/Users/Zai/MotionLab/tools/jadimomot/pasang.mjs" "<jadi-momot.zip>"`, lalu (sekali, butuh
   internet) `node "C:/Users/Zai/MotionLab/tools/jadimomot/thumbs.mjs"` untuk gambar contoh gaya animasi.
 - Potong orang (matte, 18 gaya yang menaruh tulisan di belakang kepala) butuh `onnxruntime-node` di
-  `paket/jadi-momot/editor/alat/roto/` (dipasang pemilik/teknisi: `npm install` di folder itu). Belum ada → jalankan
+  `paket/jadi-momot/editor/alat/roto/` (dipasang pemilik/teknisi: `npm install` di folder itu; Mac Intel: `npm install onnxruntime-node@1.19.2`, versi
+  yang lebih baru tidak lagi mendukung Intel). Belum ada → jalankan
   tanpa `--matte`, tulisan yang harusnya di belakang kepala jadi di depan; catat di laporan.
 
 ## Gaya mana untuk form mana (`info.json` → `untuk`)

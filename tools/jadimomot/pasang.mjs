@@ -163,4 +163,4 @@ for (const d of fs.readdirSync(REF)) if (/^jm-\d{3}$/.test(d) && !ada.has(d)) fs
 const roto = path.join(EDITOR, 'alat', 'roto');
 const rotoSiap = fs.existsSync(path.join(roto, 'node_modules', 'onnxruntime-node'));
 console.log(`SELESAI ${n} gaya Editor Brain dipasang di referensi/jm-*`);
-console.log(`Potong orang (matte): ${rotoSiap ? 'siap' : `belum. Pasang sekali: cd "${roto}" && npm install (±60 MB, onnxruntime-node)`}`);
+console.log(`Potong orang (matte): ${rotoSiap ? 'siap' : `belum. Pasang sekali: cd "${roto}" && npm install (±60 MB, onnxruntime-node; Mac Intel: npm install onnxruntime-node@1.19.2, versi baru tidak mendukung Intel)`}`);

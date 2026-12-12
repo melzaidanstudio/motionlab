@@ -281,6 +281,7 @@ async function runParallel(pesananRel, pesanan, ctx) {
   // run notes (workers do not write them, so they never collide)
   const rows = topik.map((t, i) => {
     const ep = slotEp(i), st = ep ? bacaStatus(ep) : {};
+    if (ep) ctx.setEpisode(ep);   // so the app knows this order's videos even when another order ran at the same time
     return { judul: st.judul || t.judul, status: st.status || (hasil[i]?.ok ? '?' : 'gagal'), ep, antre: hasil[i]?.antre, menunggu: st.menunggu, alasan: st.alasan || (!hasil[i]?.ok ? hasil[i]?.baris : '') };
   });
   const when = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Jakarta' }).slice(0, 16);
@@ -369,6 +370,7 @@ function queueProduction(pesananRel, label, pesanan) {
       const r = await runTeam(`/produksi pesanan=${pesananRel} tahap=awal`, ctx);
       const rows = listEpisodes().filter(e => bacaStatus(e.id).pesanan === pesananRel).map(e => {
         const st = bacaStatus(e.id);
+        ctx.setEpisode(e.id);
         return { judul: st.judul, status: st.status, alasan: st.alasan, menunggu: st.menunggu, antre: !!teruskanKeGambar(e.id, ctx.id) };
       });
       return { pesan: `Naskah dan suara selesai dalam ${menitSejak(t0)} menit. ${ringkasAwal(rows) || ringkasTim(r)}`, laporan: r.laporan };

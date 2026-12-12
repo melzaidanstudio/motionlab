@@ -32,7 +32,8 @@ const MUSE_PILIHAN = {
 };
 /** Pick, per tier, the best Muse model that this key's /v1/models list offers. null when none of ours is there. */
 export function pilihMuseModel(ids) {
-  const ada = new Set(ids);
+  // "-contributor" variants share prompts with Meta for training, so they are never picked by themselves
+  const ada = new Set(ids.filter(id => !/contributor/.test(id)));
   const out = {};
   for (const [tier, daftar] of Object.entries(MUSE_PILIHAN)) {
     out[tier] = daftar.find(m => ada.has(m)) || [...ada].find(m => /^muse-(wonder|spark|ember)/.test(m));

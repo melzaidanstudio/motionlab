@@ -133,6 +133,9 @@ Narasi = urutan kalimat lisan; app/cli/suara.js menggabungnya jadi satu suara. B
   `berkas`. Video Cerita dari audio: `jenis: "audio"`, `berkas` = `["audio/<file>"]` = narasi pemilik (jangan `suara.js`).
 - **Kode keluar 75 + `ANTRE`** dari `suara.js`, `render.js` atau `transkrip.js` = GPU sedang dipakai worker lain (produksi
   paralel). BUKAN error: jalankan ulang perintah yang sama persis.
+- Kartu grafis sewaan (Vast.ai, pilihan pemilik di Pengaturan): kalau dinyalakan, whisper di `suara.js` berjalan
+  di GPU sewaan secara otomatis. Perintah dan hasilnya sama; langkah pertama bisa 3–10 menit lebih lama karena
+  mesin disewa dulu. Agent tidak perlu dan tidak boleh mengatur sewa ini. Rincian: `docs/GPU-VASTAI.md`.
 - Gambar diam (cek framing, cover): perintah motlab biasa
   `node "C:/Users/Zai/MotionLab/tools/motlab-cli/bin/motlab.js" stills <page.html> <outDir> <t1> <t2> ...`
 

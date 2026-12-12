@@ -18,7 +18,7 @@ import { materialPath, newMaterial } from './episodes.js';
 import { readBrand, saveBrand, saveSecret, ROOT } from './config.js';
 import { synthesize, hasKey, VOICES, GAYA } from './engines/suara.js';
 import { runTeam, tesAsisten, mulaiLogin, kirimKodeLogin, statusLogin, keluarLogin } from './engines/claude.js';
-import { aiConfig, aiSiap, KUNCI_RE, MODEL_RE, jenisKunci, rapikanBase, simpanAsisten, putusAsisten, DEFAULT_9ROUTER } from './asisten.js';
+import { aiConfig, aiSiap, KUNCI_RE, MODEL_RE, jenisKunci, rapikanBase, simpanAsisten, putusAsisten, DEFAULT_9ROUTER, MUSE_BASE, museModel, pilihMuseModel } from './asisten.js';
 import { activeJob } from './jobs.js';
 import { claudeExe } from './engines/status.js';
 import { readChat, sendMessage, stopChat, resetChat, isBusy } from './chat.js';
@@ -27,6 +27,7 @@ import { siapkanBedah, isLink, download as unduhVideo } from './bedah.js';
 import { readTranscript as readTr } from './engines/whisper.js';
 import { withGpu } from './engines/gpulock.js';
 import { readSettings, saveSettings } from './config.js';
+import { keadaan as gpuKeadaan, cekKunci as vastCekKunci, simpanGpuSetelan, matikanSemua as vastMatikan, jagaSewa, ujiSewa, VastError } from './engines/vast.js';
 import { hasKeys as replizHasKeys, me as replizMe, accounts as replizAccounts, forgetAccounts as replizForget, upload, createSchedule, getSchedule, removeSchedule, removeFile, jadwalToIso, cekPanjangTeks, ReplizError } from './engines/repliz.js';
 
 /** Hold the shared GPU lock for a job, telling the window while it waits for a parallel worker. */
@@ -699,6 +700,10 @@ async function bersihkanRepliz({ paksa = false } = {}) {
 setInterval(() => bersihkanRepliz().catch(e => log('Repliz bersih', e.message)), 3600000).unref();
 setTimeout(() => bersihkanRepliz().catch(() => {}), 120000).unref();
 setTimeout(() => pollRepliz().catch(() => {}), 30000).unref();
+// sewa GPU Vast.ai: tagihan berjalan sampai mesin dihancurkan, jadi diperiksa setiap menit (dan saat server menyala)
+setInterval(() => jagaSewa().catch(e => log('Vast jaga', e.message)), 60000).unref();
+setTimeout(() => jagaSewa().catch(e => log('Vast jaga', e.message)), 5000).unref();
+const vastErr = e => { if (e instanceof VastError) throw new HttpError(400, e.message); throw e; };
 
 // ---------------------------------------------------------------- API
 const routes = [
@@ -706,6 +711,7 @@ const routes = [
   ['GET', /^\/api\/asisten$/, async () => {
     const c = aiConfig();
     const out = { mode: c.mode, siap: aiSiap(c), base: c.base, model: c.model, adaKunci: Boolean(c.key), jenis: c.mode === 'kunci' ? jenisKunci(c.key) : '', bawaan9router: DEFAULT_9ROUTER };
+    if (c.mode === 'muse') out.museModel = museModel();
     if (c.mode === 'login') out.login = await statusLogin();
     return out;
   }],
@@ -713,13 +719,16 @@ const routes = [
   ['POST', /^\/api\/asisten\/simpan$/, async req => {
     const b = await readBody(req);
     const mode = String(b.mode || '');
-    need(['kunci', '9router', 'server'].includes(mode), 400, 'Cara menyambung tidak dikenal.');
+    need(['kunci', '9router', 'server', 'muse'].includes(mode), 400, 'Cara menyambung tidak dikenal.');
     const old = aiConfig();
     const key = String(b.key || '').trim();
     let c;
     if (mode === 'kunci') {
       need(KUNCI_RE.test(key) || (!key && old.mode === 'kunci' && old.key), 400, 'Kunci ini tidak dikenali. Kunci langganan diawali "sk-ant-oat", kunci API diawali "sk-ant-api".');
       c = { mode, base: '', key: key || old.key };
+    } else if (mode === 'muse') {
+      need(key || (old.mode === 'muse' && old.key), 400, 'Isi kunci Model API dari dev.meta.ai.');
+      c = { mode, base: MUSE_BASE, key: key || old.key };
     } else {
       const base = rapikanBase(b.base || (mode === '9router' ? DEFAULT_9ROUTER : ''));
       need(base, 400, 'Alamat server belum benar. Contoh: http://localhost:20128');
@@ -733,11 +742,22 @@ const routes = [
     need(/^[\x21-\x7e]{0,500}$/.test(c.key), 400, 'Secret key berisi huruf yang tidak dikenal. Salin lagi.');
     if (c.mode !== 'kunci') {   // a quick knock first: a server that is not there answers in seconds, not after Claude's 2-minute retries
       try { await fetch(c.base + '/v1/models', { headers: c.key ? { Authorization: `Bearer ${c.key}`, 'x-api-key': c.key } : {}, signal: AbortSignal.timeout(6000) }); }
-      catch { throw new HttpError(400, mode === '9router' ? `9router tidak ditemukan di ${c.base}. Pastikan 9router sudah dinyalakan, lalu coba lagi.` : `Server ${c.base} tidak bisa dihubungi. Periksa alamatnya dan internet Anda.`); }
+      catch { throw new HttpError(400, mode === '9router' ? `9router tidak ditemukan di ${c.base}. Pastikan 9router sudah dinyalakan, lalu coba lagi.` : mode === 'muse' ? 'Server Muse AI (api.meta.ai) tidak bisa dihubungi. Periksa internet Anda, lalu coba lagi.' : `Server ${c.base} tidak bisa dihubungi. Periksa alamatnya dan internet Anda.`); }
+    }
+    if (mode === 'muse') {   // ask Meta which models this key may use, and pick per tier from those
+      let r = null, j = null;
+      try { r = await fetch(MUSE_BASE + '/v1/models', { headers: { Authorization: `Bearer ${c.key}` }, signal: AbortSignal.timeout(10000) }); j = await r.json().catch(() => null); } catch {}
+      need(!r || ![401, 403].includes(r.status), 400, 'Kunci Muse AI ditolak. Salin lagi dari dev.meta.ai dengan lengkap, atau buat yang baru.');
+      const ids = (j?.data || j?.models || []).map(m => m?.id || m?.name).filter(Boolean);
+      log(`Muse AI: model untuk kunci ini: ${ids.join(', ') || '(daftar kosong)'}`);
+      if (ids.length) {
+        c.museModel = pilihMuseModel(ids);
+        need(c.museModel, 400, `Kunci ini belum bisa memakai Muse Wonder, Spark, atau Ember. Model yang terbuka: ${ids.slice(0, 8).join(', ')}.`);
+      }
     }
     const t = await tesAsisten(c);
-    need(t.ok, 400, t.pesan);
-    simpanAsisten({ mode, base: c.base, key: c.key, model: c.model });
+    need(t.ok, 400, t.pesan + (t.teknis ? ` (${t.teknis})` : ''));
+    simpanAsisten({ mode, base: c.base, key: c.key, model: c.model, museModel: c.museModel });
     log(`Asisten disambungkan (${mode}).`);
     return { siap: true, pesan: t.pesan };
   }],
@@ -845,6 +865,36 @@ const routes = [
     k.status = 'dihapus'; writeRepliz(dir, r);
     return { kiriman: r.kiriman };
   }],
+  // Kartu grafis sewaan (Vast.ai). Kuncinya di data/rahasia.json (VAST_API_KEY), tidak pernah dikirim balik.
+  ['GET', /^\/api\/gpu$/, async (req, url) => gpuKeadaan({ cekSaldo: url.searchParams.get('saldo') === '1' })],
+  ['POST', /^\/api\/gpu\/kunci$/, async req => {
+    const kunci = String((await readBody(req)).kunci || '').trim();
+    if (!kunci) {
+      await vastMatikan('kunci dihapus').catch(() => {});
+      saveSecret('VAST_API_KEY', ''); simpanGpuSetelan({ pakai: false });
+      log('Kunci Vast.ai dihapus.');
+      return gpuKeadaan();
+    }
+    need(/^[\x21-\x7e]{20,300}$/.test(kunci), 400, 'Kunci API Vast.ai belum benar. Salin lagi dari halaman Keys di console.vast.ai.');
+    let r; try { r = await vastCekKunci(kunci); } catch (e) { vastErr(e); }
+    saveSecret('VAST_API_KEY', kunci);
+    log('Kunci Vast.ai disimpan.');
+    return { ...(await gpuKeadaan()), saldo: r.saldo };
+  }],
+  ['POST', /^\/api\/gpu\/setelan$/, async req => {
+    const b = await readBody(req);
+    return { setelan: simpanGpuSetelan({ pakai: b.pakai, maksHarga: b.maksHarga, diamMenit: b.diamMenit, maksJam: b.maksJam }) };
+  }],
+  ['POST', /^\/api\/gpu\/matikan$/, async () => { let n; try { n = await vastMatikan('tombol Matikan sekarang'); } catch (e) { vastErr(e); } return { dimatikan: n }; }],
+  ['POST', /^\/api\/gpu\/uji$/, async () => ({
+    tugas: enqueue({
+      jenis: 'uji-gpu', judul: 'Menguji kartu grafis sewaan',
+      run: async ctx => {
+        const r = await ujiSewa(ctx);
+        return `Kartu grafis sewaan siap: ${r.gpu} (${Number(r.harga || 0).toFixed(2)} USD per jam). Mesin dihancurkan otomatis setelah menganggur.`;
+      },
+    }),
+  })],
   ['GET', /^\/api\/brand$/, () => ({ brand: readBrand() })],
   ['POST', /^\/api\/brand$/, async req => {
     const b = await readBody(req);

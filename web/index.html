@@ -27,6 +27,7 @@ try {
     <symbol id="a-akun" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.4-6.5 8-6.5s7 2 8 6.5"/></symbol>
     <symbol id="a-suara" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
     <symbol id="a-sosmed" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></symbol>
+    <symbol id="a-gpu" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="2"/><circle cx="9" cy="12" r="2.5"/><circle cx="15.5" cy="12" r="2.5"/><path d="M6 17v3M18 17v3M7 4v3M12 4v3M17 4v3"/></symbol>
     <symbol id="a-teknisi" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></symbol>
   </defs>
 </svg>
@@ -552,6 +553,7 @@ try {
       <button role="tab" id="at-suara" data-p="suara" aria-controls="ap-suara" aria-selected="false" tabindex="-1"><svg aria-hidden="true" focusable="false"><use href="#a-suara"/></svg><span>Suara pembaca<small>Suara di dalam video</small></span><b class="adot" id="adot-suara" hidden aria-hidden="true">!</b></button>
       <button role="tab" id="at-asisten" data-p="asisten" aria-controls="ap-asisten" aria-selected="false" tabindex="-1"><svg aria-hidden="true" focusable="false"><use href="#i-chat"/></svg><span>Asisten AI<small>Otak aplikasi</small></span><b class="adot" id="adot-asisten" hidden aria-hidden="true">!</b></button>
       <button role="tab" id="at-sosmed" data-p="sosmed" aria-controls="ap-sosmed" aria-selected="false" tabindex="-1"><svg aria-hidden="true" focusable="false"><use href="#a-sosmed"/></svg><span>Media sosial<small>Kirim lewat Repliz</small></span><b class="adot" id="adot-sosmed" hidden aria-hidden="true">!</b></button>
+      <button role="tab" id="at-gpu" data-p="gpu" aria-controls="ap-gpu" aria-selected="false" tabindex="-1"><svg aria-hidden="true" focusable="false"><use href="#a-gpu"/></svg><span>Kartu grafis<small>Sewa GPU Vast.ai</small></span><b class="adot" id="adot-gpu" hidden aria-hidden="true">!</b></button>
       <button role="tab" id="at-teknisi" data-p="teknisi" aria-controls="ap-teknisi" aria-selected="false" tabindex="-1"><svg aria-hidden="true" focusable="false"><use href="#a-teknisi"/></svg><span>Untuk teknisi<small>Detail program</small></span><b class="adot" id="adot-teknisi" hidden aria-hidden="true">!</b></button>
     </div>
   </div>
@@ -639,6 +641,7 @@ try {
         <label class="cara"><input type="radio" name="caraAI" value="9router"><span><b>9router</b><small>Router AI yang berjalan di komputer ini.</small></span></label>
         <label class="cara"><input type="radio" name="caraAI" value="server"><span><b>Server lain</b><small>Server AI lain yang cocok dengan Claude.</small></span></label>
         <label class="cara"><input type="radio" name="caraAI" value="kunci"><span><b>Kunci Claude</b><small>Kunci langganan atau kunci API.</small></span></label>
+        <label class="cara"><input type="radio" name="caraAI" value="muse"><span><b>Muse AI (Meta)</b><small>Otak dari Meta: Muse Wonder, Spark, dan Ember.</small></span></label>
       </fieldset>
 
       <div class="cara-isi" id="caraLogin" hidden>
@@ -676,6 +679,14 @@ try {
         <div class="row"><button class="btn primary" type="submit">Sambungkan</button></div>
       </form>
 
+      <form class="cara-isi form-col" id="caraMuse" hidden autocomplete="off">
+        <label class="fld">Kunci Model API Meta
+          <input type="password" id="museKunci" autocomplete="off" spellcheck="false"></label>
+        <p class="hint">Buat kunci di <a href="https://dev.meta.ai/platform" target="_blank" rel="noopener">dev.meta.ai</a> (dibayar per pemakaian). Aplikasi tetap bekerja dengan cara yang sama, hanya otaknya yang diganti: Muse Wonder untuk manajer produksi, Muse Spark untuk anggota tim yang ringan, Muse Ember untuk tugas kecil.</p>
+        <p class="hint" id="museModel" hidden></p>
+        <div class="row"><button class="btn primary" type="submit">Sambungkan</button></div>
+      </form>
+
       <p class="hint">Sambungan diuji dulu sebelum disimpan. Kunci hanya disimpan di komputer ini, dan tim pembuat video tidak bisa membacanya.</p>
       <button class="link" type="button" id="asistenPutus" hidden>Putuskan sambungan Asisten</button>
     </div>
@@ -703,6 +714,43 @@ try {
           </div>
         </form>
         <p class="hint">Kunci hanya disimpan di komputer ini. Penjadwalan butuh paket Repliz Premium atau Gold, dan ruang simpan (add-on Storage) untuk videonya.</p>
+      </details>
+    </div>
+    </div>
+    <div class="apanel" role="tabpanel" id="ap-gpu" aria-labelledby="at-gpu" tabindex="-1" hidden>
+    <div class="card" id="gpuCard">
+      <h2>Kartu grafis sewaan (Vast.ai)</h2>
+      <p class="hint">Biasanya semua dikerjakan di komputer ini. Kalau dinyalakan, pekerjaan whisper (mengukur waktu setiap kata untuk caption dan membuat transkrip) dikerjakan di kartu grafis sewaan dari Vast.ai. Render video tetap di komputer ini.</p>
+      <p class="status-line" id="gpuStatus">Memeriksa…</p>
+      <div class="row" id="gpuSewaBaris" hidden>
+        <button class="btn" type="button" id="gpuMatikan">Matikan sekarang</button>
+      </div>
+      <form class="form-col" id="formGpu" autocomplete="off">
+        <label class="cara"><input type="checkbox" id="gpuPakai"><span><b>Pakai kartu grafis sewaan untuk whisper</b><small>Kalau sewa gagal, otomatis kembali ke komputer ini.</small></span></label>
+        <div class="form-row">
+          <label class="fld">Harga paling mahal (USD per jam)<input type="number" id="gpuHarga" min="0.05" max="5" step="0.05"></label>
+          <label class="fld">Hancurkan setelah menganggur (menit)<input type="number" id="gpuDiam" min="3" max="120" step="1"></label>
+          <label class="fld">Umur paling lama (jam)<input type="number" id="gpuMaks" min="0.25" max="12" step="0.25"></label>
+        </div>
+        <div class="row">
+          <button class="btn primary" type="submit">Simpan</button>
+          <button class="btn" type="button" id="gpuUji">Uji sewa</button>
+        </div>
+      </form>
+      <p class="hint"><b>Biaya:</b> Vast.ai menagih per detik selama mesin ada, termasuk saat menganggur, sampai mesin dihancurkan. Aplikasi menghancurkan mesin otomatis setelah menganggur atau mencapai umur paling lama, dan mesin sewaan juga menjaga dirinya sendiri walau laptop tertidur. Tetap periksa console.vast.ai/instances sesekali.</p>
+      <details class="teknisi" id="gpuKunciBox"><summary id="gpuKunciJudul">Hubungkan Vast.ai</summary>
+        <ol class="langkah-isi">
+          <li>Daftar dan isi saldo di <b>cloud.vast.ai</b> (minimal 5 USD).</li>
+          <li>Buka <b>Account → Keys</b> (cloud.vast.ai/manage-keys), lalu buat <b>API Key</b>.</li>
+          <li>Salin kuncinya dan tempel di bawah.</li>
+        </ol>
+        <form class="form-row" id="formGpuKunci" autocomplete="off">
+          <label class="fld grow">Kunci API Vast.ai
+            <input type="password" id="gpuKunci" autocomplete="off" spellcheck="false"></label>
+          <button class="btn primary" type="submit">Simpan kunci</button>
+          <button class="btn" type="button" id="gpuPutus" hidden>Hapus kunci</button>
+        </form>
+        <p class="hint">Kunci hanya disimpan di komputer ini (data/rahasia.json) dan tidak pernah dikirim ke mesin sewaan. Butuh program ssh, yang sudah ada di Mac dan Windows 10/11.</p>
       </details>
     </div>
     </div>

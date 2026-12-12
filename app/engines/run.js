@@ -5,7 +5,7 @@ import { execFile } from 'node:child_process';
 
 /** Full path of a program on PATH (like `where`), or null. */
 export function which(name) {
-  const exts = path.extname(name) ? [''] : (process.env.PATHEXT || '.EXE;.CMD;.BAT').split(';').map(e => e.toLowerCase());
+  const exts = path.extname(name) || process.platform !== 'win32' ? [''] : (process.env.PATHEXT || '.EXE;.CMD;.BAT').split(';').map(e => e.toLowerCase());   // Mac/Linux: no extensions
   for (const dir of (process.env.PATH || '').split(path.delimiter)) {
     if (!dir) continue;
     for (const ext of exts) {

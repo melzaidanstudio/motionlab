@@ -5,6 +5,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { readSettings, DIRS } from '../config.js';
 import { which, run } from './run.js';
+import { spawnTerbatas, paralelRender } from './batas.js';
 
 const FIRST_PORT = 4173, LAST_PORT = 4190;
 const bin = () => path.join(readSettings().motlabDir, 'bin', 'motlab.js');
@@ -57,10 +58,12 @@ export function renderEpisode(dir, ctx, { scale = 1 } = {}) {
     const parts = total + scenes.slice(1).filter(s => s && typeof s === 'object' && s.transition).length;
     const out = path.join(dir, 'out', `${path.basename(dir)}.mp4`);
     let last = '';
+    const mulai = Date.now();
     const say = (text, why, p) => { if (text === last) { if (p !== undefined) ctx.progress(p); return; } last = text; ctx.step(text, why, p); };
     say('Menyalakan Chrome untuk menggambar video', `Video punya ${total} adegan. Setiap frame digambar lalu disimpan sebagai MP4.`, 0.02);
 
-    const child = spawn(process.execPath, [bin(), 'render', dir, out, '--scale', String(scale)], { cwd: dir, windowsHide: true });
+    // inside the laptop's CPU cap (batas.js), with enough scenes at once to use the allowed share
+    const child = spawnTerbatas(process.execPath, [bin(), 'render', dir, out, '--scale', String(scale), '--parallel', String(paralelRender())], { cwd: dir, windowsHide: true });
     const onAbort = () => killTree(child.pid);
     ctx.signal.addEventListener('abort', onAbort, { once: true });
 
@@ -106,10 +109,13 @@ export function renderEpisode(dir, ctx, { scale = 1 } = {}) {
       if (code === 0 && fs.existsSync(out)) {
         // owner's standard: Shorts/Reels size (see STANDAR in ffmpeg.js); dynamic import avoids a load cycle
         const file = saved || out;
+        // how long this render took, shown on the video's card (episodes.js → render_detik)
+        const catat = () => { try { fs.writeFileSync(path.join(dir, 'out', 'render.json'), JSON.stringify({ detik: Math.round((Date.now() - mulai) / 1000), selesai: new Date().toISOString() })); } catch {} };
         say('Mengecilkan ukuran video ke standar Shorts/Reels', 'Gambarnya tetap tajam di HP, filenya jauh lebih kecil.', 0.95);
-        return import('./ffmpeg.js').then(m => m.standarVideo(file, { signal: ctx.signal })).then(() => resolve(file), e => {
+        return import('./ffmpeg.js').then(m => m.standarVideo(file, { signal: ctx.signal })).then(() => { catat(); resolve(file); }, e => {
           if (ctx.signal.aborted) return reject(new Error('Dibatalkan'));
           ctx.line?.(`standar video gagal: ${e.message}`);
+          catat();
           resolve(file);   // the full-size render is still a good video
         });
       }

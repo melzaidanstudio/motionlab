@@ -1,0 +1,39 @@
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #080808; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: Georgia, "Times New Roman", serif; }
+      .layer { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      #bg { background: radial-gradient(ellipse 90% 60% at 50% 55%, #141414 0%, #0b0b0b 55%, #070707 100%); }
+      #bg::after {
+        content: ""; position: absolute; inset: 0;
+        background-image: linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+        background-size: 40px 40px;
+      }
+      #vignette { background: radial-gradient(ellipse 85% 70% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.75) 100%); }
+      #scrim { background: linear-gradient(to bottom, rgba(8, 8, 8, 0.92) 0%, rgba(8, 8, 8, 0.84) 22%, rgba(8, 8, 8, 0) 30%); }
+
+      /* ---------- caption engine ---------- */
+      #cap { position: absolute; left: 80px; top: 300px; width: 920px; height: 220px; }
+      .cl { position: absolute; left: 0; top: 0; width: 920px; text-align: center; font-size: 60px; line-height: 1.22; letter-spacing: -0.005em; opacity: 0; }
+      .w { display: inline-block; position: relative; isolation: isolate; font-weight: 400; color: rgba(255, 255, 255, 0.45); }
+      .w.on { color: #ffffff; font-weight: 700; }
+      .box { position: absolute; left: -9px; right: -9px; top: -3px; bottom: -5px; }
+      .box .fill { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: -1; opacity: 0; background: #151e36; }
+      .box .e { position: absolute; display: block; background: #2f66b8; }
+      .box .et { left: 0; top: 0; width: 100%; height: 2px; transform-origin: 0 50%; }
+      .box .er { right: 0; top: 0; width: 2px; height: 100%; transform-origin: 50% 0; }
+      .box .eb { left: 0; bottom: 0; width: 100%; height: 2px; transform-origin: 100% 50%; }
+      .box .el { left: 0; top: 0; width: 2px; height: 100%; transform-origin: 50% 100%; }
+      .box .h { position: absolute; display: block; width: 14px; height: 14px; border-radius: 50%; background: #257bff; box-shadow: 0 0 0 2px #ffffff; }
+      .box .h1 { left: -7px; top: -7px; }
+      .box .h2 { right: -7px; bottom: -7px; }
+
+      /* ---------- overlays ---------- */
+      .tag { position: absolute; left: 0; top: 560px; width: 1080px; display: flex; justify-content: center; align-items: center; gap: 18px; font-size: 40px; font-weight: 700; color: #ffffff; opacity: 0; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8); }
+      .pill { border: 3px solid #ffc53d; color: #ffc53d; font-size: 28px; letter-spacing: 0.08em; padding: 6px 14px; border-radius: 8px; background: rgba(8, 8, 8, 0.6); text-shadow: none; }
+      .pill.slate { border-color: #a7b0c4; color: #a7b0c4; }
+      .pill.amber { border-color: #f5a524; color: #f5a524; }
+      #foot { position: absolute; left: 40px; top: 1820px; font-size: 20px; color: rgba(255, 255, 255, 0.8); background: rgba(8, 8, 8, 0.72); padding: 4px 10px; border-radius: 6px; }
+      #cite { position: absolute; left: 0; top: 906px; width: 1080px; text-align: center; font-size: 28px; font-style: italic; color: #a7b0c4; opacity: 0; }
+      svg text { font-family: Georgia, "Times New Roman", serif; }
+    </style>

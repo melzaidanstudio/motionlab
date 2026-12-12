@@ -1,0 +1,20 @@
+{
+  "nama": "claymation",
+  "deskripsi": "Video fakta 'Tahukah kamu?' vertikal ±40 dtk dengan dunia 3D seperti plastisin: maskot hewan berbulu cokelat bermata besar, diorama warna-warni yang berganti suhu warna tiap adegan, 6 adegan sama panjang (±6,7 dtk) disambung potong langsung, dan caption karaoke kapital putih bergaris hitam yang terisi kuning mengikuti suara.",
+  "format": {
+    "jenis": "explainer fakta pendek (edu-short) animasi 3D claymation, dugaan hasil AI video",
+    "platform": "dugaan TikTok / Instagram Reels / YouTube Shorts",
+    "orientasi": "vertikal 9:16 (asli 720x1280, 25 fps)",
+    "durasi_detik": 40.24,
+    "kelas_durasi": "short < 60 dtk",
+    "shot": 6,
+    "cut": 5,
+    "panjang_shot_rata_detik": 6.71,
+    "cut_per_menit": 7.46,
+    "transisi": "hard cut saja",
+    "caption": "karaoke 2 baris kapital, putih + outline hitam, isian kuning per karakter, y ±78-84% tinggi layar"
+  },
+  "kata_kunci": ["claymation", "plastisin", "fakta unik", "tahukah kamu", "maskot hewan", "diorama", "caption karaoke kuning", "edukasi short", "vertikal 9:16"],
+  "cover_frame": 5,
+  "keyakinan": "Visual dan tempo cut terukur pasti; audio (narator TTS/manusia, musik, SFX) hanya dugaan karena tidak didengar; klaim bahwa visual dibuat AI disimpulkan dari panjang shot yang identik dan gaya render."
+}

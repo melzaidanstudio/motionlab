@@ -1,0 +1,21 @@
+{
+  "nama": "pentolman",
+  "deskripsi": "Animasi kartun 2D flat-vector vertikal tentang psikologi hubungan sehari-hari: pasangan tokoh berkepala bulat putih dan bertubuh tipis di latar ruangan/luar ruangan bernuansa hangat, narasi tenang bahasa Indonesia, caption putih tebal per frasa melayang di atas kepala tokoh, cut keras tiap ±1,3-8 detik, emosi divisualkan dengan ikon kartun (hati, tanda marah, tetes air, uap, awan hujan, kilau).",
+  "format": {
+    "jenis": "Explainer animasi 2D bernarasi (cerita kartun psikologi hubungan)",
+    "platform_dugaan": "TikTok / Instagram Reels / YouTube Shorts",
+    "orientasi": "vertikal 9:16, 1080x1920",
+    "fps_asli": 60,
+    "kelas_durasi": "short <60 dtk (29-41 dtk di 4 video sumber)",
+    "jumlah_video_sumber": 4,
+    "cut_per_menit": [10.26, 9.46, 11.25, 16.42],
+    "panjang_shot_median_detik": [5.05, 5.83, 5.0, 2.68],
+    "transisi": "cut keras saja (27 dari 27)",
+    "caption": "putih tebal ber-outline gelap, per frasa 1-5 kata, pusat 33-43% tinggi, fade-in 0,1-0,4 dtk, tanpa sorotan"
+  },
+  "kata_kunci": ["animasi 2d", "kartun pasangan", "kepala bulat putih", "psikologi hubungan", "relationship", "caption putih per frasa", "ikon emosi", "flat vector", "latar hangat", "narasi indonesia", "vertikal 9:16"],
+  "cover_frame": 8,
+  "cover_file": "frames/f08.jpg (V1 00:00:31.85)",
+  "contoh": ["frames/f05.jpg", "frames/v2-f07.jpg", "frames/v3-f01.jpg", "frames/v4-f05.jpg", "frames/v4-f02.jpg", "frames/v2-f03.jpg"],
+  "keyakinan": "Tinggi untuk tata letak, warna, tokoh, tempo cut, dan caption (dibedah dari 4 video, audit 9,68/10). Paling tidak pasti: ukuran/bobot font caption dan durasi fade-in, isi audio (musik/SFX dan suara narator hanya dugaan dari transkrip), serta 0,7-1,3 dtk terakhir tiap video."
+}

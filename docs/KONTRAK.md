@@ -121,7 +121,17 @@ Narasi = urutan kalimat lisan; app/cli/suara.js menggabungnya jadi satu suara. B
   gaya datar (mf-tubuh-anime) 7–12 Mbit/s → 56–92 MB; suara dulu ±300 kbit/s. File sebesar itu memenuhi
   penyimpanan Repliz 5 GB sampai jadwal gagal. Sesudah standar: semua video 18–61 MB.
   Baris terakhir: `SELESAI <path mp4> durasi=<detik>` atau `GAGAL <alasan>` (kode keluar ≠ 0).
-- **Kode keluar 75 + `ANTRE`** dari `suara.js` atau `render.js` = GPU sedang dipakai worker lain (produksi
+- Transkrip rekaman pemilik (Video Produk, Video Cerita dari audio, `/rekaman`):
+  `node "<STUDIO>/app/cli/transkrip.js" "<folder episode>" "footage/<file>"` (atau `"audio/<file>"`)
+  Whisper → `transcript.json` + `transcript.srt` dengan waktu = detik di rekaman itu (`sumber` = file rekaman).
+  Baris terakhir: `SELESAI durasi=<detik> kata=<n> baris=<n>`; kode keluar 3 = tidak ada ucapan terdengar.
+  Pesanan `/rekaman`: `{ "jenis": "talkhead"|"produk", "episode": "konten/<folder>", "berkas": ["footage/..."],
+  "aset": ["footage/...", "assets/..."], "gaya": "<folder referensi>"|"otomatis", "judul", "catatan" }`.
+  Video Produk: `berkas` = satu video utama, `aset` = video/gambar tambahan, `gaya` dari pemilik; tidak ada nama/harga
+  tertulis, jadi isi promosi hanya dari yang terlihat/terdengar di bahan pemilik.
+  Video Cerita dari naskah: `jenis: "naskah"`, `naskah` = teks pemilik (dibacakan apa adanya lewat `suara.js`), tanpa
+  `berkas`. Video Cerita dari audio: `jenis: "audio"`, `berkas` = `["audio/<file>"]` = narasi pemilik (jangan `suara.js`).
+- **Kode keluar 75 + `ANTRE`** dari `suara.js`, `render.js` atau `transkrip.js` = GPU sedang dipakai worker lain (produksi
   paralel). BUKAN error: jalankan ulang perintah yang sama persis.
 - Gambar diam (cek framing, cover): perintah motlab biasa
   `node "C:/Users/Zai/MotionLab/tools/motlab-cli/bin/motlab.js" stills <page.html> <outDir> <t1> <t2> ...`
@@ -129,7 +139,10 @@ Narasi = urutan kalimat lisan; app/cli/suara.js menggabungnya jadi satu suara. B
 ## 7. posting/meta.json
 
 ```json
-`caption` TANPA hashtag; aplikasi menempelkan `hashtag` di bawahnya saat pemilik menekan "Salin".
+`caption` TANPA hashtag; aplikasi menempelkan `hashtag` di bawahnya saat pemilik menekan "Salin" dan saat mengirim
+ke Repliz. `caption` + hashtag maks **2.000 huruf** (ditetapkan pemilik 10 Des 2026; batas Instagram/TikTok 2.200,
+Threads 500). Aplikasi menolak menjadwalkan keterangan yang melewati batas platform tujuan, dan hashtag yang
+terlanjur ada di akhir `caption` digabung ke daftar `hashtag` (tidak tampil dua kali).
 
 { "judul": "...", "caption": "teks caption lengkap", "hashtag": ["#a", "#b"],
   "jadwal": "YYYY-MM-DD HH:MM WIB", "cover": "posting/cover.jpg", "catatan": "hal kecil yang perlu diketahui pemilik" }

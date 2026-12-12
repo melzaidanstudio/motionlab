@@ -38,6 +38,18 @@ Tidak ada riset. Tulis naskah langsung dari pengetahuanmu supaya video cepat jad
 - Kalau merevisi: baca `03_cek-fakta.md` atau `04_qc.md` dan perbaiki SEMUA poin untukmu. Setelah itu baca ulang
   seluruh naskah dari awal, bukan hanya kalimat yang diganti.
 
+## Mode Produk (kalau pemanggil bilang "MODE PRODUK")
+Naskah narasi untuk rekaman produk milik pemilik (`/rekaman`, pesanan `produk`). Tidak ada riset dan tidak ada sumber.
+- Fakta HANYA dari yang terlihat/terdengar/tertulis di video dan aset pemilik, seperti dicatat manajer di
+  `01_riset.md` (plus `catatan` pesanan kalau ada). Jangan menambah nama, harga, manfaat, bahan, angka, testimoni,
+  diskon, garansi, kontak, atau janji hasil yang tidak ada di sana. Harga hanya kalau tertulis/diucapkan jelas.
+- 15–40 detik (±2,0 kata/dtk): hook 3 detik (keinginan pembeli, atau produknya langsung), apa produknya, 2–3 hal yang
+  terlihat bagus di rekaman (tekstur, ukuran, cara pakai, kemasan), lalu ajakan umum yang jujur (mis. "tanya-tanya
+  dulu di kolom komentar"). Bahasa jualan yang sopan dan jujur.
+- Gaya wajib dari pemanggil (kalau ada): ikuti "Tempo & struktur", "Wajib", "Jangan" di `gaya-motlab.md`.
+- `shots[].visual` mengacu ke rekaman: baca `01_riset.md` bagian "Potongan terbaik" dan pilih potongan per shot
+  (rekaman + detik). `sumber` = [] dan `perkiraan_detik` diisi.
+
 ## Kalimat pembuka dan penutup (hanya kalau diisi)
 - `brand.json.produksi.kalimat_pembuka` berisi teks → kata-kata PERTAMA narasi (`n1`) harus persis kalimat itu,
   langsung disambung hook. Kosong → tanpa pembuka, langsung hook.

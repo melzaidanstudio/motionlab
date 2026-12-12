@@ -1,0 +1,21 @@
+{
+  "nama": "th-itsaddie-hd",
+  "nomor": 68,
+  "judul": "Gaya 68: Talking Head Addie",
+  "ringkas": "Hook serif kecil + emoji, caption satu kata serif lilac, kartu screenshot di atas kepala.",
+  "cocok_untuk": "Video Produk dari rekaman Anda berbicara ke kamera",
+  "kategori": [
+    "Talking Head"
+  ],
+  "sumber": "motionrev",
+  "palet": {
+    "id": "plum-lilac",
+    "nama": "Plum Lilac",
+    "warna": [
+      "#3b1f4a",
+      "#c8a2f0",
+      "#f4eef8"
+    ]
+  },
+  "font": "Instrument Serif (miring)"
+}

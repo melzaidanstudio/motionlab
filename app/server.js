@@ -9,7 +9,7 @@ import { PORT, VERSION, DIRS, EDGE } from './config.js';
 import { log } from './log.js';
 import { engineStatus, claudeStatus, portOpen, checkList, runCheck } from './engines/status.js';
 import { listEpisodes, readEpisode, createEpisode, episodeDir, setStatus, uploadTarget, listMaterials, MAX_UPLOAD, ID_RE, trashEpisode, restoreEpisode } from './episodes.js';
-import { enqueue, cancel, subscribe, listJobs } from './jobs.js';
+import { enqueue, cancel, subscribe, listJobs, ubahTugas } from './jobs.js';
 import { renderEpisode, sceneStill, videoThumb, openInViewer, duration } from './engines/motlab.js';
 import { refreshPath } from './engines/run.js';
 import { transcribe, readTranscript, writeTranscript, applyEdits, toSrt } from './engines/whisper.js';
@@ -18,15 +18,16 @@ import { materialPath, newMaterial } from './episodes.js';
 import { readBrand, saveBrand, saveSecret, ROOT } from './config.js';
 import { synthesize, hasKey, VOICES, GAYA } from './engines/suara.js';
 import { runTeam, tesAsisten, mulaiLogin, kirimKodeLogin, statusLogin, keluarLogin } from './engines/claude.js';
-import { aiConfig, aiSiap, KUNCI_RE, jenisKunci, rapikanBase, simpanAsisten, putusAsisten, DEFAULT_9ROUTER } from './asisten.js';
+import { aiConfig, aiSiap, KUNCI_RE, MODEL_RE, jenisKunci, rapikanBase, simpanAsisten, putusAsisten, DEFAULT_9ROUTER } from './asisten.js';
 import { activeJob } from './jobs.js';
 import { claudeExe } from './engines/status.js';
 import { readChat, sendMessage, stopChat, resetChat, isBusy } from './chat.js';
 import { buatNarasi, scriptText } from './narasi.js';
+import { siapkanBedah, isLink, download as unduhVideo } from './bedah.js';
 import { readTranscript as readTr } from './engines/whisper.js';
 import { withGpu } from './engines/gpulock.js';
 import { readSettings, saveSettings } from './config.js';
-import { hasKeys as replizHasKeys, me as replizMe, accounts as replizAccounts, forgetAccounts as replizForget, upload, createSchedule, getSchedule, removeSchedule, removeFile, jadwalToIso, ReplizError } from './engines/repliz.js';
+import { hasKeys as replizHasKeys, me as replizMe, accounts as replizAccounts, forgetAccounts as replizForget, upload, createSchedule, getSchedule, removeSchedule, removeFile, jadwalToIso, cekPanjangTeks, ReplizError } from './engines/repliz.js';
 
 /** Hold the shared GPU lock for a job, telling the window while it waits for a parallel worker. */
 const gpu = (ctx, siapa, fn) => withGpu(siapa, fn, {
@@ -95,7 +96,7 @@ const URL_APP = `http://127.0.0.1:${PORT}/`;
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
-  '.webp': 'image/webp', '.gif': 'image/gif', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.webm': 'video/webm',
+  '.webp': 'image/webp', '.gif': 'image/gif', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.otf': 'font/otf', '.mp4': 'video/mp4', '.webm': 'video/webm',
   '.mov': 'video/quicktime', '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.ogg': 'audio/ogg', '.txt': 'text/plain; charset=utf-8',
 };
 
@@ -238,8 +239,10 @@ const sub = (ctx, label) => ({
   step: (t, d) => ctx.step(`${label}: ${t}`, d), line: l => ctx.line(`[${label}] ${l}`),
 });
 
-async function runParallel(pesananRel, pesanan, workers, ctx) {
-  const N = pesanan.jumlah, W = Math.min(workers, N);
+// Every video of the order gets its script and voice at the same time (no queue); each one goes on to the drawing
+// queue as soon as its own voice is ready.
+async function runParallel(pesananRel, pesanan, ctx) {
+  const N = pesanan.jumlah, W = N;
   const stamp = path.basename(pesananRel, '.json');
   const runDir = path.join(DIRS.data, 'run_paralel', stamp);
   fs.mkdirSync(runDir, { recursive: true });
@@ -256,56 +259,285 @@ async function runParallel(pesananRel, pesanan, workers, ctx) {
     mode: pesanan.mode === 'teliti' ? 'teliti' : (t.mode === 'teliti' ? 'teliti' : 'cepat'),
     topik_lain: topik.filter((_, k) => k !== i).map(x => x.judul), episode: '',
   }, null, 2)));
-  ctx.step(`${topik.length} topik siap. ${W} video dikerjakan bersamaan`, topik.map((t, i) => `${i + 1}. ${t.judul}`).join(' · '), 0.08);
+  ctx.step(`${topik.length} topik siap. Naskah dan suaranya dibuat bersamaan`, topik.map((t, i) => `${i + 1}. ${t.judul}`).join(' · '), 0.08);
 
+  const slotEp = i => { try { const e = JSON.parse(fs.readFileSync(path.join(runDir, `slot-${i + 1}.json`), 'utf8')).episode || ''; return path.basename(e.replace(/[\\/]+$/, '')); } catch { return ''; } };
   let next = 0, done = 0;
   const hasil = [];
   const worker = async () => {
     while (next < topik.length) {
       const i = next++;
-      try { const r = await runTeam(`/produksi-satu slot=${rel(`slot-${i + 1}.json`)}`, sub(ctx, `Video ${i + 1}`)); hasil[i] = { ok: true, baris: r.laporan.split('\n').filter(Boolean).pop() || '' }; }
+      try { const r = await runTeam(`/produksi-satu slot=${rel(`slot-${i + 1}.json`)} tahap=awal`, sub(ctx, `Video ${i + 1}`)); hasil[i] = { ok: true, baris: r.laporan.split('\n').filter(Boolean).pop() || '' }; }
       catch (e) { if (ctx.signal.aborted) throw e; hasil[i] = { ok: false, baris: e.message.split('\n')[0] }; }
+      if (hasil[i].ok && slotEp(i)) hasil[i].antre = !!teruskanKeGambar(slotEp(i), ctx.id);
       done++;
       ctx.progress(0.08 + 0.9 * done / topik.length);
-      ctx.step(`${done} dari ${topik.length} video selesai dikerjakan`, '');
+      ctx.step(`${done} dari ${topik.length} naskah dan suara selesai`, '');
     }
   };
   await Promise.all(Array.from({ length: W }, worker));
 
   // run notes (workers do not write them, so they never collide)
   const rows = topik.map((t, i) => {
-    let ep = '', st = {};
-    try { ep = JSON.parse(fs.readFileSync(path.join(runDir, `slot-${i + 1}.json`), 'utf8')).episode || ''; } catch {}
-    try { st = JSON.parse(fs.readFileSync(path.join(ROOT, ep, 'status.json'), 'utf8')); } catch {}
-    return { judul: st.judul || t.judul, status: st.status || (hasil[i]?.ok ? '?' : 'gagal'), ep, alasan: st.alasan || (!hasil[i]?.ok ? hasil[i]?.baris : '') };
+    const ep = slotEp(i), st = ep ? bacaStatus(ep) : {};
+    return { judul: st.judul || t.judul, status: st.status || (hasil[i]?.ok ? '?' : 'gagal'), ep, antre: hasil[i]?.antre, menunggu: st.menunggu, alasan: st.alasan || (!hasil[i]?.ok ? hasil[i]?.baris : '') };
   });
   const when = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Jakarta' }).slice(0, 16);
   fs.appendFileSync(path.join(DIRS.data, 'log_produksi.md'),
-    `\n## ${when} produksi paralel (${W} worker) ${pesananRel}\n| Episode | Judul | Status | Masalah |\n|---|---|---|---|\n` +
-    rows.map(r => `| ${path.basename(r.ep) || '-'} | ${r.judul} | ${r.status} | ${r.alasan || ''} |`).join('\n') + '\n');
-  const siap = rows.filter(r => r.status === 'siap-upload').length;
-  return `${siap} dari ${rows.length} video siap diunggah. ${rows.filter(r => r.status !== 'siap-upload').map(r => `"${r.judul}": ${r.status}${r.alasan ? ` (${r.alasan})` : ''}`).join('; ')}`;
+    `\n## ${when} naskah+suara bersamaan (${W} worker) ${pesananRel}\n| Episode | Judul | Status | Masalah |\n|---|---|---|---|\n` +
+    rows.map(r => `| ${r.ep || '-'} | ${r.judul} | ${r.status}${r.antre ? ' → antre dibuat' : ''} | ${r.alasan || ''} |`).join('\n') + '\n');
+  return ringkasAwal(rows);
 }
 
-// Orders never get refused while the team is busy: the 'produksi' lane runs them one after another.
-function queueProduction(kind, pesananRel, label = '', { pesanan = null, workers = 1 } = {}) {
+/** One sentence about the script-and-voice half: how many went on to the drawing queue, wait for "Lulus", failed. */
+function ringkasAwal(rows) {
+  const antre = rows.filter(r => r.antre).length, tunggu = rows.filter(r => r.menunggu).length;
+  const gagal = rows.filter(r => r.status === 'gagal');
+  return [antre && `${antre} video masuk antrean dibuat.`, tunggu && `${tunggu} video menunggu Lulus.`,
+    gagal.length && `Gagal: ${gagal.map(r => `"${r.judul}"${r.alasan ? ` (${r.alasan})` : ''}`).join('; ')}.`].filter(Boolean).join(' ');
+}
+
+// ---------------------------------------------------------------- the two halves of every team video
+// 1. lane 'awal' (never waits, every order starts at once): research, script, fact check, voice. The owner's
+//    approval gates (AUTO off → "Lulus") are in this half.
+// 2. lane 'produksi' (one video at a time: the board's "Antre" → "Sedang dibuat"): scenes, render, QC, posting text.
+// Owner, 2026-11-28: "naskah dan audio selalu dibuat dengan tidak antre".
+const SELESAI = ['siap-upload', 'diunggah', 'gagal'];
+const TAHAP_AWAL = ['riset', 'naskah', 'cek-fakta', 'draf'];
+const ringkasTim = r => r.laporan.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 6).join(' ').slice(0, 600);
+const menitSejak = t0 => Math.max(1, Math.round((Date.now() - t0) / 60000));
+const AKTIF_TIM = j => ['antri', 'jalan'].includes(j.status) && ['produksi', 'awal'].includes(j.lane);
+/** Is a job of its own (not an order's) working on or waiting for this one video? */
+const adaTugasVideo = (id, selain) => listJobs().some(j => j.id !== selain && AKTIF_TIM(j) && j.episode === id);
+/** Has this video not finished its script and voice yet? */
+function masihAwal(id) {
+  const st = bacaStatus(id), dir = episodeDir(id);
+  if (TAHAP_AWAL.includes(st.status)) return true;
+  return st.status === 'suara' && !(fs.existsSync(path.join(dir, 'audio', 'narasi.wav')) && fs.existsSync(path.join(dir, 'transcript.json')));
+}
+/** Script and voice are done: the video joins the drawing queue (unless it waits for "Lulus", failed, or is queued). */
+function teruskanKeGambar(id, selain) {
+  if (!id || !episodeDir(id)) return null;
+  const st = bacaStatus(id);
+  if (st.menunggu || SELESAI.includes(st.status) || TAHAP_AWAL.includes(st.status) || adaTugasVideo(id, selain)) return null;
+  return queueGambar(id);
+}
+const judulPendek = id => { const j = bacaStatus(id).judul || id; return j.length > 70 ? j.slice(0, 69) + '…' : j; };
+function siapTim() {
   need(claudeExe(), 400, 'Claude Code belum terpasang. Lihat menu Pengaturan.');
   need(aiSiap(), 400, 'Asisten MotionLab belum disambungkan. Buka Pengaturan → Asisten AI.');
-  const prompt = kind === 'lanjutkan' ? '/lanjutkan' : `/produksi pesanan=${pesananRel}`;
-  const paralel = kind !== 'lanjutkan' && pesanan && pesanan.jumlah > 1 && workers > 1;
+}
+/** Half 2 for one video: waits its turn, then the team draws, renders, checks and writes the posting text. */
+function queueGambar(id) {
+  siapTim();
   return enqueue({
-    jenis: 'produksi', lane: 'produksi',
-    judul: kind === 'lanjutkan' ? 'Melanjutkan video yang terputus' : `Produksi ${label || 'video oleh tim'}${paralel ? ` · ${Math.min(workers, pesanan.jumlah)} bersamaan` : ''}`,
+    jenis: 'produksi', lane: 'produksi', episode: id, judul: `Melanjutkan: ${judulPendek(id)}`,
+    run: async ctx => {
+      ctx.setEpisode(id);
+      const r = await runTeam(`/lanjutkan ${id}`, ctx);
+      return { pesan: `Tim selesai dalam ${Math.max(1, Math.round(r.menit))} menit. ${ringkasTim(r)}`, laporan: r.laporan };
+    },
+  });
+}
+/** Half 1 again for one video that stopped before its voice was ready (or just passed the script gate). */
+function queueAwalVideo(id) {
+  siapTim();
+  return enqueue({
+    jenis: 'produksi', lane: 'awal', episode: id, judul: `Melanjutkan: ${judulPendek(id)}`,
+    run: async ctx => {
+      ctx.setEpisode(id);
+      const r = await runTeam(`/lanjutkan ${id} sampai=suara`, ctx);
+      const antre = teruskanKeGambar(id, ctx.id);
+      return { pesan: `Naskah dan suara selesai dalam ${Math.max(1, Math.round(r.menit))} menit.${antre ? ' Video masuk antrean dibuat.' : ''} ${ringkasTim(r)}`, laporan: r.laporan };
+    },
+  });
+}
+/** Carry on with one stopped video from where it is. */
+const queueLanjutEpisode = id => masihAwal(id) ? queueAwalVideo(id) : queueGambar(id);
+
+/** A new order: its script and voice start at once, whatever else the team is doing. */
+function queueProduction(pesananRel, label, pesanan) {
+  siapTim();
+  const banyak = pesanan.jumlah > 1;
+  return enqueue({
+    jenis: 'produksi', lane: 'awal', pesanan: pesananRel, auto: pesanan.auto !== false,
+    judul: `Produksi ${label}${banyak ? ` · ${pesanan.jumlah} bersamaan` : ''}`,
     run: async ctx => {
       const t0 = Date.now();
-      if (paralel) {
-        const ringkas = await runParallel(pesananRel, pesanan, workers, ctx);
-        return `Tim selesai dalam ${Math.max(1, Math.round((Date.now() - t0) / 60000))} menit. ${ringkas}`;
-      }
-      const r = await runTeam(prompt, ctx);
-      const ringkas = r.laporan.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 6).join(' ');
-      return { pesan: `Tim selesai dalam ${Math.max(1, Math.round(r.menit))} menit. ${ringkas.slice(0, 600)}`, laporan: r.laporan };
+      if (banyak) return `Naskah dan suara selesai dalam ${menitSejak(t0)} menit. ${await runParallel(pesananRel, pesanan, ctx)}`;
+      const r = await runTeam(`/produksi pesanan=${pesananRel} tahap=awal`, ctx);
+      const rows = listEpisodes().filter(e => bacaStatus(e.id).pesanan === pesananRel).map(e => {
+        const st = bacaStatus(e.id);
+        return { judul: st.judul, status: st.status, alasan: st.alasan, menunggu: st.menunggu, antre: !!teruskanKeGambar(e.id, ctx.id) };
+      });
+      return { pesan: `Naskah dan suara selesai dalam ${menitSejak(t0)} menit. ${ringkasAwal(rows) || ringkasTim(r)}`, laporan: r.laporan };
     },
+  });
+}
+
+// Talk Head / Produk: the team edits the owner's recording (.claude/commands/rekaman.md). The title keeps the
+// "Produksi 1 video: … · mode …" shape so the board shows it like any other order.
+const JENIS_REKAMAN = { talkhead: 'Video Talk Head', produk: 'Video Produk', naskah: 'Video Cerita dari naskah', audio: 'Video Cerita dari audio' };
+// colour moods for Video Produk (same as motionrev's Talking Head): background, main, accent
+const PALET = {
+  'fuchsia-lime': { nama: 'Fuchsia Lime', warna: ['#2a0f2e', '#e0218a', '#c6f432'] },
+  'krem-oranye': { nama: 'Krem Oranye', warna: ['#f5ebdd', '#2b2118', '#f28c28'] },
+  'biru-langit': { nama: 'Biru Langit', warna: ['#0e2a47', '#8ec9ff', '#ffffff'] },
+  'plum-lilac': { nama: 'Plum Lilac', warna: ['#3b1f4a', '#c8a2f0', '#f4eef8'] },
+  'navy-krem': { nama: 'Navy Krem', warna: ['#14213d', '#f3e9d2', '#e8a33d'] },
+  monokrom: { nama: 'Monokrom', warna: ['#111111', '#ffffff', '#9a9a9a'] },
+  'kuning-neon': { nama: 'Kuning Neon', warna: ['#111111', '#ffe600', '#ffffff'] },
+  'hijau-sage': { nama: 'Hijau Sage', warna: ['#344e41', '#a3b18a', '#f1f3ec'] },
+};
+// caption fonts for Video Produk (motionrev's list), in assets/fonts/<id>/ with @font-face in assets/fonts/huruf.css
+const HURUF = {
+  poppins: { nama: 'Poppins', family: 'Poppins' }, inter: { nama: 'Inter', family: 'Inter' },
+  'instrument-serif': { nama: 'Instrument Serif', family: 'Instrument Serif' }, montserrat: { nama: 'Montserrat', family: 'Montserrat' },
+  'bebas-neue': { nama: 'Bebas Neue', family: 'Bebas Neue' }, playfair: { nama: 'Playfair Display', family: 'Playfair Display' },
+  'space-grotesk': { nama: 'Space Grotesk', family: 'Space Grotesk' }, lobster: { nama: 'Lobster', family: 'Lobster' },
+  yellowtail: { nama: 'Yellowtail', family: 'Yellowtail' }, pacifico: { nama: 'Pacifico', family: 'Pacifico' },
+  caveat: { nama: 'Caveat', family: 'Caveat' }, 'great-vibes': { nama: 'Great Vibes', family: 'Great Vibes' },
+};
+/** Video Produk with a link as its main video: download it into footage/ and record it in both order files. */
+async function unduhLinkUtama(id, pesananRel, ctx) {
+  const dir = episodeDir(id), f = path.join(dir, 'pesanan.json');
+  let p; try { p = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return; }
+  if (!p.link || p.berkas?.length) return;
+  const kerja = path.join(dir, 'out', '_link'); fs.mkdirSync(kerja, { recursive: true });
+  try {
+    const video = await unduhVideo(p.link, kerja, ctx, 'utama');
+    const target = newMaterial(id, 'footage', 'video-dari-link', 'utama', path.extname(video).toLowerCase());
+    fs.renameSync(video, target);
+    p.berkas = [`footage/${path.basename(target)}`];
+    fs.writeFileSync(f, JSON.stringify(p, null, 2));
+    fs.writeFileSync(path.join(ROOT, pesananRel), JSON.stringify(p, null, 2));
+  } catch (e) {
+    if (e.teknis) ctx.line(String(e.teknis).slice(-600));
+    if (!ctx.signal.aborted) setStatus(id, 'gagal', { alasan: `${e.message} ${e.saran || ''}`.trim() });
+    throw e;
+  }
+}
+
+function queueRekaman(id, pesananRel, label) {
+  need(claudeExe(), 400, 'Claude Code belum terpasang. Lihat menu Pengaturan.');
+  let autoPesanan = true; try { autoPesanan = JSON.parse(fs.readFileSync(path.join(ROOT, pesananRel), 'utf8')).auto !== false; } catch {}
+  return enqueue({   // half 1 (script and voice) starts at once; the drawing waits its turn (queueGambar)
+    jenis: 'produksi', lane: 'awal', episode: id, pesanan: pesananRel, auto: autoPesanan,
+    judul: `Produksi 1 video: ${label.length > 70 ? label.slice(0, 69) + '…' : label} · mode rekaman`,
+    run: async ctx => {
+      const t0 = Date.now();
+      // from now on it is the team's video: it shows on the board (made "now", inside this order's time)
+      let auto = true; try { auto = JSON.parse(fs.readFileSync(path.join(ROOT, pesananRel), 'utf8')).auto !== false; } catch {}
+      const lama = bacaStatus(id);
+      setStatus(id, 'naskah', { sumber: 'produksi', dibuat: new Date().toISOString(), pesanan: pesananRel, alasan: '',
+        auto: typeof lama.auto === 'boolean' ? lama.auto : auto, acc: Array.isArray(lama.acc) ? lama.acc : [] });
+      ctx.setEpisode(id);
+      await unduhLinkUtama(id, pesananRel, ctx);
+      const r = await runTeam(`/rekaman pesanan=${pesananRel} tahap=awal`, ctx);
+      const antre = teruskanKeGambar(id, ctx.id);
+      return { pesan: `Naskah dan suara selesai dalam ${menitSejak(t0)} menit.${antre ? ' Video masuk antrean dibuat.' : ''} ${ringkasTim(r)}`, laporan: r.laporan };
+    },
+  });
+}
+
+// ---------------------------------------------------------------- the owner's approval gates (AUTO / "Lulus")
+// AUTO off: the team stops after the script (menunggu "naskah") and after the voice (menunggu "audio"); "Lulus"
+// records the gate in status.json "acc" and queues the team again for that one video (/lanjutkan <folder>).
+const bacaStatus = id => { try { return JSON.parse(fs.readFileSync(path.join(episodeDir(id), 'status.json'), 'utf8')); } catch { return {}; } };
+function ubahStatus(id, fn) {   // change status.json fields without touching the stage
+  const f = path.join(episodeDir(id), 'status.json');
+  const st = bacaStatus(id); fn(st); st.diperbarui = new Date().toISOString();
+  fs.writeFileSync(f, JSON.stringify(st, null, 2));
+}
+/** Is the team busy with this video (its own job, or an order that is working on it right now)? */
+const sedangDikerjakan = id => listJobs().some(j => AKTIF_TIM(j) && (j.episode === id || (j.status === 'jalan' && (j.episodeAktifSemua || []).includes(id))));
+/** Pass one gate: it goes into "acc", the wait ends, and the team carries on with this video: after the script
+ *  gate its voice is made at once, after the voice gate it joins the drawing queue. An order that stopped at the
+ *  gate has already moved on (to its other videos, or closed), so only a job of this video's own counts as busy. */
+function lulusGerbang(id, tahap) {
+  ubahStatus(id, st => { st.acc = [...new Set([...(Array.isArray(st.acc) ? st.acc : []), tahap])]; delete st.menunggu; });
+  return adaTugasVideo(id) ? null : queueLanjutEpisode(id);
+}
+/** "Lanjutkan membuat": every stopped team video carries on from where it is (script/voice at once, drawing queued). */
+function lanjutkanSemua() {
+  siapTim();
+  return listEpisodes().map(e => e.id).filter(id => {
+    const st = bacaStatus(id);
+    return st.sumber === 'produksi' && !SELESAI.includes(st.status) && !st.menunggu && !sedangDikerjakan(id);
+  }).map(queueLanjutEpisode);
+}
+
+// ---------------------------------------------------------------- Bedah Video (from motionrev): a video → a new style
+// data/bedah/<id>/ holds the work (kerja.json, the video, frames, fakta.md); the result is referensi/<gaya>/.
+const BEDAH = path.join(DIRS.data, 'bedah');
+const UNTUK = { cerita: 'Video Cerita', produk: 'Video Produk' };
+const kerjaFile = id => path.join(BEDAH, id, 'kerja.json');
+const bacaKerja = id => { try { return JSON.parse(fs.readFileSync(kerjaFile(id), 'utf8')); } catch { return null; } };
+const tulisKerja = (id, k) => fs.writeFileSync(kerjaFile(id), JSON.stringify(k, null, 2));
+const slugGaya = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36);
+
+function bedahBaru(untuk, nama, sumber) {
+  need(aiSiap(), 400, 'Asisten MotionLab belum disambungkan. Buka Pengaturan → Asisten AI.');
+  need(claudeExe(), 400, 'Claude Code belum terpasang. Lihat menu Pengaturan.');
+  need(UNTUK[untuk], 400, 'Pilih dulu: gaya ini untuk Video Cerita atau Video Produk.');
+  fs.mkdirSync(BEDAH, { recursive: true });
+  let id = new Date().toISOString().replace(/[-:]/g, '').replace('T', '_').slice(0, 15), n = 2;
+  while (fs.existsSync(path.join(BEDAH, id))) id = `${id.replace(/-\d+$/, '')}-${n++}`;
+  fs.mkdirSync(path.join(BEDAH, id));
+  tulisKerja(id, { id, untuk, nama: String(nama || '').trim().slice(0, 60), ...sumber, status: 'antri', dibuat: new Date().toISOString() });
+  return id;
+}
+
+const bedahTugas = new Map();   // bedah id -> its job id, in this server process
+function queueBedah(id) {
+  const k0 = bacaKerja(id);
+  const tugas = enqueue({
+    jenis: 'bedah', lane: 'bedah',
+    judul: `Bedah video untuk ${UNTUK[k0.untuk]}${k0.nama ? `: ${k0.nama}` : ''}`,
+    run: async ctx => {
+      const dir = path.join(BEDAH, id);
+      const k = { ...bacaKerja(id), status: 'jalan', mulai: new Date().toISOString() }; tulisKerja(id, k);
+      try {
+        const hasil = await siapkanBedah(dir, { url: k.url, file: k.file ? path.join(dir, k.file) : null }, ctx);
+        // reserve the style's folder name and number now, so two runs never take the same one
+        const nomorFile = path.join(DIRS.referensi, '_nomor.json');
+        let nomor = {}; try { nomor = JSON.parse(fs.readFileSync(nomorFile, 'utf8')); } catch {}
+        const dasar = `bd-${slugGaya(k.nama || hasil.judul) || id.toLowerCase()}`;
+        let gaya = dasar, i = 2;
+        while (fs.existsSync(path.join(DIRS.referensi, gaya)) || nomor[gaya]) gaya = `${dasar}-${i++}`;
+        nomor[gaya] = Math.max(0, ...Object.values(nomor).map(Number).filter(Number.isFinite)) + 1;
+        fs.writeFileSync(nomorFile, JSON.stringify(nomor, null, 2) + '\n');
+        Object.assign(k, { gaya, nomor: nomor[gaya], durasi: hasil.durasi, judul_platform: hasil.judul }); tulisKerja(id, k);
+
+        ctx.step('Tim membedah gayanya', `${hasil.frame} gambar penting dan lembar kontak dilihat satu per satu. Biasanya 5–15 menit.`, 0.6);
+        await runTeam(`/bedah-video kerja=data/bedah/${id}`, ctx);
+        const ref = path.join(DIRS.referensi, gaya);
+        if (!fs.existsSync(path.join(ref, 'gaya-motlab.md')) || !fs.existsSync(path.join(ref, 'info.json'))) throw new Error('Tim tidak menyelesaikan gaya barunya.');
+        let info = {}; try { info = JSON.parse(fs.readFileSync(path.join(ref, 'info.json'), 'utf8')); } catch {}
+        Object.assign(k, { status: 'siap', selesai: new Date().toISOString(), judul: info.judul || gaya }); tulisKerja(id, k);
+        return `Gaya baru siap: "${info.judul || gaya}". Pilih di ${UNTUK[k.untuk]} → Pilihan gaya.`;
+      } catch (e) {
+        Object.assign(k, { status: ctx.signal.aborted ? 'batal' : 'gagal', alasan: e.message.split('\n')[0], selesai: new Date().toISOString() }); tulisKerja(id, k);
+        throw e;
+      }
+    },
+  });
+  bedahTugas.set(id, tugas.id);
+  return tugas;
+}
+
+/** The Bedah Video list on its page: newest first, with the style it made. */
+function daftarBedah() {
+  let ids = [];
+  try { ids = fs.readdirSync(BEDAH).filter(d => fs.existsSync(kerjaFile(d))); } catch {}
+  const aktif = new Set(listJobs().filter(j => j.jenis === 'bedah' && ['antri', 'jalan'].includes(j.status)).map(j => j.id));
+  return ids.map(bacaKerja).filter(Boolean).sort((a, b) => String(b.dibuat).localeCompare(String(a.dibuat))).slice(0, 30).map(k => {
+    const g = k.gaya && k.status === 'siap' ? listStyles().find(s => s.nama === k.gaya) : null;
+    // a run that was cut off by a restart is no longer active: say so instead of "sedang dikerjakan" forever
+    const putus = ['antri', 'jalan'].includes(k.status) && !aktif.has(bedahTugas.get(k.id));
+    return { id: k.id, untuk: k.untuk, untukLabel: UNTUK[k.untuk], nama: k.nama, sumber: k.url ? 'link' : 'file', status: putus ? 'gagal' : k.status,
+      alasan: putus ? 'Pekerjaan ini terhenti. Kirim ulang videonya.' : (k.alasan || ''), dibuat: k.dibuat,
+      gaya: g ? { nama: g.nama, judul: g.judul, thumb: g.thumb, ringkas: g.ringkas } : null };
   });
 }
 
@@ -365,7 +597,7 @@ function queueRepliz(id, akunList, waktu, ai) {
       const gagal = [];
       for (const akun of akunList) {
         try {
-          const r = await createSchedule({ akun, judul: meta.judul || ep.judul, caption: meta.caption || '', hashtag: meta.hashtag || [], videoUrl, coverUrl, waktu, ai }, ctx.signal);
+          const r = await createSchedule({ akun, judul: meta.judul || ep.judul, part: /-part-(\d+)$/.exec(id)?.[1], caption: meta.caption || '', hashtag: meta.hashtag || [], videoUrl, coverUrl, waktu, ai }, ctx.signal);
           kiriman.push({ akunId: akun.id, nama: akun.nama, platform: akun.platform, jadwalId: r?.scheduleId || r?._id || r?.id || null, waktu, status: 'pending', pesan: '', dibuat: new Date().toISOString() });
         } catch (e) {
           if (ctx.signal.aborted) throw e;
@@ -473,7 +705,7 @@ const routes = [
   // the app's own AI ("Asisten MotionLab"): its key lives in data/rahasia.json, never shown back
   ['GET', /^\/api\/asisten$/, async () => {
     const c = aiConfig();
-    const out = { mode: c.mode, siap: aiSiap(c), base: c.base, adaKunci: Boolean(c.key), jenis: c.mode === 'kunci' ? jenisKunci(c.key) : '', bawaan9router: DEFAULT_9ROUTER };
+    const out = { mode: c.mode, siap: aiSiap(c), base: c.base, model: c.model, adaKunci: Boolean(c.key), jenis: c.mode === 'kunci' ? jenisKunci(c.key) : '', bawaan9router: DEFAULT_9ROUTER };
     if (c.mode === 'login') out.login = await statusLogin();
     return out;
   }],
@@ -493,6 +725,10 @@ const routes = [
       need(base, 400, 'Alamat server belum benar. Contoh: http://localhost:20128');
       need(mode === '9router' || key || (old.mode === mode && old.key), 400, 'Isi secret key dari server itu.');
       c = { mode, base, key: key || (old.mode === mode ? old.key : '') };
+      if (mode === 'server') {
+        c.model = String(b.model || '').trim();
+        need(!c.model || MODEL_RE.test(c.model), 400, 'Nama model agent belum benar. Salin persis dari server itu, tanpa spasi.');
+      }
     }
     need(/^[\x21-\x7e]{0,500}$/.test(c.key), 400, 'Secret key berisi huruf yang tidak dikenal. Salin lagi.');
     if (c.mode !== 'kunci') {   // a quick knock first: a server that is not there answers in seconds, not after Claude's 2-minute retries
@@ -501,9 +737,25 @@ const routes = [
     }
     const t = await tesAsisten(c);
     need(t.ok, 400, t.pesan);
-    simpanAsisten({ mode, base: c.base, key: c.key });
+    simpanAsisten({ mode, base: c.base, key: c.key, model: c.model });
     log(`Asisten disambungkan (${mode}).`);
     return { siap: true, pesan: t.pesan };
+  }],
+  // the models another server offers (for the "Model agent" list). The saved key only goes to the saved server.
+  ['POST', /^\/api\/asisten\/model$/, async req => {
+    const b = await readBody(req);
+    const base = rapikanBase(b.base);
+    if (!base) return { model: [] };
+    const old = aiConfig();
+    const key = String(b.key || '').trim() || (old.mode === 'server' && old.base === base ? old.key : '');
+    try {
+      const r = await fetch(base + '/v1/models', { headers: key ? { Authorization: `Bearer ${key}`, 'x-api-key': key, 'anthropic-version': '2023-06-01' } : {}, signal: AbortSignal.timeout(8000) });
+      if (!r.ok) return { model: [], status: r.status };
+      const j = await r.json();
+      const list = (Array.isArray(j?.data) ? j.data : Array.isArray(j?.models) ? j.models : Array.isArray(j) ? j : [])
+        .map(m => String(typeof m === 'string' ? m : m?.id || m?.name || '')).filter(id => MODEL_RE.test(id));
+      return { model: [...new Set(list)].sort().slice(0, 300) };
+    } catch { return { model: [] }; }
   }],
   ['POST', /^\/api\/asisten\/login$/, async () => {
     simpanAsisten({ mode: 'login' });
@@ -568,6 +820,12 @@ const routes = [
     const ids = new Set(Array.isArray(b.akun) ? b.akun.map(String) : []);
     const akunList = semua.filter(a => ids.has(a.id) && a.terhubung && a.bisaVideo);
     need(akunList.length, 400, 'Pilih minimal satu akun tujuan.');
+    {
+      // refuse now rather than fail at posting time (Instagram rejected a 2,408-character caption on 9 Dec 2026)
+      const meta = (() => { try { return JSON.parse(fs.readFileSync(path.join(dir, 'posting', 'meta.json'), 'utf8')); } catch { return {}; } })();
+      const terlalu = akunList.map(a => cekPanjangTeks(a, meta.caption, meta.hashtag)).filter(Boolean);
+      need(!terlalu.length, 400, terlalu[0]);
+    }
     let waktu;
     if (b.waktu === 'sekarang') waktu = new Date(Date.now() + 2 * 60000).toISOString();
     else {
@@ -629,6 +887,7 @@ const routes = [
       gaya: (() => { const g = String(b.gaya || '').trim(); if (!g || g === 'otomatis') return 'otomatis'; need(ID_RE.test(g) && fs.existsSync(path.join(DIRS.referensi, g, 'gaya-motlab.md')), 400, 'Gaya yang dipilih belum siap.'); return g; })(),
       suara: hasKey() ? 'speko' : 'tanpa suara (kunci Speko belum diisi)',
       mode: b.mode === 'teliti' ? 'teliti' : 'cepat',
+      auto: b.auto !== false,   // AUTO off: the team stops after the script and after the voice for the owner's "Lulus"
     };
     const dir = path.join(DIRS.data, 'pesanan'); fs.mkdirSync(dir, { recursive: true });
     // one file per order, never overwritten (two orders in the same second must not collide)
@@ -638,14 +897,123 @@ const routes = [
     const gayaJudul = pesanan.gaya !== 'otomatis' ? (listStyles().find(g => g.nama === pesanan.gaya)?.judul.split(':')[0] || pesanan.gaya) : '';
     const what = topik.length ? topik.join('; ') : tema || 'topik bebas';
     const label = `${pesanan.jumlah} video: ${what.length > 60 ? what.slice(0, 59) + '…' : what}${gayaJudul ? ` (${gayaJudul})` : ''} · mode ${pesanan.mode}`;
-    const workers = Math.max(1, Math.min(3, Math.round(Number(b.worker) || 2)));
-    pesanan.worker = workers;
-    fs.writeFileSync(path.join(dir, `${stamp}.json`), JSON.stringify(pesanan, null, 2));
-    const tugas = queueProduction('produksi', `data/pesanan/${stamp}.json`, label, { pesanan, workers });
+    const tugas = queueProduction(`data/pesanan/${stamp}.json`, label, pesanan);
     const antrian = listJobs().filter(j => j.lane === 'produksi' && ['antri', 'jalan'].includes(j.status)).length;
     return { tugas, pesanan, antrian };
   }],
-  ['POST', /^\/api\/produksi\/lanjutkan$/, () => ({ tugas: queueProduction('lanjutkan') })],
+  ['POST', /^\/api\/produksi\/lanjutkan$/, () => ({ tugas: lanjutkanSemua() })],
+  // "Lulus": the owner approves the script or the voice of a video that waits for it
+  ['POST', /^\/api\/episode\/([^/]+)\/lulus$/, async (req, url, id) => {
+    need(episodeDir(id), 404, 'Video tidak ditemukan.');
+    const { tahap } = await readBody(req);
+    const st = bacaStatus(id);
+    need(['naskah', 'audio'].includes(tahap) && st.menunggu === tahap, 409, 'Video ini sedang tidak menunggu persetujuan untuk tahap itu.');
+    need(typeof st.auto === 'boolean' ? !st.auto : true, 409, 'AUTO sedang menyala, jadi tim melanjutkan sendiri.');
+    return { tugas: lulusGerbang(id, tahap) };
+  }],
+  // the AUTO switch of one video; switching it on while the video waits lets it go on at once
+  ['POST', /^\/api\/episode\/([^/]+)\/auto$/, async (req, url, id) => {
+    need(episodeDir(id), 404, 'Video tidak ditemukan.');
+    const auto = (await readBody(req)).auto === true;
+    ubahStatus(id, st => { st.auto = auto; });
+    const tunggu = bacaStatus(id).menunggu;
+    return { auto, tugas: auto && ['naskah', 'audio'].includes(tunggu) ? lulusGerbang(id, tunggu) : null };
+  }],
+  // the AUTO switch of an order that has not made its video yet (written into its order file)
+  ['POST', /^\/api\/tugas\/([^/]+)\/auto$/, async (req, url, jobId) => {
+    const j = listJobs().find(x => x.id === jobId);
+    need(j && j.pesanan && ['antri', 'jalan'].includes(j.status), 404, 'Pesanan ini sudah tidak berjalan.');
+    const auto = (await readBody(req)).auto === true;
+    const f = path.join(ROOT, j.pesanan);
+    let p; try { p = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { throw new HttpError(404, 'Pesanan ini tidak ditemukan.'); }
+    p.auto = auto; fs.writeFileSync(f, JSON.stringify(p, null, 2));
+    ubahTugas(jobId, { auto });
+    // its videos already started follow the switch too (a waiting one goes on at once when AUTO is switched on)
+    for (const id of new Set([j.episode, ...(j.episodeAktifSemua || [])].filter(Boolean))) {
+      if (!episodeDir(id)) continue;
+      ubahStatus(id, st => { st.auto = auto; });
+      const tunggu = bacaStatus(id).menunggu;
+      if (auto && ['naskah', 'audio'].includes(tunggu)) lulusGerbang(id, tunggu);
+    }
+    return { auto };
+  }],
+  // Buat Video → Bedah Video: a link (JSON) or a file (PUT, small fields in the query) → a new style
+  ['GET', /^\/api\/bedah$/, () => ({ bedah: daftarBedah() })],
+  ['POST', /^\/api\/bedah$/, async req => {
+    const b = await readBody(req);
+    const url = String(b.url || '').trim();
+    need(isLink(url), 400, 'Link videonya belum benar. Salin link lengkap dari YouTube, TikTok, Instagram, Facebook, atau Shopee Video.');
+    const id = bedahBaru(b.untuk, b.nama, { url });
+    return { tugas: queueBedah(id), id };
+  }],
+  ['PUT', /^\/api\/bedah$/, async (req, url) => {
+    const nama = path.basename(String(url.searchParams.get('file') || ''));
+    const ext = (path.extname(nama).toLowerCase().match(/^\.(mp4|mov|m4v|webm|mkv|avi)$/) || [])[0];
+    need(ext, 400, 'Yang bisa dibedah hanya file video.');
+    need(Number(req.headers['content-length'] || 0) <= 1024 ** 3, 413, 'File lebih dari 1 GB.');
+    const id = bedahBaru(url.searchParams.get('untuk'), url.searchParams.get('nama'), { file: `video${ext}`, nama_file: nama.slice(0, 120) });
+    const f = path.join(BEDAH, id, `video${ext}`);
+    try { await pipeline(req, fs.createWriteStream(f)); }
+    catch (e) { fs.rmSync(path.join(BEDAH, id), { recursive: true, force: true }); throw new HttpError(500, `Gagal menyimpan file: ${e.message}`); }
+    return { tugas: queueBedah(id), id };
+  }],
+  // Buat Video → Video Talk Head / Video Produk: the owner's own recording, edited by the team.
+  // 1) POST /api/rekaman makes the video's folder and keeps the order in it, 2) the page uploads the recordings
+  // with PUT /api/episode/:id/bahan, 3) POST /api/rekaman/:id/mulai hands it to the team.
+  ['POST', /^\/api\/rekaman$/, async req => {
+    const b = await readBody(req);
+    need(aiSiap(), 400, 'Asisten MotionLab belum disambungkan. Buka Pengaturan → Asisten AI.');
+    need(JENIS_REKAMAN[b.jenis], 400, 'Jenis video tidak dikenal.');
+    const teks = (v, n = 2000) => String(v || '').trim().slice(0, n);
+    // Video Produk: only a main video, extra assets and a style; the team works out the rest from the footage.
+    // Video Cerita from a script (naskah) or the owner's voice (audio): also a style, plus the script text.
+    if (b.jenis === 'naskah') need(teks(b.naskah, 6000).length >= 20, 400, 'Naskahnya masih terlalu pendek.');
+    const gaya = ['produk', 'naskah', 'audio'].includes(b.jenis) ? (() => { const g = String(b.gaya || '').trim(); if (!g || g === 'otomatis') return 'otomatis'; need(ID_RE.test(g) && fs.existsSync(path.join(DIRS.referensi, g, 'gaya-motlab.md')), 400, 'Gaya yang dipilih belum siap.'); return g; })() : '';
+    const judul = teks(b.judul, 120) || JENIS_REKAMAN[b.jenis];
+    let ep;
+    try { ep = createEpisode(judul); } catch (e) { throw new HttpError(400, e.message); }
+    const pesanan = {
+      jenis: b.jenis, judul: teks(b.judul, 120), catatan: teks(b.catatan), ...(gaya ? { gaya } : {}),
+      // Talking Head choices (from motionrev): colour mood over the style's own, and Cut & Fill
+      ...(b.jenis === 'produk' ? { palet: PALET[b.palet] ? { id: b.palet, ...PALET[b.palet] } : 'gaya', font: HURUF[b.font] ? { id: b.font, ...HURUF[b.font] } : 'gaya', cut_fill: !!b.cut_fill } : {}),
+      ...(b.jenis === 'naskah' ? { naskah: teks(b.naskah, 6000) } : {}),
+      suara: { produk: 'otomatis', naskah: hasKey() ? 'speko' : 'tanpa suara (kunci Speko belum diisi)' }[b.jenis] || 'asli',
+      speko: hasKey(), dibuat: new Date().toISOString(), auto: b.auto !== false,
+    };
+    fs.writeFileSync(path.join(episodeDir(ep.id), 'pesanan.json'), JSON.stringify(pesanan, null, 2));
+    setStatus(ep.id, 'draf', { sumber: 'rekaman', jenis: b.jenis });
+    return { episode: ep.id };
+  }],
+  ['POST', /^\/api\/rekaman\/([^/]+)\/mulai$/, async (req, url, id) => {
+    const dir = episodeDir(id); need(dir, 404, 'Video tidak ditemukan.');
+    let pesanan = null;
+    try { pesanan = JSON.parse(fs.readFileSync(path.join(dir, 'pesanan.json'), 'utf8')); } catch {}
+    need(pesanan && JENIS_REKAMAN[pesanan.jenis], 400, 'Pesanan video ini tidak ditemukan.');
+    need(!listJobs().some(j => j.episode === id && ['antri', 'jalan'].includes(j.status)), 409, 'Video ini sudah dikirim ke tim.');
+    const { berkas, aset, link: linkBody } = await readBody(req);
+    const list = (Array.isArray(berkas) ? berkas : []).slice(0, 5);
+    // naskah needs no file; audio = one sound file in audio/; the others = recordings in footage/
+    const folder = pesanan.jenis === 'audio' ? 'audio/' : 'footage/';
+    // Video Produk may name its main video by a link instead: the job downloads it before the team starts
+    const link = pesanan.jenis === 'produk' && !list.length ? String(linkBody || '').trim() : '';
+    if (link) need(isLink(link), 400, 'Link videonya belum benar. Salin link lengkap dari YouTube, TikTok, Instagram, Facebook, atau Shopee Video.');
+    else if (pesanan.jenis !== 'naskah') need(list.length && list.every(r => String(r).startsWith(folder) && materialPath(id, r)), 400, 'Rekamannya belum terunggah. Coba kirim lagi.');
+    if (link) pesanan.link = link;
+    // extra assets (Video Produk): videos in footage/, pictures in assets/
+    const ada = r => /^(footage|assets)\/[^/\\]+$/.test(String(r)) && !String(r).split('/')[1].startsWith('.') && fs.existsSync(path.join(dir, String(r)));
+    const tambahan = (Array.isArray(aset) ? aset : []).slice(0, 10);
+    need(tambahan.every(ada), 400, 'Ada aset yang belum terunggah. Coba kirim lagi.');
+    pesanan.berkas = list; pesanan.aset = tambahan; pesanan.episode = `konten/${id}`;
+    const pdir = path.join(DIRS.data, 'pesanan'); fs.mkdirSync(pdir, { recursive: true });
+    let stamp = new Date().toISOString().replace(/[-:]/g, '').replace('T', '_').replace('.', '_').slice(0, 19), n = 2;
+    while (fs.existsSync(path.join(pdir, `${stamp}.json`))) stamp = `${stamp.replace(/-\d+$/, '')}-${n++}`;
+    const rel = `data/pesanan/${stamp}.json`;
+    fs.writeFileSync(path.join(ROOT, rel), JSON.stringify(pesanan, null, 2), { flag: 'wx' });
+    fs.writeFileSync(path.join(dir, 'pesanan.json'), JSON.stringify(pesanan, null, 2));
+    const nama = pesanan.judul;
+    const gayaJudul = pesanan.gaya && pesanan.gaya !== 'otomatis' ? (listStyles().find(g => g.nama === pesanan.gaya)?.judul.split(':')[0] || '') : '';
+    return { tugas: queueRekaman(id, rel, `${JENIS_REKAMAN[pesanan.jenis]}${nama ? `: ${nama}` : ''}${gayaJudul ? ` (${gayaJudul})` : ''}`) };
+  }],
 
   ['GET', /^\/api\/ping$/, () => ({ app: 'motionlab', versi: VERSION, pid: process.pid })],
   ['GET', /^\/api\/info$/, () => ({ versi: VERSION, folder: path.dirname(DIRS.web), port: PORT })],
@@ -857,6 +1225,8 @@ const server = http.createServer(async (req, res) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
 
     if (pathname.startsWith('/referensi/')) return serveFile(req, res, DIRS.referensi, pathname.slice('/referensi'.length));
+    // the Video Produk font picker shows each name in its own font (assets/fonts/huruf.css)
+    if (pathname.startsWith('/huruf/')) return serveFile(req, res, path.join(ROOT, 'assets', 'fonts'), pathname.slice('/huruf'.length));
     const k = /^\/konten\/([^/]+)(\/.*)$/.exec(pathname);
     if (k) {
       const dir = episodeDir(decodeURIComponent(k[1]));

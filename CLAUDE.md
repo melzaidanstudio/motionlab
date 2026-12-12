@@ -16,6 +16,10 @@ Kontrak lengkap (folder, file episode, status, bentuk JSON, perintah bantu): `<S
 - `/produksi pesanan=data/pesanan/<file>.json`: produksi sesuai pesanan dari tombol "Mulai produksi"
   (jumlah, tema, topik persis, catatan pemilik).
 - `/lanjutkan [folder episode]`: selesaikan episode yang terputus dari tahap terakhirnya.
+- `/rekaman pesanan=data/pesanan/<file>.json`: video dari bahan pemilik sendiri (menu Buat Video → Video Produk,
+  dan Video Cerita → Upload dari naskah / Upload dari audio). Folder episode sudah dibuat aplikasi.
+- `/bedah-video kerja=data/bedah/<id>`: bedah video jadi (dari motionrev) menjadi gaya baru `referensi/bd-*`
+  untuk Video Cerita atau Video Produk (menu Buat Video → Bedah Video).
 
 ## Tim (subagent di `.claude/agents/`)
 | Agent | Tugas | Output utama | Status saat mulai |
@@ -57,6 +61,7 @@ Aplikasi membaca `status.json` dan `out/*.mp4`, jadi keduanya wajib akurat.
 ## Perintah bantu (KONTRAK §6)
 - Suara + waktu kata: `node "C:/Users/Zai/MotionLab/app/cli/suara.js" "<folder episode>"`
 - Render final: `node "C:/Users/Zai/MotionLab/app/cli/render.js" "<folder episode>"` (timeout 600000)
+- Transkrip rekaman pemilik: `node "C:/Users/Zai/MotionLab/app/cli/transkrip.js" "<folder episode>" "footage/<file>"`
 - Gambar diam: `node "C:/Users/Zai/MotionLab/tools/motlab-cli/bin/motlab.js" stills <page.html> <outDir> <t1> <t2> ...`
 
 ## Tempat data

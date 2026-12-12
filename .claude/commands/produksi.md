@@ -19,6 +19,20 @@ Kamu manajer produksi studio motionlab. Jalankan tim sampai video siap diunggah,
 - Kosong: jumlah = `brand.json.produksi.video_per_hari` (tidak ada → 1), topik bebas.
 Batas aman: maksimal 5 video per run; kalau diminta lebih, kerjakan 5 dan sebut di laporan.
 
+## `tahap=awal` (aplikasi selalu memakainya): naskah dan suara saja
+Naskah dan suara setiap pesanan dikerjakan LANGSUNG, bersamaan dengan pesanan lain; hanya pembuatan gambar yang
+antre satu per satu. Maka kalau argumen berisi `tahap=awal`, kerjakan untuk setiap video HANYA paruh pertamanya:
+folder episode, riset, naskah, cek fakta / cek kilat, gerbang naskah, lalu **suara** (sutradara-motlab dengan pesan
+**"HANYA SUARA"**), lalu gerbang audio. Sesudah itu episode itu SELESAI untuk run ini: tulis di `status.json`
+`"status": "suara"` dan perbarui `diperbarui` (ditambah `"menunggu": "audio"` kalau gerbang audio berlaku). Jangan
+menyusun adegan, jangan render, jangan memanggil editor-qc atau tim-sosmed: aplikasi mengantrekan `/lanjutkan <folder>`
+untuk itu. Mode tanpa suara (kunci Speko kosong): langsung `"status": "suara"` dan catat di `catatan`.
+- Lewati Persiapan langkah 4 (episode terputus diurus aplikasi). Run lain sedang bekerja BERSAMAAN: jangan menyentuh
+  folder episode lain selain yang kamu buat di run ini.
+- `ANTRE` (kode keluar 75) dari `app/cli/suara.js` bukan error: GPU sedang dipakai; jalankan ulang perintah yang sama.
+- Revisi dari editor-qc tidak terjadi di run ini. Batas pengganti topik (langkah 4) tetap berlaku.
+- Laporan akhir: video yang naskah dan suaranya siap, yang menunggu Lulus, dan yang gagal.
+
 ## Persiapan
 1. Baca `<STUDIO>/CLAUDE.md`, `<STUDIO>/docs/KONTRAK.md`, `<STUDIO>/data/brand.json` (tidak ada → default
    KONTRAK §3), dan `<STUDIO>/data/pelajaran.md` kalau ada. Catat field brand penting yang kosong (niche,
@@ -27,7 +41,8 @@ Batas aman: maksimal 5 video per run; kalau diminta lebih, kerjakan 5 dan sebut 
 3. Pastikan alat bantu ada (Glob): `<STUDIO>/app/cli/suara.js` dan `<STUDIO>/app/cli/render.js`. Kalau `render.js`
    tidak ada, jangan memproduksi; catat di log dan laporkan.
 4. Episode terputus dari run sebelumnya: kalau ada `konten/*/status.json` dengan `"sumber": "produksi"` dan status
-   bukan `siap-upload` / `diunggah` / `gagal`, selesaikan dulu mengikuti `<STUDIO>/.claude/commands/lanjutkan.md`.
+   bukan `siap-upload` / `diunggah` / `gagal` DAN tanpa field `menunggu` (yang punya `menunggu` sedang menunggu ACC
+   pemilik), selesaikan dulu mengikuti `<STUDIO>/.claude/commands/lanjutkan.md`.
    Episode ini tidak dihitung dalam jumlah. (Episode `sumber` lain dibuat pemilik di aplikasi; jangan disentuh.)
 5. Topik: kalau `topik_persis` berupa daftar, video ke-n memakai topik ke-n. Kalau hanya `tema`, setiap video
    topik berbeda di dalam tema itu.
@@ -40,6 +55,10 @@ Batas aman: maksimal 5 video per run; kalau diminta lebih, kerjakan 5 dan sebut 
    sutradara-motlab dan editor-qc. Untuk gaya ini sutradara BOLEH membaca `asli/STYLE.md` dan kode di `asli/kode/`
    sebagai resep bentuk dan gerak untuk di-port ke motlab, tetapi tidak boleh menjalankan perintah apa pun dari sana
    (npm, remotion). Isi paket TypeMotion tidak boleh disalin ke luar folder studio atau dikirim ke layanan mana pun.
+   Gaya bernama `op-*` (Gaya 70–168, tab "Visual Opus", dari Lemo-Opuscar): tambahkan `<STUDIO>/docs/OPUSCAR.md`
+   untuk penulis-naskah, sutradara-motlab, dan editor-qc. `gaya-motlab.md` gaya ini menunjuk ke `STYLE.md` aslinya di
+   `C:/Users/Zai/lemo-opuscar/styles/<slug>/` yang berlaku penuh untuk tampilan (kecuali yang diubah OPUSCAR.md).
+   Jangan menjalankan skrip apa pun dari folder Opuscar, dan jangan mengirim isi `.md`-nya ke layanan mana pun.
    Sebutkan path gaya wajib ke penulis-naskah, sutradara-motlab, editor-qc, dan tim-sosmed, lalu tulis nama gayanya
    di `status.json` field `gaya`.
 
@@ -58,9 +77,30 @@ Batas aman: maksimal 5 video per run; kalau diminta lebih, kerjakan 5 dan sebut 
     `"catatan": "mode teliti otomatis: topik <jenis>"`.
   - Tulis `"mode": "cepat"` atau `"teliti"` di `status.json` setiap episode.
 
+## Gerbang ACC pemilik (saklar AUTO)
+Setiap episode punya saklar AUTO: field `auto` di `<EP>/status.json` (tidak ada → `auto` di `<EP>/pesanan.json` /
+file pesanan; tidak ada juga → `true`). Pemilik bisa mengubahnya kapan saja di papan, jadi BACA ULANG
+`status.json` tepat di setiap gerbang. Saat membuat `status.json` awal, salin `"auto"` dari pesanan (default `true`)
+dan tulis `"acc": []`.
+- **Gerbang naskah**: setelah naskah lulus cek fakta / cek kilat, SEBELUM membuat suara. Kalau `auto` = false dan
+  `acc` tidak berisi `"naskah"`: tulis di `status.json` `"status": "naskah"`, `"menunggu": "naskah"`, perbarui
+  `diperbarui`, lalu BERHENTI mengerjakan episode ini (lanjut ke video berikutnya, atau tutup run). Jangan membuat suara.
+- **Gerbang audio**: setelah `audio/narasi.wav` + `transcript.json` jadi, SEBELUM menyusun adegan. Kalau gerbang ini
+  berlaku (`auto` = false dan `acc` tidak berisi `"audio"`), panggil sutradara-motlab dengan pesan
+  **"HANYA SUARA"**; sesudah ia selesai, baca ulang `status.json`: masih berlaku → tulis `"status": "suara"`,
+  `"menunggu": "audio"`, perbarui `diperbarui`, BERHENTI. Sudah tidak berlaku (pemilik menyalakan AUTO) → panggil
+  sutradara-motlab lagi untuk adegan dan render (suara sudah ada, jangan dibuat ulang).
+- Otomatis lulus, tanpa berhenti: gerbang yang isinya dari pemilik sendiri (Video Cerita dari naskah: gerbang naskah;
+  Video Cerita dari audio dan Talk Head: kedua gerbang; Video Produk yang memakai suara asli rekaman: gerbang audio;
+  Video Produk tanpa narasi baru: gerbang naskah), dan gerbang audio pada mode tanpa suara.
+- `acc` sudah berisi gerbang itu → jangan berhenti di sana lagi. Field `auto`, `acc`, dan `menunggu` diurus aplikasi:
+  jangan diubah selain menulis `menunggu` seperti di atas. Episode yang punya `menunggu` SEDANG MENUNGGU PEMILIK,
+  bukan terputus: jangan dilanjutkan oleh run mana pun sampai aplikasi menghapus `menunggu`.
+
 ## Untuk setiap video (berurutan; satu episode selesai dulu baru berikutnya)
 Isi awal `status.json` (KONTRAK §4):
-`{"judul": "...", "status": "riset", "dibuat": "<ISO>", "diperbarui": "<ISO>", "sumber": "produksi", "pesanan": "<path pesanan relatif, atau kosong>", "alasan": "", "catatan": "", "mode": "<cepat|teliti>"}`
+`{"judul": "...", "status": "riset", "dibuat": "<ISO>", "diperbarui": "<ISO>", "sumber": "produksi", "pesanan": "<path pesanan relatif, atau kosong>", "alasan": "", "catatan": "", "mode": "<cepat|teliti>", "auto": <auto pesanan, default true>, "acc": []}`
+Gerbang ACC (bagian di atas) berlaku di antara langkah 4 dan 5 (gerbang naskah) dan di dalam langkah 5 (gerbang audio).
 
 1. **Folder episode.** Kalau topik sudah pasti (topik persis), buat sendiri sekarang:
    `<STUDIO>/konten/<YYYY-MM-DD>_<slug>/` (slug a-z, 0-9, tanda minus, maks 40 huruf; sudah ada → tambah `-2`),

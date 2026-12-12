@@ -1,14 +1,14 @@
 {
-  "akun": "@waktu.viral",
+  "akun": "",
   "nama_brand": "",
   "niche": "",
   "target_penonton": "",
   "pilar_konten": [],
   "produksi": {
-    "video_per_hari": 1,
+    "video_per_hari": 10,
     "durasi_target_detik": [
       35,
-      75
+      90
     ],
     "batas_maks_detik": 90,
     "bahasa": "id",

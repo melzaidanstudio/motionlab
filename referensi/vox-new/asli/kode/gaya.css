@@ -1,0 +1,63 @@
+@font-face { font-family: "Bebas"; src: url("../aset/font/BebasNeue-Regular.ttf"); }
+@font-face { font-family: "Inter"; src: url("../aset/font/Inter.ttf"); font-weight: 100 900; }
+
+:root {
+  --aksen: #C8432B;   /* satu-satunya warna aksen */
+  --krem: #EDE3CC;
+  --arang: #1E1E1C;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--aksen); }
+
+/* bingkai luar: bidang aksen bertekstur */
+.bingkai { position: absolute; inset: 0; background: var(--aksen); }
+.bingkai::after { content: ""; position: absolute; inset: 0; background: url(../aset/tekstur/grain.png); opacity: .28; mix-blend-mode: multiply; }
+
+/* panel kertas krem tua */
+.panel {
+  position: absolute; left: 56px; right: 56px; top: 150px; bottom: 210px;
+  background:
+    radial-gradient(ellipse 420px 260px at 82% 12%, rgba(150,110,60,.10), transparent 70%),
+    radial-gradient(ellipse 360px 300px at 10% 88%, rgba(150,110,60,.12), transparent 70%),
+    var(--krem);
+  box-shadow: 0 10px 30px rgba(0,0,0,.28);
+  overflow: hidden;
+}
+.panel::after { content: ""; position: absolute; inset: 0; background: url(../aset/tekstur/grain.png); opacity: .16; mix-blend-mode: multiply; pointer-events: none; }
+
+/* guntingan bertepi stiker + bayangan jatuh lembut */
+.gunting { position: absolute; filter: drop-shadow(6px 10px 10px rgba(0,0,0,.32)); }
+
+/* halftone */
+.halftone { position: absolute; border-radius: 50%;
+  background: radial-gradient(circle, var(--aksen) 42%, transparent 46%) 0 0 / 16px 16px; }
+.halftone.pita { border-radius: 0; }
+
+/* bentuk geometri datar */
+.lingkaran { position: absolute; border-radius: 50%; background: var(--aksen); }
+.segitiga { position: absolute; width: 0; height: 0; border-left: 70px solid transparent; border-right: 70px solid transparent; border-bottom: 120px solid var(--aksen); }
+
+/* selotip washi bertepi sobek */
+.selotip {
+  position: absolute; width: 240px; height: 62px;
+  background: repeating-linear-gradient(90deg, rgba(222,206,170,.78) 0 18px, rgba(232,220,192,.78) 18px 36px);
+  clip-path: polygon(0 8%, 4% 0, 8% 10%, 12% 0, 88% 0, 92% 9%, 96% 0, 100% 10%, 100% 90%, 96% 100%, 92% 91%, 88% 100%, 12% 100%, 8% 90%, 4% 100%, 0 92%);
+  box-shadow: 0 1px 2px rgba(0,0,0,.15);
+}
+
+/* tipografi */
+.judul { position: absolute; font-family: "Bebas"; color: var(--arang); line-height: .9; letter-spacing: .01em; }
+.judul .a { color: var(--aksen); }
+.label { position: absolute; font-family: "Inter"; font-weight: 600; font-size: 26px; letter-spacing: .22em; text-transform: uppercase; color: var(--arang); }
+.cap {
+  position: absolute; border: 5px solid var(--aksen); color: var(--aksen); border-radius: 50%;
+  font-family: "Bebas"; text-align: center; display: flex; align-items: center; justify-content: center; line-height: .95;
+}
+
+/* subtitle: putih tebal, garis tepi hitam, 1 kata kunci berwarna aksen */
+.sub {
+  position: absolute; left: 70px; right: 70px; top: 1470px; text-align: center;
+  font-family: "Inter"; font-weight: 800; font-size: 56px; line-height: 1.18; color: #fff;
+  -webkit-text-stroke: 12px #111; paint-order: stroke fill;
+}
+.sub b { color: var(--aksen); font-weight: 800; }

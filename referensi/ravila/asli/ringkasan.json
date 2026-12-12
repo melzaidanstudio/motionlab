@@ -1,0 +1,36 @@
+{
+  "nama": "ravila",
+  "deskripsi": "Explainer vertikal 43–72 detik berbahasa Indonesia tentang masalah rumah (kloset, toren, plafon, rayap, kaporit): gejala yang dikenali, dibingkai ulang dalam ±9 detik, mekanisme tersembunyi diperlihatkan lewat benda yang dibelah, lalu dua langkah solusi. Dua varian visual: A penampang 3D satu shot tanpa cut dengan HUD navy dan caption pil yang menyorot kata aktif; B kartun 3D cel-shaded dengan hard cut rapat dan caption putih berkata kunci kuning.",
+  "format": {
+    "jenis": "explainer edukasi (render 3D + voice-over)",
+    "platform_dugaan": "Instagram Reels (juga TikTok/Shorts)",
+    "orientasi": "9:16 vertikal",
+    "resolusi_sumber": "540x960 (V1, V3, V4, V5), 720x1280 (V2)",
+    "fps": 30,
+    "kelas_durasi": "short–mid, 43–72 detik",
+    "jumlah_video_sumber": 5,
+    "varian": {
+      "A": "penampang 3D + HUD navy, 0 cut (V1, V4, V5), ganti adegan di dalam shot tiap ±7–10 detik",
+      "B": "kartun 3D cel-shaded, 16,7–24,5 cut/menit, shot 0,57–5,75 detik (V2, V3)"
+    },
+    "bahasa": "id"
+  },
+  "kata_kunci": [
+    "edukasi rumah",
+    "explainer 3d",
+    "cutaway",
+    "penampang",
+    "caption karaoke",
+    "hud navy",
+    "kartun cel-shaded",
+    "plumbing",
+    "toren",
+    "rayap",
+    "reels",
+    "bahasa indonesia",
+    "voice-over"
+  ],
+  "cover_frame": 3,
+  "cover_file": "frames/v4-f03.jpg (V4 00:00:23.28)",
+  "keyakinan": "Tinggi untuk tata letak, caption, dan tempo cut (terukur). Paling tidak pasti: dua varian visual yang sangat berbeda (satu gaya hanya di tingkat isi dan caption), nama font dan hex warna perkiraan, musik dan SFX tidak bisa diverifikasi, dan tampilan render 3D asli harus diganti ilustrasi kanvas 2,5D di motlab."
+}

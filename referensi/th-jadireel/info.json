@@ -1,0 +1,21 @@
+{
+  "nama": "th-jadireel",
+  "nomor": 63,
+  "judul": "Gaya 63: Talking Head Jadireel",
+  "ringkas": "Caption per kata serif miring + sans tebal, panel warna yang menggeser video, kata besar di belakang kepala.",
+  "cocok_untuk": "Video Produk dari rekaman Anda berbicara ke kamera",
+  "kategori": [
+    "Talking Head"
+  ],
+  "sumber": "motionrev",
+  "palet": {
+    "id": "navy-krem",
+    "nama": "Navy Krem",
+    "warna": [
+      "#14213d",
+      "#f3e9d2",
+      "#e8a33d"
+    ]
+  },
+  "font": "Instrument Serif (miring)"
+}

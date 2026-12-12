@@ -1,0 +1,21 @@
+{
+  "nama": "th-jossieliuu",
+  "nomor": 69,
+  "judul": "Gaya 69: Talking Head Jossie",
+  "ringkas": "Panel motion graphic plum, label pink, caption script lime, kartu prompt dan checklist.",
+  "cocok_untuk": "Video Produk dari rekaman Anda berbicara ke kamera",
+  "kategori": [
+    "Talking Head"
+  ],
+  "sumber": "motionrev",
+  "palet": {
+    "id": "plum-lilac",
+    "nama": "Plum Lilac",
+    "warna": [
+      "#3b1f4a",
+      "#c8a2f0",
+      "#f4eef8"
+    ]
+  },
+  "font": "Inter tebal"
+}

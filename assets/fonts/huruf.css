@@ -1,0 +1,19 @@
+/* The 12 Talking Head fonts (Google Fonts, open licences: see each folder's OFL.txt / LICENSE.txt).
+   Used by the app's font picker (served at /huruf/) and by the team's motlab scenes: copy this file and the chosen
+   font's folder into <episode>/assets/fonts/ and link it, so the paths below stay valid. */
+@font-face { font-family: "Poppins"; src: url("poppins/Poppins-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Poppins"; src: url("poppins/Poppins-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Poppins"; src: url("poppins/Poppins-ExtraBold.ttf") format("truetype"); font-weight: 800 900; font-display: block; }
+@font-face { font-family: "Inter"; src: url("inter/Inter[opsz,wght].ttf") format("truetype"); font-weight: 100 900; font-display: block; }
+@font-face { font-family: "Instrument Serif"; src: url("instrument-serif/InstrumentSerif-Regular.ttf") format("truetype"); font-style: normal; font-display: block; }
+@font-face { font-family: "Instrument Serif"; src: url("instrument-serif/InstrumentSerif-Italic.ttf") format("truetype"); font-style: italic; font-display: block; }
+@font-face { font-family: "Montserrat"; src: url("montserrat/Montserrat[wght].ttf") format("truetype"); font-weight: 100 900; font-display: block; }
+@font-face { font-family: "Bebas Neue"; src: url("bebas-neue/BebasNeue-Regular.ttf") format("truetype"); font-display: block; }
+@font-face { font-family: "Playfair Display"; src: url("playfair/PlayfairDisplay[wght].ttf") format("truetype"); font-weight: 400 900; font-style: normal; font-display: block; }
+@font-face { font-family: "Playfair Display"; src: url("playfair/PlayfairDisplay-Italic[wght].ttf") format("truetype"); font-weight: 400 900; font-style: italic; font-display: block; }
+@font-face { font-family: "Space Grotesk"; src: url("space-grotesk/SpaceGrotesk[wght].ttf") format("truetype"); font-weight: 300 700; font-display: block; }
+@font-face { font-family: "Lobster"; src: url("lobster/Lobster-Regular.ttf") format("truetype"); font-display: block; }
+@font-face { font-family: "Yellowtail"; src: url("yellowtail/Yellowtail-Regular.ttf") format("truetype"); font-display: block; }
+@font-face { font-family: "Pacifico"; src: url("pacifico/Pacifico-Regular.ttf") format("truetype"); font-display: block; }
+@font-face { font-family: "Caveat"; src: url("caveat/Caveat[wght].ttf") format("truetype"); font-weight: 400 700; font-display: block; }
+@font-face { font-family: "Great Vibes"; src: url("great-vibes/GreatVibes-Regular.ttf") format("truetype"); font-display: block; }

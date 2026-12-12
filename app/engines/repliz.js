@@ -102,10 +102,54 @@ export function jadwalToIso(s) {
   return Number.isFinite(Date.parse(iso)) ? iso : null;
 }
 
+/** Longest post text each platform accepts (Instagram refused 2,408: "maximum ... is 2,200"). */
+export const BATAS_TEKS = { instagram: 2200, tiktok: 2200, threads: 500, youtube: 5000, linkedin: 3000 };
+
+/**
+ * The text as it is posted: caption, then the hashtags once. A hashtag block already at the end of the caption
+ * (scripts often include one) is merged into the list instead of being posted twice.
+ */
+export function teksUnggahan(caption, hashtag) {
+  let c = String(caption || '').replace(/\r/g, '').trimEnd();
+  let ekor = [];
+  const m = /\n+((?:#[^\s#]+[ \t]*)+)$/u.exec(c);
+  if (m) { ekor = m[1].trim().split(/\s+/); c = c.slice(0, m.index).trimEnd(); }
+  const seen = new Set(), tags = [];
+  for (const h of [...(hashtag || []), ...ekor]) {
+    const t = '#' + String(h).trim().replace(/^#+/, '');
+    if (t.length > 1 && !seen.has(t.toLowerCase())) { seen.add(t.toLowerCase()); tags.push(t); }
+  }
+  return { teks: [c, tags.join(' ')].filter(Boolean).join('\n\n'), tags };
+}
+
+/** null when the text fits this account's platform, else a plain sentence for the owner. */
+export function cekPanjangTeks(akun, caption, hashtag) {
+  const batas = BATAS_TEKS[akun.jenis];
+  const n = teksUnggahan(caption, hashtag).teks.length;
+  if (!batas || n <= batas) return null;
+  return `Keterangan terlalu panjang untuk ${akun.platform} (${n.toLocaleString('id-ID')} huruf, batasnya ${batas.toLocaleString('id-ID')}). Pendekkan dulu keterangannya, lalu jadwalkan lagi.`;
+}
+
+/** YouTube title for a series episode: parts share one title, so add "Part N" (before a trailing #Shorts) unless it is already there.
+ *  Owner asked for this on 10 Dec 2026: same-titled parts looked like repeats on the channel. */
+export function judulBerpart(judul, part, maks = 100) {
+  let t = String(judul || '').trim();
+  const n = Number(part);
+  if (!n || /\bpart\s*\d+/i.test(t)) return t;
+  const m = /\s*#shorts\s*$/i.exec(t);
+  if (m) t = t.slice(0, m.index).trim();
+  const ekor = ` | Part ${n}${m ? ' #Shorts' : ''}`;
+  // too long: drop a trailing "(…)" aside first, then cut words, so the part number always shows
+  if (t.length + ekor.length > maks) t = t.replace(/\s*\([^()]*\)$/, '');
+  if (t.length + ekor.length > maks) t = t.slice(0, maks - ekor.length).replace(/\s+\S*$/, '');
+  return t + ekor;
+}
+
 /** One schedule for one account. */
-function scheduleBody({ akun, judul, caption, hashtag, videoUrl, coverUrl, waktu, ai }) {
-  const tags = (hashtag || []).map(h => String(h).replace(/^#/, '')).filter(Boolean);
-  const description = [caption || '', (hashtag || []).join(' ')].filter(Boolean).join('\n\n');
+function scheduleBody({ akun, judul, part, caption, hashtag, videoUrl, coverUrl, waktu, ai }) {
+  if (akun.jenis === 'youtube') judul = judulBerpart(judul, part);
+  const { teks: description, tags: semua } = teksUnggahan(caption, hashtag);
+  const tags = semua.map(h => h.slice(1));
   return {
     title: String(judul || '').slice(0, akun.jenis === 'youtube' ? 100 : 90),
     description, topic: '', type: 'video',

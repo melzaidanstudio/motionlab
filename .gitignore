@@ -18,6 +18,9 @@ konten/
 referensi/tm-*/
 docs/TYPEMOTION.md
 
+# ---- paket berbayar JadiTulis: lisensi pemakaian pribadi, dilarang dibagikan ----
+referensi/jaditulis/
+
 # ---- sisa kerja ----
 *.log
 *.part.mp4
@@ -25,3 +28,6 @@ docs/TYPEMOTION.md
 *.tmp
 Thumbs.db
 desktop.ini
+
+# ---- gaya Visual Opus (Lemo-Opuscar): dibuat ulang oleh tools/opuscar/pasang.mjs dari clone C:\Users\Zai\lemo-opuscar ----
+referensi/op-*/

@@ -1,0 +1,40 @@
+{
+  "nama": "visual-story",
+  "deskripsi": "Explainer vertikal pembongkar mitos benda sehari-hari: diagram potongan 2D malam hari yang gelap (dinding berarsir membagi DALAM dan LUAR, pipa/jalur oranye menyala dengan titik mengalir), disisipi momen 3D makro bersih, dijalankan sebagai satu tarikan kamera panjang hampir tanpa potongan. Caption satu baris per kata di ±18% atas dengan kata kunci tebal dan kotak seleksi ala editor desain, angka besar berubah, kartu perbandingan salah/benar, dan catatan kaki kecil jujur soal penyederhanaan di setiap adegan.",
+  "format": {
+    "jenis": "explainer motion graphic pembongkar mitos (diagram potongan 2D + sisipan 3D makro)",
+    "platform_dugaan": "TikTok / Instagram Reels / YouTube Shorts",
+    "orientasi": "vertikal 9:16",
+    "resolusi_sumber": "720x1280",
+    "resolusi_motlab": "1080x1920",
+    "fps": 30,
+    "durasi_detik": 73.93,
+    "kelas_durasi": "1-3 menit (di batas atas short)",
+    "cut_terukur": 1,
+    "waktu_cut": [23.1],
+    "panjang_shot_detik": { "rata_rata": 36.96, "median": 50.83, "min": 23.1, "maks": 50.83 },
+    "cut_per_menit": 0.81,
+    "ganti_komposisi_detik": "3-8 (lewat gerak kamera, morph, dissolve)",
+    "ganti_caption_detik": "0,5-1 (per kata)",
+    "kata_per_detik_dugaan": "2-3",
+    "bahasa": "Indonesia santai (kamu, nggak, temen)",
+    "audio": "ada; VO santai, musik ambient malam, SFX halus (semua dugaan)"
+  },
+  "kata_kunci": [
+    "explainer",
+    "bongkar mitos",
+    "diagram potongan",
+    "malam gelap",
+    "pipa oranye menyala",
+    "sisipan 3D makro",
+    "satu tarikan kamera",
+    "caption per kata",
+    "kotak seleksi editor",
+    "catatan kaki jujur",
+    "analogi benda",
+    "kartu perbandingan",
+    "angka besar berubah"
+  ],
+  "cover_frame": 5,
+  "keyakinan": "Sedang-tinggi untuk palet, tata letak caption/catatan kaki, diagram potongan, dan tempo cut (terukur). Paling tidak pasti: jenis dan waktu transisi selain cut 00:00:23.10 (disimpulkan dari lembar kontak ±1 dtk/sel), seluruh audio (VO, musik, SFX tidak didengar), dan beberapa kata caption yang terpotong di lembar kontak."
+}

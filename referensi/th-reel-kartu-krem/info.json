@@ -1,0 +1,21 @@
+{
+  "nama": "th-reel-kartu-krem",
+  "nomor": 66,
+  "judul": "Gaya 66: Talking Head Kartu Krem",
+  "ringkas": "Subtitle per kalimat, kartu krem beraksen oranye, checklist yang tercentang, balon chat, poll penutup.",
+  "cocok_untuk": "Video Produk dari rekaman Anda berbicara ke kamera",
+  "kategori": [
+    "Talking Head"
+  ],
+  "sumber": "motionrev",
+  "palet": {
+    "id": "krem-oranye",
+    "nama": "Krem Oranye",
+    "warna": [
+      "#f5ebdd",
+      "#2b2118",
+      "#f28c28"
+    ]
+  },
+  "font": "Poppins tebal"
+}

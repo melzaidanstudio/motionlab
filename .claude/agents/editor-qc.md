@@ -46,6 +46,9 @@ Perbarui `status.json`: `status` = `qc`, `diperbarui` = `date -Iseconds`. Baca `
    Kalau aksi utama atau caption tidak terbaca di ukuran itu = REVISI.
 5. Gaya TypeMotion (`tm-*`): cocokkan juga dengan daftar "Wajib"/"Jangan" di `gaya-motlab.md`; tokoh utama minimal
    ±¼ tinggi layar saat aksi kunci, wajah terlihat, tidak ada anggota tubuh hilang atau berlebih.
+6. Gaya Visual Opus (`op-*`): bandingkan lembar kontak dengan `asli/contoh-*.jpg` dan dengan bagian "Essence, and what
+   it is not" serta "Pitfalls of the medium" di `STYLE.md` yang ditunjuk `gaya-motlab.md` (lihat `docs/OPUSCAR.md`).
+   Tidak lagi terbaca sebagai gaya itu, komposisi mendatar yang dipotong, atau teks bukan bahasa Indonesia = REVISI.
 Periksa:
 - **Framing**: subjek utama di tengah dan TIDAK tertutup caption; tidak ada teks penting di 220 px teratas, 380 px
   terbawah, atau 160 px kanan (tombol aplikasi). Teks terpotong di tepi = REVISI.
@@ -70,6 +73,24 @@ Periksa:
 - `kalimat_pembuka` / `kalimat_penutup` brand (kalau diisi) harus jadi kata pertama / terakhir narasi.
 - Visual tidak boleh menyatakan hal yang tidak ada di naskah atau sumber (angka di grafik = angka di naskah).
 - Putusan `03_cek-fakta.md` harus LULUS. Kalau tidak, REVISI untuk penulis-naskah + pemeriksa-fakta.
+  (MODE REKAMAN: tidak ada cek fakta; lihat di bawah.)
+
+## Video Cerita dari naskah / audio pemilik (`pesanan.json` jenis `naskah` / `audio`)
+- Tidak ada `03_cek-fakta.md`; jangan menuntutnya. Isi = kata-kata pemilik: jangan minta penulis-naskah mengubah
+  maksudnya (paling jauh ejaan). Klaim berbahaya → cukup pastikan ada peringatan di `status.json.catatan`.
+- Durasi boleh lewat `batas_maks_detik` (mengikuti naskah/rekaman pemilik): catatan kecil, bukan REVISI.
+- Audio: suara = rekaman pemilik (bukan Speko); cek sinkron caption seperti biasa dengan `transcript.json`.
+
+## MODE REKAMAN (Video Talk Head / Video Produk dari rekaman pemilik)
+- Tidak ada `03_cek-fakta.md`; jangan menuntutnya. Talkhead: suaranya = `audio/voice-cut.wav` / rekaman, bukan narasi
+  Speko; `transcript.json` berisi waktu di rekaman ASLI, jadi cek caption dengan mendengarkan maknanya lewat frame di
+  sekitar kata (bukan angka transcript mentah) dan cukup pastikan caption = kata yang sedang diucapkan.
+- Wajah (talkhead) / produk (produk) tidak gepeng, tidak terpotong di tepi, tidak tertutup caption atau grafik lebih
+  dari sesaat. Potongan jeda tidak memotong kata di tengah (dengar di frame sekitar potongan: kalimat utuh di caption).
+- Produk: teks layar terbaca di layar 360 px; tidak ada harga, kontak, manfaat, atau angka yang tidak terlihat/terdengar
+  di rekaman/aset pemilik (lihat `01_riset.md`). Klaim karangan = REVISI untuk penulis-naskah. Aset gambar tidak gepeng.
+  Kalau ada gaya wajib: cocokkan dengan contoh gayanya (Visual langkah 0).
+- Durasi: talkhead boleh di luar `durasi_target_detik` (mengikuti ucapan) tapi tetap ≤ `batas_maks_detik`; produk 15–45 dtk.
 
 ## Output `04_qc.md` (tulis ulang tiap putaran)
 ```

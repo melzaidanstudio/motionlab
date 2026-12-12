@@ -34,6 +34,7 @@ const jam = iso => iso ? new Date(iso).toLocaleTimeString('id-ID', { hour: '2-di
 const tgl = iso => iso ? new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) : '';
 const tms = iso => Date.parse(iso || '') || 0;
 const lamaText = ep => ep.lama_menit ? `Dibuat dalam ${ep.lama_menit >= 60 ? `${Math.floor(ep.lama_menit / 60)} jam ${ep.lama_menit % 60} menit` : `${ep.lama_menit} menit`}` : '';
+const renderText = d => { const m = Math.floor(d / 60), s = d % 60; return `Lama render ${m ? `${m} menit${s ? ` ${s} detik` : ''}` : `${s} detik`}`; };
 const jadwalDate = ep => { const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2})[:.](\d{2})/.exec(ep?.posting?.jadwal || ''); return m ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]).getTime() : null; };
 const jadwalText = ep => { const d = jadwalDate(ep); return d && d > Date.now() - 36e5 ? `Sebaiknya diunggah ${new Date(d).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short' })} pukul ${jam(new Date(d).toISOString())}` : ''; };
 const motionOk = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -118,15 +119,20 @@ function show(t, { editor = true } = {}) {
   if (bagian && t === 'atur') showAtur(bagian);
   t = { pantau: 'papan', hasil: 'papan' }[t] || t;
   if (!document.getElementById(t) || !$(`main > section#${t}`)) t = 'papan';
-  $$('nav .tab[data-t]').forEach(b => { const on = b.dataset.t === t; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
+  const induk = { produk: 'buat' }[t] || t;   // Buat Video has its kinds of video under it
+  $$('nav .tab[data-t]').forEach(b => { const on = b.dataset.t === induk; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
+  $('#subBuat').hidden = induk !== 'buat';
+  $$('#subBuat .subtab').forEach(b => { const on = b.dataset.sub === t; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
   $$('main > section').forEach(s => s.classList.toggle('on', s.id === t));
   $('main').scrollTop = 0;                                                    // every menu opens at the top
   const h = $(`#${t} h1`); h.tabIndex = -1; h.focus({ preventScroll: true });
   document.title = `${h.textContent} · motionlab`;
   if (t === 'studio') { renderEpisodes(); renderEditorPicker(); if (selected) loadDetail(selected); if (editor && store.get('studio') === 'editor') openEditor(); }
   if (t === 'buat') { loadWarnings(); loadRepliz(); }   // Repliz may have been connected from another window
+  if (t === 'bedah') loadBedah();
 }
 $$('nav .tab[data-t]').forEach(b => b.addEventListener('click', () => show(b.dataset.t)));
+$$('#subBuat .subtab').forEach(b => b.addEventListener('click', () => show(b.dataset.sub)));
 document.addEventListener('click', e => { const g = e.target.closest('[data-goto]'); if (g) show(g.dataset.goto); });
 
 function showSub(s) {
@@ -333,19 +339,26 @@ function ownEpisodes(j, list = episodes) {
   return list.filter(e => e.sumber === 'produksi' && tms(e.dibuat) >= from && tms(e.dibuat) <= to && (ids.has(e.id) || alone)).map(e => e.id);
 }
 
+// The board, left to right (owner, 2026-11-28): Naskah → Audio → Antre → Sedang dibuat → Siap → Sudah.
+// A video sits in the lane of its stage; with AUTO off it waits in Naskah / Audio until the owner presses "Lulus".
+const TAHAP_LANE = { riset: 'naskah', naskah: 'naskah', 'cek-fakta': 'naskah', draf: 'naskah', suara: 'audio', adegan: 'dibuat', render: 'dibuat', qc: 'dibuat' };
+const laneTahap = ep => ep.menunggu === 'naskah' ? 'naskah' : ep.menunggu === 'audio' ? 'audio' : TAHAP_LANE[ep.status] || 'dibuat';
 function boardState() {
-  const all = [...jobs.values()], hide = hiddenSet(), stopped = idSet('dihentikan');
+  const all = [...jobs.values()], hide = hiddenSet(), stopped = idSet('dihentikan'), dihapus = idSet('pesananDihapus');
   const orders = all.filter(j => j.jenis === 'produksi');
-  const lanjutJalan = orders.find(j => j.status === 'jalan' && isLanjut(j));
-  const lanjutAntri = orders.find(j => j.status === 'antri' && isLanjut(j));
+  const lanjutSemua = j => isLanjut(j) && !j.episode;          // "continue every stopped video" (no one video named)
+  const lanjutJalan = orders.find(j => j.status === 'jalan' && lanjutSemua(j));
+  const lanjutAntri = orders.find(j => j.status === 'antri' && lanjutSemua(j));
   const teamBusy = new Map();                       // ep.id -> running produksi job
   for (const j of orders) if (j.status === 'jalan') {
     for (const id of j.episodeAktifSemua || []) teamBusy.set(id, j);
     if (!isLanjut(j)) for (const id of ownEpisodes(j)) if (!teamBusy.has(id)) teamBusy.set(id, j);   // made, not yet touched
   }
+  const epAntri = new Map();                        // ep.id -> its own "continue" job, waiting for its turn
+  for (const j of orders) if (j.status === 'antri' && isLanjut(j) && j.episode) epAntri.set(j.episode, j);
   const epJob = new Map();                          // ep.id -> active render / ganti-suara job
   for (const j of all) if (AKTIF(j) && j.episode && ['render', 'ganti-suara'].includes(j.jenis)) epJob.set(j.episode, j);
-  const L = { perlu: [], antre: [], dibuat: [], siap: [], sudah: [], hiddenN: 0 };
+  const L = { perlu: [], naskah: [], audio: [], antre: [], dibuat: [], siap: [], sudah: [], hiddenN: 0 };
   let stoppedChanged = false;
 
   for (const ep of episodes) {
@@ -356,11 +369,16 @@ function boardState() {
     if (ej?.jenis === 'render') { L.dibuat.push({ kind: 'render', ep, job: ej }); continue; }
     const team = ep.sumber === 'produksi';
     if (WORKING.includes(ep.status) || (ep.status === 'draf' && (teamBusy.has(ep.id) || team))) {
-      if (teamBusy.has(ep.id)) L.dibuat.push({ kind: 'aktif', ep, job: teamBusy.get(ep.id) });
-      else if (lanjutJalan && team) L.dibuat.push({ kind: 'lanjut', ep, job: lanjutJalan });
+      const lane = laneTahap(ep);
+      // waiting for the owner's "Lulus" (the team may still be busy with the order's other videos)
+      if (ep.menunggu) L[lane].push({ kind: 'tunggu', ep });
+      // script and voice done, waiting for its turn to be drawn (its order may still be busy with other videos)
+      else if (epAntri.has(ep.id)) L.antre.push({ kind: 'lanjutAntre', ep, job: epAntri.get(ep.id) });
+      else if (teamBusy.has(ep.id)) L[lane].push({ kind: 'aktif', ep, job: teamBusy.get(ep.id) });
+      else if (lanjutJalan && team) L[lane].push({ kind: 'lanjut', ep, job: lanjutJalan });
       else if (lanjutAntri && team) L.antre.push({ kind: 'lanjutAntre', ep, job: lanjutAntri });
       else if (hide.has(ep.id)) L.hiddenN++;
-      else if (stopped.has(ep.id)) L.dibuat.push({ kind: 'dihentikan', ep });   // stopped on purpose: not an alarm
+      else if (stopped.has(ep.id)) L[lane].push({ kind: 'dihentikan', ep });   // stopped on purpose: not an alarm
       else L.perlu.push({ kind: 'terhenti', ep });
       continue;
     }
@@ -371,32 +389,36 @@ function boardState() {
     // idle manual 'draf' videos are not on the board; they live in Studio → Video saya
   }
   if (stoppedChanged && epLoaded) saveSet('dihentikan', stopped);
+  const ada = j => Object.values(L).some(v => Array.isArray(v) && v.some(it => it.job === j));
   for (const j of orders) {
     if (isLanjut(j)) {                               // always visible, so it can always be stopped
-      if (j.status === 'antri' && !L.antre.some(it => it.job === j)) L.antre.push({ kind: 'order', job: j, lanjut: true, n: null, topik: '' });
-      if (j.status === 'jalan' && !L.dibuat.some(it => it.job === j)) L.dibuat.push({ kind: 'order', job: j, lanjut: true, sisa: 0, n: null, topik: '' });
+      if (j.episode) continue;                       // one video's own continuation: shown on that video's card
+      if (j.status === 'antri' && !ada(j)) L.antre.push({ kind: 'order', job: j, lanjut: true, n: null, topik: '' });
+      if (j.status === 'jalan' && !ada(j)) L.dibuat.push({ kind: 'order', job: j, lanjut: true, sisa: 0, n: null, topik: '' });
       continue;
     }
     const o = parseOrder(j), made = ownEpisodes(j).length;
-    if (j.status === 'antri') L.antre.push({ kind: 'order', job: j, ...o });
+    if (j.status === 'antri') L.naskah.push({ kind: 'order', job: j, ...o });      // a new order starts with its script
     else if (j.status === 'jalan') {
       const sisa = o.n ? Math.max(0, o.n - made) : (made ? 0 : 1);
-      if (sisa || !L.dibuat.some(it => it.job === j)) L.dibuat.push({ kind: 'order', job: j, sisa, ...o });
+      if (sisa || !ada(j)) L.naskah.push({ kind: 'order', job: j, sisa, ...o });
     } else if (!made && Date.now() - tms(j.selesai || j.dibuat) < 864e5
       && (j.status === 'gagal' || (j.status === 'batal' && /aplikasi ditutup/.test(j.langkah || '')))) {
+      // gone for good: deleted by the owner, the same video was sent to the team again after this, or the owner
+      // deleted this order's own video (it was the failed card already; the order must not pop up as a second one)
+      if (dihapus.has('job:' + j.id) || (j.episode && orders.some(x => x !== j && x.episode === j.episode && tms(x.dibuat) > tms(j.dibuat)))) continue;
+      if (j.episode && epLoaded && !episodes.some(e => e.id === j.episode)) continue;
       if (hide.has('job:' + j.id)) L.hiddenN++; else L.perlu.push({ kind: 'orderGagal', job: j, ...o });
     }
   }
+  // script and voice never wait (lane 'awal'); only the drawing is one video at a time: a waiting card says its place
+  const giliranJobs = orders.filter(j => j.status === 'antri' && j.lane !== 'awal').sort((a, b) => tms(a.dibuat) - tms(b.dibuat)).map(j => j.id);
+  for (const lane of ['naskah', 'antre']) for (const it of L[lane]) if (it.job?.status === 'antri') it.pos = giliranJobs.indexOf(it.job.id) + 1;
   // owner's rule: in every column the OLDEST card is at the top (by when the video/order was made)
   const umur = it => tms(it.ep?.dibuat || it.job?.dibuat) || 9e15;
   const lamaDulu = (a, b) => umur(a) - umur(b);
-  L.antre.sort((a, b) => tms(a.job.dibuat) - tms(b.job.dibuat));
-  const antreJobs = [...new Set(L.antre.map(it => it.job.id))];
-  L.antre.forEach(it => { it.pos = antreJobs.indexOf(it.job.id) + 1; });
-  L.dibuat.sort(lamaDulu);
-  L.siap.sort(lamaDulu);
-  L.sudah.sort(lamaDulu);
-  L.perlu.sort(lamaDulu);
+  for (const lane of ['naskah', 'audio', 'dibuat', 'siap', 'sudah', 'perlu']) L[lane].sort(lamaDulu);
+  L.antre.sort((a, b) => (a.pos || 99) - (b.pos || 99));
   return L;
 }
 
@@ -410,10 +432,12 @@ const giliran = pos => pos === 1 ? 'giliran berikutnya' : `urutan ke-${pos}`;
 function sayOf(it, lane) {
   switch (it.kind) {
     case 'order':
-      if (lane === 'antre') return { t: it.lanjut ? `Menunggu giliran · ${giliran(it.pos)}` : `${it.n || 1} video · ${giliran(it.pos)}` };
+      if (it.job.status === 'antri') return { t: it.lanjut ? `Menunggu giliran · ${giliran(it.pos)}` : `${it.n || 1} video · menunggu giliran · ${giliran(it.pos)}` };
       return { t: it.lanjut ? 'Tim sedang melanjutkan video yang terhenti.' : it.sisa ? `Tim sedang menyiapkan ${it.sisa} video.` : 'Tim sedang menyelesaikan pesanan ini.', spin: true };
-    case 'lanjutAntre': return { t: `Menunggu giliran untuk dilanjutkan · ${giliran(it.pos)}` };
-    case 'aktif': return { t: 'Tim sedang membuat video ini.', spin: true };
+    case 'lanjutAntre': return { t: `Menunggu giliran dibuat · ${giliran(it.pos)}` };
+    case 'aktif': return { t: { naskah: 'Tim sedang menulis naskah.', audio: 'Tim sedang membuat suara.' }[lane] || 'Tim sedang membuat video ini.', spin: true };
+    case 'tunggu': return it.ep.auto !== false ? { t: 'AUTO menyala: tim akan melanjutkan sendiri.' }
+      : { t: it.ep.menunggu === 'naskah' ? 'Naskah siap. Baca dulu, lalu tekan Lulus.' : 'Suara siap. Dengarkan dulu, lalu tekan Lulus.' };
     case 'render': return { t: 'Video sedang disiapkan.', spin: true };
     case 'lanjut': return { t: 'Tim sedang melanjutkan video ini.', spin: true };
     case 'dihentikan': return { t: 'Dihentikan oleh Anda. Bisa dilanjutkan kapan saja.' };
@@ -426,6 +450,8 @@ function sayOf(it, lane) {
     default: return { t: '' };
   }
 }
+// AUTO on = the team goes on by itself; off = it waits for "Lulus" after the script and after the voice
+const autoSwitch = (on, attr, judul) => `<label class="kauto"><input type="checkbox" role="switch" ${attr}${on ? ' checked' : ''} aria-label="AUTO untuk ${esc(judul)}"><span class="sw" aria-hidden="true"></span>AUTO</label>`;
 const IKON_HAPUS = '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
 async function hapusVideo(id) {
   const ep = episodes.find(x => x.id === id); if (!ep) return;
@@ -453,13 +479,28 @@ function cardModel(it, lane) {
   if (it.kind === 'terhenti' || it.kind === 'dihentikan') btn = ep.sumber === 'produksi'
     ? `<button class="btn forward" data-aksi="lanjut" data-id="${esc(ep.id)}">Lanjutkan membuat</button>`
     : `<button class="btn forward" data-aksi="render" data-id="${esc(ep.id)}">Coba buat lagi</button>`;
+  // AUTO switch and "Lulus" on videos still before the picture stage, and on orders that have not made one yet
+  const gerbangLane = ['naskah', 'audio', 'antre'].includes(lane);
+  let gate = '';
+  if (gerbangLane && ep && ep.sumber === 'produksi') {
+    const tahap = lane === 'antre' ? '' : lane;
+    const bisaLulus = tahap && ep.auto === false && ep.menunggu === tahap;
+    const hint = !tahap ? '' : ep.auto !== false ? 'AUTO menyala: tim lanjut sendiri.' : ep.menunggu === tahap ? '' : tahap === 'naskah' ? 'Lulus bisa ditekan setelah naskah selesai ditulis.' : 'Lulus bisa ditekan setelah suara selesai dibuat.';
+    gate = `<div class="kgate">${autoSwitch(ep.auto !== false, `data-auto-ep="${esc(ep.id)}"`, titleOf(it))}`
+      + (tahap ? `<button type="button" class="btn${bisaLulus ? ' primary' : ''}" data-aksi="lulus" data-id="${esc(ep.id)}" data-tahap="${tahap}"${bisaLulus ? '' : ' disabled'}>Lulus</button>` : '')
+      + `</div>${hint ? `<p class="kgate-hint">${esc(hint)}</p>` : ''}`;
+  } else if (lane === 'naskah' && it.kind === 'order' && it.job?.pesanan && !it.lanjut) {
+    gate = `<div class="kgate">${autoSwitch(it.job.auto !== false, `data-auto-job="${esc(it.job.id)}"`, titleOf(it))}</div>`;
+  }
   const perlu = lane === 'perlu';
   // delete: a finished or stopped video goes to the bin; a waiting order is cancelled; work in progress is stopped first
   const BISA_HAPUS = ['siap', 'sudah', 'gagal', 'terhenti', 'dihentikan', 'orderGagal', 'draf'];
   const hapus = ep && BISA_HAPUS.includes(it.kind)
     ? `<button type="button" class="kdel" data-aksi="hapus" data-id="${esc(ep.id)}" aria-label="Hapus video: ${esc(titleOf(it))}" title="Hapus video">${IKON_HAPUS}</button>`
-    : it.kind === 'order' && lane === 'antre' && it.job
-      ? `<button type="button" class="kdel" data-aksi="batal-pesanan" data-job="${esc(it.job.id)}" aria-label="Batalkan pesanan: ${esc(titleOf(it))}" title="Batalkan pesanan">${IKON_HAPUS}</button>` : '';
+    : it.kind === 'order' && it.job?.status === 'antri' && !it.lanjut && it.job
+      ? `<button type="button" class="kdel" data-aksi="batal-pesanan" data-job="${esc(it.job.id)}" aria-label="Batalkan pesanan: ${esc(titleOf(it))}" title="Batalkan pesanan">${IKON_HAPUS}</button>`
+      : it.kind === 'orderGagal' && it.job   // a failed order has no video of its own: delete = take it off the board
+        ? `<button type="button" class="kdel" data-aksi="hapus-pesanan" data-job="${esc(it.job.id)}" aria-label="Hapus: ${esc(titleOf(it))}" title="Hapus">${IKON_HAPUS}</button>` : '';
   const html = `<li class="kcard k-${it.kind} k-${lane}" data-key="${esc(key)}">
     ${hapus}
     ${thumb}
@@ -468,8 +509,9 @@ function cardModel(it, lane) {
       <h3><button type="button" class="card-open" data-open="${esc(key)}" aria-describedby="say-${id}">${esc(titleOf(it))}</button></h3>
       <p class="say" id="say-${id}">${s.spin ? SPIN : ''}${esc(s.t)}</p>
       ${meta ? `<p class="meta">${esc(meta)}</p>` : ''}
+      ${ep?.render_detik ? `<p class="meta">${esc(renderText(ep.render_detik))}</p>` : ''}
     </div>
-    ${btn}</li>`;
+    ${btn}${gate}</li>`;
   return { key, html };
 }
 
@@ -479,14 +521,14 @@ const cardSig = new Map();      // key -> last html
 const laneOf = new Map();       // key -> lane name, used to detect moves
 let sorot = null, boardQueued = false, showAllSudah = false;
 const scheduleBoard = () => { if (!boardQueued) { boardQueued = true; requestAnimationFrame(() => { boardQueued = false; renderBoard(); }); } };
-const LANE_NAME = { siap: 'Siap diunggah', sudah: 'Sudah diunggah', perlu: 'Perlu dicek' };
+const LANE_NAME = { naskah: 'di Naskah', audio: 'di Audio', antre: 'di Antre', dibuat: 'Sedang dibuat', siap: 'Siap diunggah', sudah: 'Sudah diunggah', perlu: 'Perlu dicek' };
 function announceMove(it, lane) {
   if (LANE_NAME[lane]) $('#papanSr').textContent = `Video "${titleOf(it)}" sekarang ${LANE_NAME[lane]}.`;
 }
 
 function renderBoard() {
   const L = boardState(); const seen = new Set();
-  for (const lane of ['perlu', 'antre', 'dibuat', 'siap', 'sudah']) {
+  for (const lane of ['perlu', 'naskah', 'audio', 'antre', 'dibuat', 'siap', 'sudah']) {
     const ul = $('#lane-' + lane);
     let items = L[lane];
     if (lane === 'sudah' && !showAllSudah) items = items.slice(0, 6);
@@ -518,7 +560,7 @@ function renderBoard() {
   $('#perluChip').hidden = !L.perlu.length; $('#perluChipTeks').textContent = `${L.perlu.length} perlu dicek`;
   $('#sudahSemua').hidden = L.sudah.length <= 6;
   $('#sudahSemua').textContent = showAllSudah ? 'Tampilkan lebih sedikit' : `Lihat semua (${L.sudah.length})`;
-  const any = ['perlu', 'antre', 'dibuat', 'siap', 'sudah'].some(k => L[k].length);
+  const any = ['perlu', 'naskah', 'audio', 'antre', 'dibuat', 'siap', 'sudah'].some(k => L[k].length);
   $('#papanKosong').hidden = !epLoaded || any;
   $('#board').hidden = epLoaded && !any;
   $('#tampilSembunyi').hidden = !L.hiddenN;
@@ -547,7 +589,7 @@ function renderNavBadges(L) {
 // ---- drawer for one card
 let kartuOpener = null, kartuKey = null;
 function findItem(L, key) {
-  for (const lane of ['perlu', 'antre', 'dibuat', 'siap', 'sudah']) {
+  for (const lane of ['perlu', 'naskah', 'audio', 'antre', 'dibuat', 'siap', 'sudah']) {
     const it = L[lane].find(x => keyOf(x) === key);
     if (it) return { it, lane };
   }
@@ -584,11 +626,14 @@ function fillDrawer(it, lane) {
   $('#kBadge').hidden = lane !== 'perlu';
 
   // media: rebuilt only when the file changes, so a playing video never restarts
-  const src = ep ? (ep.video ? `${ep.video.url}|${ep.video.waktu}` : (ep.gambar || ep.cover || '')) : `order:${lane}:${it.pos || ''}`;
+  const suaraTunggu = it.kind === 'tunggu' && ep.menunggu === 'audio' && ep.tinjau?.suara;
+  const src = suaraTunggu ? `suara:${ep.tinjau.suara}` : ep ? (ep.video ? `${ep.video.url}|${ep.video.waktu}` : (ep.gambar || ep.cover || '')) : `order:${lane}:${it.pos || ''}`;
   if ($('#kMedia').dataset.src !== src) {
     $('#kMedia').dataset.src = src;
     const showVideo = ep?.video && ['siap', 'sudah', 'suara', 'gagal', 'draf', 'terhenti', 'dihentikan'].includes(it.kind);
-    $('#kMedia').innerHTML = showVideo
+    $('#kMedia').innerHTML = suaraTunggu
+      ? `${ep.gambar ? `<img src="${esc(ep.gambar)}" alt="">` : ''}<audio controls preload="metadata" src="${esc(ep.tinjau.suara)}" aria-label="Suara narasi: ${esc(ep.judul)}" style="width:100%"></audio>`
+      : showVideo
       ? `<video controls preload="metadata"${ep.gambar ? ` poster="${esc(ep.gambar)}"` : ''} src="${esc(ep.video.url)}" aria-label="Pratinjau video: ${esc(ep.judul)}"></video>`
       : ep && (ep.gambar || ep.cover) ? `<img src="${esc(ep.gambar || ep.cover)}" alt="">`
       : ep ? '<div class="ph kosong">Belum ada gambar</div>'
@@ -601,11 +646,20 @@ function fillDrawer(it, lane) {
   switch (it.kind) {
     case 'order':
       if (it.lanjut) {
-        meta = lane === 'antre' ? 'Tim melanjutkan video yang terhenti setelah pesanan sebelumnya selesai.' : 'Anda boleh menutup jendela ini.';
-        aksi = b('henti', lane === 'antre' ? 'Batalkan' : 'Hentikan', it, lane === 'antre' ? 'link' : 'btn');
-      } else if (lane === 'antre') { say = `${it.n || 1} video · ${giliran(it.pos)}`; meta = `Dipesan pukul ${jam(it.job.dibuat)}.`; aksi = b('batal-pesanan', 'Batalkan pesanan', it, 'link'); }
+        const antri = it.job.status === 'antri';
+        meta = antri ? 'Tim melanjutkan video yang terhenti setelah pesanan sebelumnya selesai.' : 'Anda boleh menutup jendela ini.';
+        aksi = b('henti', antri ? 'Batalkan' : 'Hentikan', it, antri ? 'link' : 'btn');
+      } else if (it.job.status === 'antri') { say = `${it.n || 1} video · menunggu giliran · ${giliran(it.pos)}`; meta = `Dipesan pukul ${jam(it.job.dibuat)}.`; aksi = b('batal-pesanan', 'Batalkan pesanan', it, 'link'); }
       else { meta = `Dipesan pukul ${jam(it.job.dibuat)}. Anda boleh menutup jendela ini.`; aksi = b('henti', 'Hentikan pesanan', it, 'btn', ` data-sisa="${it.sisa || 0}"`); }
       break;
+    case 'tunggu': {
+      const tahap = ep.menunggu;
+      meta = ep.auto !== false ? 'AUTO menyala, jadi tim melanjutkan sendiri.' : tahap === 'naskah'
+        ? 'Kalau sudah cocok, tekan Lulus. Tim lalu membuat suaranya.' : 'Kalau sudah cocok, tekan Lulus. Tim lalu membuat gambar dan videonya.';
+      aksi = b('lulus', 'Lulus', it, 'btn primary block', ` data-tahap="${tahap}"${ep.auto !== false ? ' disabled' : ''}`)
+        + `<div class="row">${autoSwitch(ep.auto !== false, `data-auto-ep="${esc(ep.id)}"`, ep.judul)}</div>`;
+      break;
+    }
     case 'lanjutAntre':
       meta = 'Yang sudah dikerjakan tidak hilang.';
       aksi = b('henti', 'Batalkan', it, 'link');
@@ -641,7 +695,8 @@ function fillDrawer(it, lane) {
       break;
     }
     case 'orderGagal':
-      aksi = b('pesan-lagi', 'Pesan lagi', it, 'btn primary block', ` data-topik="${esc(it.topik)}" data-n="${it.n || 1}"`) + b('sembunyi', 'Sembunyikan', it, 'link');
+      aksi = b('pesan-lagi', 'Pesan lagi', it, 'btn primary block', ` data-topik="${esc(it.topik)}" data-n="${it.n || 1}"`) + b('sembunyi', 'Sembunyikan', it, 'link')
+        + b('hapus-pesanan', 'Hapus', it, 'btn danger-quiet');
       break;
     case 'suara':
       say = 'Suaranya sedang diganti. Video lama tetap bisa dipakai.';
@@ -656,8 +711,10 @@ function fillDrawer(it, lane) {
   setHtml($('#kAksi'), aksi);
 
   // caption to copy
-  const cap = ep?.posting && ['siap', 'sudah'].includes(it.kind)
-    ? `<div class="k-cap"><h3>Caption untuk diunggah</h3>${b('salin', 'Salin caption', it)}<div class="caption-box">${esc(ep.posting.caption)}${ep.posting.hashtag?.length ? `\n\n${esc(ep.posting.hashtag.join(' '))}` : ''}</div></div>` : '';
+  const naskahTunggu = it.kind === 'tunggu' && ep.menunggu === 'naskah' && ep.tinjau?.naskah?.length
+    ? `<div class="k-cap"><h3>Naskah</h3><div class="naskah-baca">${ep.tinjau.naskah.map(t => `<p>${esc(t)}</p>`).join('')}</div></div>` : '';
+  const cap = naskahTunggu || (ep?.posting && ['siap', 'sudah'].includes(it.kind)
+    ? `<div class="k-cap"><h3>Caption untuk diunggah</h3>${b('salin', 'Salin caption', it)}<div class="caption-box">${esc(ep.posting.caption)}${ep.posting.hashtag?.length ? `\n\n${esc(ep.posting.hashtag.join(' '))}` : ''}</div></div>` : '');
   setHtml($('#kCaption'), cap);
 
   // more actions
@@ -723,7 +780,7 @@ async function onAksi(e) {
       case 'lanjut': {
         // the server resumes every stopped team video at once: say so when there is more than one
         const L = boardState();
-        const n = [...L.perlu, ...L.dibuat].filter(x => ['terhenti', 'dihentikan'].includes(x.kind) && x.ep.sumber === 'produksi').length;
+        const n = ['perlu', 'naskah', 'audio', 'dibuat'].flatMap(k => L[k]).filter(x => ['terhenti', 'dihentikan'].includes(x.kind) && x.ep.sumber === 'produksi').length;
         if (n > 1 && !(await ask(`Ini melanjutkan ${n} video yang terhenti sekaligus.`, { ya: 'Ya, lanjutkan semua', tidak: 'Jangan' }))) break;
         await api('/api/produksi/lanjutkan', { method: 'POST' });
         saveSet('dihentikan', new Set()); scheduleBoard();
@@ -747,11 +804,55 @@ async function onAksi(e) {
       case 'sembunyi': { const s = hiddenSet(); s.add(btn.dataset.key); saveSet('sembunyi', s); $('#kartu').close(); scheduleBoard(); toast('ok', 'Disembunyikan. Bisa ditampilkan lagi lewat tautan di bawah papan.'); break; }
       case 'folder': await api(`/api/episode/${encodeURIComponent(id)}/buka-folder`, { method: 'POST' }); toast('ok', 'Folder dibuka. Lihat jendelanya di bagian bawah layar.'); break;
       case 'hapus': await hapusVideo(id); break;
+      case 'lulus': {
+        if (!ep) break;   // busyClick has already disabled the button; a disabled "Lulus" never gets here
+        await api(`/api/episode/${encodeURIComponent(id)}/lulus`, { method: 'POST', body: { tahap: btn.dataset.tahap } });
+        toast('ok', btn.dataset.tahap === 'naskah' ? `Naskah "${ep.judul}" lulus. Tim lanjut membuat suaranya.` : `Suara "${ep.judul}" lulus. Tim lanjut membuat videonya.`);
+        loadEpisodes();
+        break;
+      }
+      case 'hapus-pesanan': {   // a failed order: its half-made video (if any) goes to the bin, the card leaves the board
+        if (!job) break;
+        const epPesanan = job.episode && episodes.find(x => x.id === job.episode);
+        const sibuk = epPesanan && [...jobs.values()].some(x => AKTIF(x) && x.episode === epPesanan.id);
+        const bisaBuang = epPesanan && !sibuk && ['gagal', 'draf'].includes(epPesanan.status);
+        if (!(await ask(bisaBuang ? `Hapus pesanan yang gagal ini? Video setengah jadinya ("${epPesanan.judul}") dipindah ke tempat sampah dan masih bisa dikembalikan.` : 'Hapus pesanan yang gagal ini dari papan?', { ya: 'Ya, hapus', tidak: 'Jangan', bahaya: true }))) break;
+        if (bisaBuang) await api(`/api/episode/${encodeURIComponent(epPesanan.id)}`, { method: 'DELETE' });
+        const s = idSet('pesananDihapus'); s.add('job:' + job.id); saveSet('pesananDihapus', s);
+        if ($('#kartu').open) $('#kartu').close();
+        scheduleBoard(); loadEpisodes();
+        toast('ok', 'Pesanan yang gagal sudah dihapus dari papan.');
+        break;
+      }
     }
   }).catch(err => toast('err', friendly(err)));
 }
 $('#papan').addEventListener('click', onAksi);
 $('#kartu').addEventListener('click', onAksi);
+// the AUTO switch on a card or in its drawer
+async function onAuto(e) {
+  const inp = e.target.closest('input[data-auto-ep], input[data-auto-job]'); if (!inp) return;
+  const auto = inp.checked;
+  inp.disabled = true;
+  try {
+    if (inp.dataset.autoEp) {
+      const id = inp.dataset.autoEp, ep = episodes.find(x => x.id === id);
+      const r = await api(`/api/episode/${encodeURIComponent(id)}/auto`, { method: 'POST', body: { auto } });
+      if (ep) ep.auto = auto;
+      toast('ok', !auto ? 'AUTO mati. Tim berhenti setelah naskah dan setelah suara, lalu menunggu Anda menekan Lulus.'
+        : r.tugas ? 'AUTO menyala. Tim langsung melanjutkan video ini.' : 'AUTO menyala. Tim lanjut sendiri tanpa menunggu Lulus.');
+      loadEpisodes();
+    } else {
+      const j = jobs.get(inp.dataset.autoJob);
+      await api(`/api/tugas/${encodeURIComponent(inp.dataset.autoJob)}/auto`, { method: 'POST', body: { auto } });
+      if (j) j.auto = auto;
+      toast('ok', auto ? 'AUTO menyala untuk pesanan ini.' : 'AUTO mati untuk pesanan ini. Tim akan menunggu Lulus dari Anda setelah naskah dan setelah suara.');
+    }
+  } catch (err) { inp.checked = !auto; toast('err', err.status === 409 || err.status === 404 ? err.message : friendly(err)); }
+  finally { inp.disabled = false; scheduleBoard(); }
+}
+$('#papan').addEventListener('change', onAuto);
+$('#kartu').addEventListener('change', onAuto);
 
 // ================================================================ live data (jobs over SSE, videos by fetch)
 function connectEvents() {
@@ -777,6 +878,7 @@ function connectEvents() {
       const ep = episodes.find(x => x.id === j.episode); if (ep) renderReplizDrawer(ep, ep.status === 'diunggah' ? 'sudah' : 'siap');
     }
     if (changed && j.episode === selected && j.jenis === 'render' && $('#studio').classList.contains('on')) loadDetail(selected);
+    if (changed && j.jenis === 'bedah') { if (j.status === 'selesai') loadGaya(); if ($('#bedah').classList.contains('on')) loadBedah(); }
     onJobs();
   });
   es.addEventListener('chat', e => onChatEvent(JSON.parse(e.data)));
@@ -796,6 +898,7 @@ async function jobEnded(j) {
     render: ['Video sudah jadi.', 'Video belum berhasil dijadikan. Lihat bagian "Perlu dicek".'],
     'ganti-suara': ['Suara sudah diganti.', 'Suara tidak bisa diganti. Video lama tetap dipakai.'],
     'tes-suara': [null, 'Contoh suara belum bisa dibuat. Coba lagi, atau Tanya Asisten.'],   // success = the sample plays
+    bedah: ['Bedah video selesai. Gaya barunya sudah ada di Pilihan gaya.', 'Video belum berhasil dibedah. Lihat di menu Bedah Video.'],
     repliz: [j.langkah || 'Video sudah dijadwalkan di Repliz.', j.langkah && !/^(Error|TypeError)/.test(j.langkah) ? j.langkah : 'Video belum terjadwal di Repliz. Coba lagi.'],
   }[j.jenis] || (['transkrip', 'potong', 'jeda', 'gabung', 'musik'].includes(j.jenis) ? ['Selesai. Hasilnya ada di bahan video.', 'Belum berhasil. Coba lagi, atau Tanya Asisten.'] : null);
   const text = T?.[ok ? 0 : 1];
@@ -1213,7 +1316,7 @@ form.addEventListener('submit', e => { e.preventDefault(); busyClick($('#btnMula
   $('#btnMulai').textContent = 'Memesan…';
   try {
     chosenMode = form.mode.value || chosenMode;
-    const { tugas } = await api('/api/produksi', { method: 'POST', body: { jumlah: Number($('#jumlah').value) || 1, tema: $('#tema').value, catatan: $('#catatan').value, gaya: chosenGaya, mode: chosenMode } });
+    const { tugas } = await api('/api/produksi', { method: 'POST', body: { jumlah: Number($('#jumlah').value) || 1, tema: $('#tema').value, catatan: $('#catatan').value, gaya: chosenGaya, mode: chosenMode, auto: $('#formProduksi [name=auto]').checked } });
     $('#tema').value = ''; $('#catatan').value = ''; setJumlah(1); $('#mulaiInfo').textContent = 'Biasanya selesai dalam 20–60 menit. Anda boleh menutup jendela ini.';
     if (tugas?.id) { jobs.set(tugas.id, tugas); sorot = 'job:' + tugas.id; }
     show('papan'); onJobs();
@@ -1222,6 +1325,210 @@ form.addEventListener('submit', e => { e.preventDefault(); busyClick($('#btnMula
     $('#mulaiInfo').textContent = err.status === 400 && /Claude Code|Asisten MotionLab/.test(err.message) ? 'Tim belum bisa bekerja: Asisten MotionLab belum disambungkan. Buka Pengaturan → Asisten AI.' : friendly(err);
   } finally { $('#btnMulai').textContent = 'Mulai buat video'; }
 }); });
+
+// ================================================================ Buat Video → Video Produk
+// The owner's own recordings: make the video's folder, upload each recording (with a % per file), hand it to the team.
+// If the upload breaks, the half-made video is removed again so nothing half-done is left behind.
+// each drop zone is a "slot": utama = the main video(s), aset = extra videos and pictures (Video Produk only)
+const VIDEO_RE = /\.(mp4|mov|m4v|webm|mkv|avi)$/i, GAMBAR_RE = /\.(png|jpe?g|webp|gif)$/i, AUDIO_RE = /\.(mp3|wav|m4a|aac|ogg|opus|flac)$/i;
+const isVideo = f => /^video\//.test(f.type) || VIDEO_RE.test(f.name);
+const isGambar = f => /^image\//.test(f.type) || GAMBAR_RE.test(f.name);
+const isAudio = f => /^audio\//.test(f.type) || AUDIO_RE.test(f.name);
+// what a drop zone takes (data-terima) and what it says when given something else
+const TERIMA = {
+  video: [isVideo, 'Yang bisa dikirim di sini hanya file video.'],
+  media: [f => isVideo(f) || isGambar(f), 'Yang bisa dikirim di sini hanya video dan gambar (foto).'],
+  audio: [isAudio, 'Yang bisa dikirim di sini hanya file suara (mis. mp3, m4a, wav).'],
+};
+const KOSONG = { produk: 'Pilih video utamanya dulu.', audio: 'Pilih rekaman suaranya dulu.', naskah: 'Tulis atau tempel naskahnya dulu.' };
+function setupRekaman(form) {
+  const jenis = form.dataset.jenis;
+  const info = form.querySelector('.rek-info'), btn = form.querySelector('button[type=submit]');
+  const infoAwal = info.textContent, btnAwal = btn.textContent;
+  const slots = [...form.querySelectorAll('.rek-drop')].map(drop => ({
+    nama: drop.dataset.slot, maks: Number(drop.dataset.maks) || 5, terima: TERIMA[drop.dataset.terima] || TERIMA.video,
+    drop, list: form.querySelector(`.rek-list[data-slot="${drop.dataset.slot}"]`), files: [], prog: {},
+  }));
+  const draw = s => {
+    s.list.innerHTML = s.files.map((f, i) => `<li><span class="nm">${esc(f.name)}</span><span class="uk">${fmtSize(f.size)}</span>${
+      s.prog[i] !== undefined ? `<span class="pr">${s.prog[i] >= 1 ? '✓ terkirim' : `${Math.floor(s.prog[i] * 100)}%`}</span>`
+        : `<button type="button" class="btn quiet" data-hapus="${i}" aria-label="Hapus ${esc(f.name)}">Hapus</button>`}</li>`).join('');
+  };
+  const add = (s, picked) => {
+    const ok = picked.filter(s.terima[0]);
+    if (ok.length < picked.length) toast('err', s.terima[1]);
+    if (s.maks === 1 && ok.length) s.files.length = 0;            // only one file here: a new pick replaces the old one
+    const muat = ok.slice(0, s.maks - s.files.length);
+    if (muat.length < ok.length) toast('err', s.maks === 1 ? 'Cukup satu file di sini.' : `Paling banyak ${s.maks} file di sini.`);
+    s.files.push(...muat); draw(s);
+    if (muat.length) info.textContent = infoAwal;                 // an old "choose a video first" no longer applies
+    if (muat.length && s.nama === 'utama' && linkBox) linkBox.value = '';   // a file or a link for the main video, not both
+  };
+  const linkBox = form.querySelector('input[name=link]');
+  for (const s of slots) {
+    const input = s.drop.querySelector('input');
+    s.list.addEventListener('click', e => { const b = e.target.closest('[data-hapus]'); if (b && !btn.disabled) { s.files.splice(Number(b.dataset.hapus), 1); draw(s); } });
+    ['dragenter', 'dragover'].forEach(ev => s.drop.addEventListener(ev, e => { e.preventDefault(); s.drop.classList.add('over'); }));
+    ['dragleave', 'drop'].forEach(ev => s.drop.addEventListener(ev, e => { e.preventDefault(); s.drop.classList.remove('over'); }));
+    s.drop.addEventListener('drop', e => add(s, [...e.dataTransfer.files]));
+    input.addEventListener('change', e => { add(s, [...e.target.files]); e.target.value = ''; });
+  }
+  const utama = slots.find(s => s.nama === 'utama');
+  linkBox?.addEventListener('input', () => {
+    if (linkBox.value.trim() && utama?.files.length) { utama.files.length = 0; draw(utama); }
+    if (linkBox.value.trim()) info.textContent = infoAwal;
+  });
+
+  form.addEventListener('submit', e => { e.preventDefault(); busyClick(btn, async () => {
+    const isi = Object.fromEntries(new FormData(form));
+    isi.link = String(isi.link || '').trim();
+    if (isi.link && !/^https?:\/\/\S+$/i.test(isi.link)) { info.textContent = 'Link videonya belum benar. Salin link lengkap dari YouTube, TikTok, Instagram, Facebook, atau Shopee Video.'; linkBox.focus(); return; }
+    const adaUtama = utama ? (utama.files.length || isi.link) : String(isi.naskah || '').trim();
+    if (!adaUtama) { info.textContent = jenis === 'produk' ? 'Pilih video utamanya atau tempel link-nya dulu.' : (KOSONG[jenis] || 'Pilih filenya dulu.'); return; }
+    isi.gaya = jenis === 'produk' ? chosenGayaProduk : chosenGaya;
+    isi.auto = form.querySelector('[name=auto]')?.checked !== false;
+    btn.textContent = 'Mengirim…';
+    let id = null;
+    const semua = slots.flatMap(s => s.files.map((f, i) => ({ s, f, i })));
+    try {
+      ({ episode: id } = await api('/api/rekaman', { method: 'POST', body: { jenis, ...isi } }));
+      const hasil = { utama: [], aset: [] };
+      for (const [n, { s, f, i }] of semua.entries()) {
+        info.textContent = `Mengirim file ${n + 1} dari ${semua.length}… Jangan tutup jendela ini dulu.`;
+        s.prog[i] = 0; draw(s);
+        const r = await putFile(id, f, p => { s.prog[i] = p; draw(s); });
+        s.prog[i] = 1; draw(s);
+        hasil[s.nama].push(`${r.jenis}/${r.nama}`);
+      }
+      const { tugas } = await api(`/api/rekaman/${encodeURIComponent(id)}/mulai`, { method: 'POST', body: { berkas: hasil.utama, aset: hasil.aset, link: hasil.utama.length ? '' : isi.link } });
+      id = null;                                                  // the team has it now: never remove it
+      for (const s of slots) { s.files.length = 0; s.prog = {}; draw(s); }
+      form.reset(); info.textContent = infoAwal; form.dispatchEvent(new Event('input'));
+      if (jenis === 'produk') { chosenGayaProduk = 'otomatis'; markGaya(); }
+      if (tugas?.id) { jobs.set(tugas.id, tugas); sorot = 'job:' + tugas.id; }
+      show('papan'); onJobs();
+      toast('ok', 'Video terkirim ke tim. Videonya muncul di papan.');
+    } catch (err) {
+      if (id) api(`/api/episode/${encodeURIComponent(id)}`, { method: 'DELETE' }).catch(() => {});
+      for (const s of slots) { s.prog = {}; draw(s); }
+      info.textContent = err.status === 400 && /Claude Code|Asisten MotionLab/.test(err.message)
+        ? 'Tim belum bisa bekerja: Asisten MotionLab belum disambungkan. Buka Pengaturan → Asisten AI.'
+        : `Belum terkirim. ${friendly(err)}`;
+    } finally { btn.textContent = btnAwal; }
+  }); });
+}
+setupRekaman($('#formProduk'));
+setupRekaman($('#formNaskah'));
+setupRekaman($('#formAudio'));
+
+// ---- Video Cerita: from a topic, from the owner's script, or from the owner's audio
+function pilihCaraCerita(cara) {
+  if (!['topik', 'naskah', 'audio'].includes(cara)) cara = 'topik';
+  $$('.cara-tabs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cara === cara)));
+  $('#formProduksi').hidden = cara !== 'topik'; $('#formNaskah').hidden = cara !== 'naskah'; $('#formAudio').hidden = cara !== 'audio';
+  store.set('caraCerita', cara);
+}
+$$('.cara-tabs button').forEach(b => b.addEventListener('click', () => pilihCaraCerita(b.dataset.cara)));
+pilihCaraCerita(store.get('caraCerita'));
+$$('[data-buka-gaya]').forEach(b => b.addEventListener('click', () => bukaGaya(b.dataset.bukaGaya)));
+
+// the script: a word count (≈ 2 words per second), and .txt / .md files read straight into the box
+const hitungNaskah = () => { const n = ($('#nsNaskah').value.match(/\S+/g) || []).length; $('#nsHitung').textContent = `${n} kata, sekitar ${Math.max(0, Math.round(n / 2))} detik`; };
+$('#formNaskah').addEventListener('input', hitungNaskah);
+$('#formNaskah').addEventListener('reset', () => setTimeout(hitungNaskah));   // the fields clear after this event
+/** Markdown → the plain words to be read aloud: no #, **, list marks, links or code marks. */
+const mdKeTeks = s => s.replace(/\r\n?/g, '\n')
+  .replace(/^---\n[\s\S]*?\n---\n/, '')                       // front matter
+  .replace(/```[\s\S]*?```/g, '').replace(/`([^`]*)`/g, '$1')
+  .replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+  .replace(/^\s{0,3}#{1,6}\s*/gm, '').replace(/^\s{0,3}>\s?/gm, '').replace(/^\s*([-*+]|\d+[.)])\s+/gm, '')
+  .replace(/^\s*([-*_]\s*){3,}$/gm, '').replace(/(\*\*|__)(.*?)\1/g, '$2').replace(/(\*|_)(\S.*?)\1/g, '$2')
+  .replace(/<[^>]+>/g, '').replace(/\n{3,}/g, '\n\n').trim();
+$('#nsFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  if (!/\.(txt|md|markdown)$/i.test(f.name)) { toast('err', 'Yang bisa diambil hanya file .txt atau .md.'); return; }
+  if (f.size > 200 * 1024) { toast('err', 'File naskah ini terlalu besar.'); return; }
+  let teks = await f.text(), judul = '';
+  if (/\.(md|markdown)$/i.test(f.name)) {
+    // a "# Title" line is the video's title, not something to read aloud
+    const j = /^\s{0,3}#\s+(.+)$/m.exec(teks);
+    if (j) { judul = mdKeTeks(j[1]).slice(0, 120); teks = teks.replace(j[0], ''); }
+    teks = mdKeTeks(teks);
+  }
+  if ($('#nsNaskah').value.trim() && !(await ask('Ganti naskah yang sudah ada di kotak dengan isi file ini?', { ya: 'Ya, ganti', tidak: 'Jangan' }))) return;
+  $('#nsNaskah').value = teks.slice(0, 6000); hitungNaskah();
+  if (judul && !$('#nsJudul').value.trim()) $('#nsJudul').value = judul;
+  toast('ok', `Naskah dari "${f.name}" sudah dimasukkan. Periksa dulu sebelum dikirim.`);
+});
+
+// ================================================================ Bedah Video (own menu, from motionrev)
+// A link or a file + "for Video Cerita or Video Produk" → the team turns it into a new style in the style picker.
+let bdFile = null, bdTimer = null, bdSiapSebelum = -1;
+const BD_STATUS = { antri: ['Menunggu giliran', ''], jalan: ['Sedang dibedah…', ''], siap: ['✓ Gaya siap dipakai', 'ok'], gagal: ['Belum berhasil', 'err'], batal: ['Dibatalkan', 'err'] };
+function drawBdFile() {
+  $('#bdFileList').innerHTML = bdFile ? `<li><span class="nm">${esc(bdFile.name)}</span><span class="uk">${fmtSize(bdFile.size)}</span><button type="button" class="btn quiet" id="bdHapus">Hapus</button></li>` : '';
+}
+function pilihBdFile(files) {
+  const f = files.find(isVideo);
+  if (files.length && !f) { toast('err', 'Yang bisa dibedah hanya file video.'); return; }
+  if (f) { bdFile = f; $('#bdLink').value = ''; drawBdFile(); $('#bdInfo').textContent = 'Biasanya selesai dalam 5–15 menit. Gaya barunya muncul di Pilihan gaya.'; }
+}
+['dragenter', 'dragover'].forEach(ev => $('#bdDrop').addEventListener(ev, e => { e.preventDefault(); $('#bdDrop').classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => $('#bdDrop').addEventListener(ev, e => { e.preventDefault(); $('#bdDrop').classList.remove('over'); }));
+$('#bdDrop').addEventListener('drop', e => pilihBdFile([...e.dataTransfer.files]));
+$('#bdFile').addEventListener('change', e => { pilihBdFile([...e.target.files]); e.target.value = ''; });
+$('#bdFileList').addEventListener('click', e => { if (e.target.id === 'bdHapus') { bdFile = null; drawBdFile(); } });
+$('#bdLink').addEventListener('input', () => { if ($('#bdLink').value.trim() && bdFile) { bdFile = null; drawBdFile(); } });
+
+function kirimBdFile(file, untuk, nama, onProgress) {
+  return new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest();
+    x.open('PUT', `/api/bedah?untuk=${encodeURIComponent(untuk)}&nama=${encodeURIComponent(nama)}&file=${encodeURIComponent(file.name)}`);
+    x.upload.onprogress = e => e.lengthComputable && onProgress(e.loaded / e.total);
+    x.onload = () => { let j = {}; try { j = JSON.parse(x.responseText); } catch {} if (x.status < 300) resolve(j); else { const er = new Error(j.error || ''); er.status = x.status; reject(er); } };
+    x.onerror = () => { const er = new Error('offline'); er.status = 0; reject(er); };
+    x.send(file);
+  });
+}
+$('#formBedah').addEventListener('submit', e => { e.preventDefault(); busyClick($('#bdKirim'), async () => {
+  const f = $('#formBedah'), info = $('#bdInfo');
+  const url = $('#bdLink').value.trim(), untuk = f.untuk.value, nama = $('#bdNama').value.trim();
+  if (!url && !bdFile) { info.textContent = 'Tempel link videonya, atau pilih file videonya dulu.'; $('#bdLink').focus(); return; }
+  if (!untuk) { info.textContent = 'Pilih dulu: gaya ini untuk Video Cerita atau Video Produk.'; f.querySelector('input[name=untuk]').focus(); return; }
+  $('#bdKirim').textContent = 'Mengirim…';
+  try {
+    const r = url ? await api('/api/bedah', { method: 'POST', body: { url, untuk, nama } })
+      : await kirimBdFile(bdFile, untuk, nama, p => { info.textContent = `Mengirim video… ${Math.floor(p * 100)}%. Jangan tutup jendela ini dulu.`; });
+    if (r.tugas?.id) jobs.set(r.tugas.id, r.tugas);
+    f.reset(); bdFile = null; drawBdFile();
+    info.textContent = 'Biasanya selesai dalam 5–15 menit. Gaya barunya muncul di Pilihan gaya.';
+    toast('ok', 'Video diterima. Tim sedang membedahnya; hasilnya muncul di bawah.');
+    loadBedah();
+  } catch (err) {
+    info.textContent = err.status === 400 && /Claude Code|Asisten MotionLab/.test(err.message)
+      ? 'Tim belum bisa bekerja: Asisten MotionLab belum disambungkan. Buka Pengaturan → Asisten AI.' : `Belum terkirim. ${friendly(err)}`;
+  } finally { $('#bdKirim').textContent = 'Bedah video ini'; }
+}); });
+
+async function loadBedah() {
+  clearTimeout(bdTimer);
+  let list;
+  try { list = (await api('/api/bedah')).bedah || []; } catch { return; }
+  $('#bdDaftar').innerHTML = list.length ? list.map(k => {
+    const [label, cls] = BD_STATUS[k.status] || [k.status, ''];
+    const judul = k.gaya?.judul || k.nama || (k.sumber === 'link' ? 'Video dari link' : 'Video dari file');
+    return `<div class="bd-item">${k.gaya?.thumb ? `<img class="th" src="${esc(k.gaya.thumb)}" alt="">` : '<span class="th" aria-hidden="true">▣</span>'}
+      <div class="tx"><b>${esc(judul)}</b><small>Untuk ${esc(k.untukLabel)} · ${esc(fmtTime(k.dibuat))}</small>
+      ${k.gaya?.ringkas ? `<small>${esc(k.gaya.ringkas)}</small>` : ''}${k.status === 'gagal' && k.alasan ? `<small>${esc(friendlyBd(k.alasan))}</small>` : ''}
+      <span class="st ${cls}">${label}</span></div></div>`;
+  }).join('') : '<p class="empty">Belum ada video yang dibedah.</p>';
+  const siap = list.filter(k => k.status === 'siap').length;
+  if (bdSiapSebelum >= 0 && siap > bdSiapSebelum) loadGaya();          // a new style: refresh the style picker
+  bdSiapSebelum = siap;
+  if (list.some(k => ['antri', 'jalan'].includes(k.status)) && $('#bedah').classList.contains('on')) bdTimer = setTimeout(loadBedah, 5000);
+}
+const friendlyBd = s => JARGON.test(s) ? 'Ada gangguan saat membedah. Coba kirim lagi.' : s;
 
 async function loadWarnings() {
   try {
@@ -1246,43 +1553,108 @@ const gayaName = g => String(g.judul || g.nama).replace(/^Gaya\s*\d+\s*:\s*/i, '
 async function loadGaya() {
   let list;
   try { list = (await api('/api/referensi')).gaya || []; }
-  catch { $('#gayaNowNama').textContent = 'Biar tim yang pilih'; $('#gayaBuka').hidden = true; return; }
-  const siap = list.filter(g => g.siap);
-  // each style: the card (choose it) + an optional "use this sample idea" link that also fills the topic
-  $('#gayaGrid').innerHTML = `<div class="gaya-item" data-kat="*"><button type="button" class="gaya" data-gaya="otomatis" data-nama="Biar tim yang pilih" aria-pressed="false"><span class="ph" aria-hidden="true">✦</span><span><b>Biar tim yang pilih</b><small>Tim memilih gaya yang paling cocok dengan topik</small></span></button></div>` +
-    siap.map(g => `<div class="gaya-item" data-kat="${esc(((g.kategori || []).length ? g.kategori : [KAT_AWAL]).join("|"))}">
-      <button type="button" class="gaya" data-gaya="${esc(g.nama)}" data-nama="${esc(gayaName(g))}" data-thumb="${esc(g.thumb || '')}" aria-pressed="false">
-      ${g.thumb ? `<img src="${esc(g.thumb)}" alt="" loading="lazy">` : '<span class="ph" aria-hidden="true">▣</span>'}
+  catch { $('#gayaNowNama').textContent = 'Biar tim yang pilih'; $('#gayaBuka').hidden = true; $('#pdGayaBuka').hidden = true; return; }
+  const siap = list.filter(g => g.siap).sort((x, y) => isHot(y) - isHot(x));   // 🔥 hot styles first
+  // each style: the card (choose it) + an optional "use this sample idea" link that also fills the topic.
+  // Two collections, one tab each: MotionLab's own styles and "Visual Opus" (Lemo-Opuscar, referensi/op-*).
+  $('#gayaGrid').innerHTML = `<div class="gaya-item" data-kat="*" data-kol="*"><button type="button" class="gaya" data-gaya="otomatis" data-nama="Biar tim yang pilih" aria-pressed="false"><span class="ph" aria-hidden="true">✦</span><span><b>Biar tim yang pilih</b><small>Tim memilih gaya yang paling cocok dengan topik</small></span></button></div>` +
+    siap.map(g => `<div class="gaya-item" data-kol="${kolGaya(g)}" data-kat="${esc(((g.kategori || []).length ? g.kategori : [KAT_AWAL]).join("|"))}">
+      <button type="button" class="gaya${isHot(g) ? ' hot' : ''}" data-gaya="${esc(g.nama)}" data-nama="${esc(gayaName(g))}" data-thumb="${esc(g.thumb || '')}" aria-pressed="false">
+      ${isHot(g) ? '<i class="api">🔥 Hot</i>' : ''}${g.thumb ? `<img src="${esc(g.thumb)}" alt="" loading="lazy">` : '<span class="ph" aria-hidden="true">▣</span>'}
       <span><b>${esc(gayaName(g))}</b>${g.cocok_untuk ? `<small>Cocok untuk: ${esc(g.cocok_untuk)}</small>` : ''}</span></button>
       ${g.contoh_ide ? `<button type="button" class="ide" data-gaya="${esc(g.nama)}" data-ide="${esc(g.contoh_ide)}" title="${esc(g.contoh_ide)}">Pakai contoh ide</button>` : ''}</div>`).join('');
-  // category chips, only the ones that have styles
-  const ada = new Set(siap.flatMap(g => (g.kategori || []).length ? g.kategori : [KAT_AWAL]));
-  const kats = ['Semua', ...KAT_URUT.filter(k => ada.has(k))];
-  $('#gayaKat').innerHTML = kats.map(k => `<button type="button" data-kat="${esc(k)}" aria-pressed="${k === 'Semua'}">${esc(k)}${k === 'Semua' ? ` (${siap.length})` : ''}</button>`).join('');
-  $('#gayaBuka').hidden = false;
+  // category chips per collection, only the ones that have styles (Opus: in the order the styles are numbered)
+  const katDari = g => (g.kategori || []).length ? g.kategori : [KAT_AWAL];
+  for (const kol of ['ml', 'opus']) {
+    const dariKol = siap.filter(g => kolGaya(g) === kol);
+    const ada = [...new Set(dariKol.flatMap(katDari))];
+    gayaKol[kol] = { jumlah: dariKol.length, kats: ['Semua', ...(kol === 'ml' ? KAT_URUT.filter(k => ada.includes(k)) : ada)] };
+  }
+  $('#gayaTab').hidden = !gayaKol.opus.jumlah;
+  isiKat(kolAktif);
+  $('#gayaBuka').hidden = false; $('#pdGayaBuka').hidden = false;
   markGaya();
 }
 const KAT_AWAL = 'Koleksi awal';
-const KAT_URUT = ['Edukasi & Explainer', 'Cerita & Hiburan', 'Bisnis & Jualan', 'Nuansa Nusantara', KAT_AWAL];
+const KAT_TH = 'Talking Head';   // needs the owner's own recording: Video Produk only
+const KAT_HOT = 'Hot';          // owner's favourite styles: fire badge on the card + their own chip, listed first
+const isHot = g => (g.kategori || []).includes(KAT_HOT);
+const KAT_URUT = [KAT_HOT, KAT_TH, 'Edukasi & Explainer', 'Cerita & Hiburan', 'Bisnis & Jualan', 'Nuansa Nusantara', KAT_AWAL];
+const hanyaTH = it => it.dataset.kat === KAT_TH;
+const kolGaya = g => g.sumber === 'Opuscar' ? 'opus' : 'ml';
+const gayaKol = { ml: { jumlah: 0, kats: ['Semua'] }, opus: { jumlah: 0, kats: ['Semua'] } };
+let kolAktif = 'ml';
+function isiKat(kol) {
+  const { jumlah, kats } = gayaKol[kol];
+  $('#gayaKat').innerHTML = kats.map(k => `<button type="button" data-kat="${esc(k)}" aria-pressed="${k === 'Semua'}">${k === KAT_HOT ? '🔥 ' : ''}${esc(k)}${k === 'Semua' ? ` (${jumlah})` : ''}</button>`).join('');
+  const chipTH = $(`#gayaKat button[data-kat="${KAT_TH}"]`);
+  if (chipTH) chipTH.hidden = gayaUntuk !== 'produk';
+}
+/** Show one collection's tab (MotionLab / Visual Opus) and select a category chip in it (default: Semua). */
+function pilihKol(kol, kat = null) {
+  kolAktif = kol;
+  $$('#gayaTab [role="tab"]').forEach(t => { const on = t.dataset.kol === kol; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
+  isiKat(kol);
+  const b = (kat && $$('#gayaKat button').find(x => x.dataset.kat === kat && !x.hidden)) || $('#gayaKat button[data-kat="Semua"]');
+  b?.click();
+}
+$('#gayaTab').addEventListener('click', e => {
+  const t = e.target.closest('[role="tab"]'); if (!t || t.dataset.kol === kolAktif) return;
+  pilihKol(t.dataset.kol);
+});
+$('#gayaTab').addEventListener('keydown', e => {   // arrow keys move between the two tabs
+  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+  e.preventDefault();
+  const tabs = $$('#gayaTab [role="tab"]'), i = tabs.findIndex(t => t.dataset.kol === kolAktif);
+  const j = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+  pilihKol(tabs[j].dataset.kol); tabs[j].focus();
+});
 $('#gayaKat').addEventListener('click', e => {
   const b = e.target.closest('button[data-kat]'); if (!b) return;
   const k = b.dataset.kat;
   $$('#gayaKat button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-  $$('#gayaGrid .gaya-item').forEach(it => { it.hidden = !(k === 'Semua' || it.dataset.kat === '*' || it.dataset.kat.split('|').includes(k)); });
+  $$('#gayaGrid .gaya-item').forEach(it => {
+    const diKol = it.dataset.kol === '*' || it.dataset.kol === kolAktif;
+    const cocok = k === 'Semua' || it.dataset.kat === '*' || it.dataset.kat.split('|').includes(k);
+    it.hidden = !diKol || !cocok || (gayaUntuk === 'cerita' && hanyaTH(it));
+  });
   $('#gayaGrid').scrollTop = 0; $('#gayaDialog .sheet-in')?.scrollTo?.(0, 0);
 });
-function markGaya() {
-  let cur = null;
-  $$('#gayaGrid .gaya').forEach(bt => { const on = bt.dataset.gaya === chosenGaya; bt.setAttribute('aria-pressed', String(on)); if (on) cur = bt; });
-  if (!cur) { chosenGaya = 'otomatis'; cur = $('#gayaGrid .gaya'); cur?.setAttribute('aria-pressed', 'true'); }
-  $('#gayaNowNama').textContent = cur?.dataset.nama || 'Biar tim yang pilih';
-  const holder = $('#gayaNowImg'), th = cur?.dataset.thumb;
-  holder.outerHTML = th ? `<img class="gthumb" id="gayaNowImg" src="${esc(th)}" alt="">` : '<span class="gthumb" id="gayaNowImg" aria-hidden="true">✦</span>';
+// one popup serves two forms: Video Cerita (chosenGaya) and Video Produk (chosenGayaProduk)
+let gayaUntuk = 'cerita', chosenGayaProduk = 'otomatis';
+function tampilGaya(nilai, namaSel, imgId) {
+  const bt = $$('#gayaGrid .gaya').find(x => x.dataset.gaya === nilai) || $('#gayaGrid .gaya');
+  $(namaSel).textContent = bt?.dataset.nama || 'Biar tim yang pilih';
+  const th = bt?.dataset.thumb;
+  $('#' + imgId).outerHTML = th ? `<img class="gthumb" id="${imgId}" src="${esc(th)}" alt="">` : `<span class="gthumb" id="${imgId}" aria-hidden="true">✦</span>`;
 }
-$('#gayaBuka').addEventListener('click', () => { $('#gayaDialog').showModal(); ($('#gayaGrid .gaya[aria-pressed="true"]') || $('#gayaGrid .gaya'))?.focus(); });
+function markGaya() {
+  const ada = v => $$('#gayaGrid .gaya').some(x => x.dataset.gaya === v);
+  if (!ada(chosenGaya)) chosenGaya = 'otomatis';
+  if (!ada(chosenGayaProduk)) chosenGayaProduk = 'otomatis';
+  const v = gayaUntuk === 'produk' ? chosenGayaProduk : chosenGaya;
+  $$('#gayaGrid .gaya').forEach(bt => bt.setAttribute('aria-pressed', String(bt.dataset.gaya === v)));
+  tampilGaya(chosenGaya, '#gayaNowNama', 'gayaNowImg');           // the three Video Cerita forms share one choice
+  tampilGaya(chosenGaya, '#nsGayaNama', 'nsGayaImg');
+  tampilGaya(chosenGaya, '#auGayaNama', 'auGayaImg');
+  tampilGaya(chosenGayaProduk, '#pdGayaNama', 'pdGayaImg');
+}
+function bukaGaya(untuk) {
+  gayaUntuk = untuk; markGaya();
+  $('#gayaDialog').classList.toggle('untuk-produk', untuk === 'produk');   // sample topic ideas belong to Video Cerita only
+  // open on the tab that holds the current choice; Video Produk starts on Talking Head (or Bisnis & Jualan)
+  const pilihan = untuk === 'produk' ? chosenGayaProduk : chosenGaya;
+  const item = $$('#gayaGrid .gaya').find(x => x.dataset.gaya === pilihan)?.closest('.gaya-item');
+  const kol = item && item.dataset.kol !== '*' ? item.dataset.kol : 'ml';
+  const adaTH = gayaKol.ml.kats.includes(KAT_TH);
+  pilihKol(kol, untuk === 'produk' && kol === 'ml' ? (adaTH ? KAT_TH : 'Bisnis & Jualan') : null);
+  $('#gayaDialog').showModal(); ($('#gayaGrid .gaya[aria-pressed="true"]') || $('#gayaGrid .gaya'))?.focus();
+}
+$('#gayaBuka').addEventListener('click', () => bukaGaya('cerita'));
+$('#pdGayaBuka').addEventListener('click', () => bukaGaya('produk'));
 $('#gayaGrid').addEventListener('click', async e => {
   const ide = e.target.closest('.ide');
-  if (ide) {   // choose the style AND put its sample idea in the topic box
+  if (ide && gayaUntuk === 'cerita') {   // choose the style AND put its sample idea in the topic box
     const sekarang = $('#tema').value.trim();
     if (sekarang && sekarang !== ide.dataset.ide && !(await ask('Ganti topik yang sudah Anda tulis dengan contoh ide ini?', { ya: 'Ya, ganti', tidak: 'Jangan' }))) return;
     chosenGaya = ide.dataset.gaya; markGaya(); $('#gayaDialog').close();
@@ -1291,7 +1663,8 @@ $('#gayaGrid').addEventListener('click', async e => {
     return;
   }
   const bt = e.target.closest('.gaya'); if (!bt) return;
-  chosenGaya = bt.dataset.gaya; markGaya(); $('#gayaDialog').close(); $('#gayaBuka').focus();
+  if (gayaUntuk === 'produk') chosenGayaProduk = bt.dataset.gaya; else chosenGaya = bt.dataset.gaya;
+  markGaya(); $('#gayaDialog').close(); $(gayaUntuk === 'produk' ? '#pdGayaBuka' : '#gayaBuka').focus();
 });
 
 // ================================================================ Pengaturan: voice + brand
@@ -1339,7 +1712,7 @@ async function loadAsisten() {
   try { r = await api('/api/asisten'); } catch {}
   asistenInfo = r;
   const st = $('#asistenStatus');
-  const lewat = r.mode === 'login' && r.login?.email ? `akun Claude (${r.login.email})` : r.mode === '9router' || r.mode === 'server' ? `${CARA_TEKS[r.mode]} ${r.base}` : CARA_TEKS[r.mode] || '';
+  const lewat = r.mode === 'login' && r.login?.email ? `akun Claude (${r.login.email})` : r.mode === '9router' || r.mode === 'server' ? `${CARA_TEKS[r.mode]} ${r.base}${r.model ? `, model ${r.model}` : ''}` : CARA_TEKS[r.mode] || '';
   st.textContent = r.siap ? `✓ Tersambung lewat ${lewat}.` : '! Belum disambungkan. Tanya Asisten dan tim pembuat video belum bisa bekerja.';
   st.className = `status-line ${r.siap ? 'ok' : 'warn'}`;
   $('#asistenAksi').hidden = !r.siap;
@@ -1365,10 +1738,27 @@ function pilihCara(cara, { dariServer = false } = {}) {
     $('#aiKey').value = '';
     $('#aiKey').placeholder = sama && r.adaKunci ? 'Tersimpan. Kosongkan kalau tidak diganti.' : '';
     $('#aiKeyOpsi').textContent = cara === '9router' ? '(boleh kosong)' : '';
+    // another server: which model the team uses there (9router picks its own)
+    $('#aiModelBaris').hidden = $('#aiModelHint').hidden = cara !== 'server';
+    if (cara === 'server' && (!dariServer || !$('#aiModel').dataset.isi)) { $('#aiModel').value = sama ? (r.model || '') : ''; $('#aiModel').dataset.isi = '1'; }
+    if (cara === 'server') muatModel();
   }
   if (cara === 'kunci') $('#asistenKunci').placeholder = r.mode === 'kunci' && r.adaKunci ? 'Tersimpan. Isi untuk mengganti.' : 'sk-ant-…';
 }
 $('#asistenCara').addEventListener('change', e => { if (e.target.name === 'caraAI') pilihCara(e.target.value); });
+// the "Model agent" list: asked from the server once its address (and key) are there
+let modelDari = '';
+async function muatModel() {
+  const base = $('#aiServer').value.trim(), key = $('#aiKey').value.trim();
+  if (!/^https?:\/\/./i.test(base) || modelDari === base + '|' + key) return;
+  modelDari = base + '|' + key;
+  let r = { model: [] };
+  try { r = await api('/api/asisten/model', { method: 'POST', body: { base, key } }); } catch {}
+  if (modelDari !== base + '|' + key) return;
+  const dl = $('#aiModelDaftar'); dl.replaceChildren(...r.model.map(m => Object.assign(document.createElement('option'), { value: m })));
+  $('#aiModel').placeholder = r.model.length ? `Pilih dari ${r.model.length} model server, atau ketik namanya` : 'Nama model dari server itu';
+}
+['change', 'blur'].forEach(ev => { $('#aiServer').addEventListener(ev, () => { if (caraDipilih === 'server') muatModel(); }); $('#aiKey').addEventListener(ev, () => { if (caraDipilih === 'server') muatModel(); }); });
 
 function isiLogin(l) {
   const st = $('#loginStatus');
@@ -1425,7 +1815,9 @@ $('#caraServer').addEventListener('submit', e => {
   e.preventDefault();
   const base = $('#aiServer').value.trim();
   if (!base) { $('#aiServer').focus(); return; }
-  simpanCara(e.submitter || $('#aiSimpan'), { mode: caraDipilih, base, key: $('#aiKey').value.trim() }, () => { $('#aiKey').value = ''; });
+  const model = caraDipilih === 'server' ? $('#aiModel').value.trim() : undefined;
+  if (model && !/^[\w.:\/@+-]{1,120}$/.test(model)) { toast('err', 'Nama model agent belum benar. Salin persis dari server itu, tanpa spasi.'); $('#aiModel').focus(); return; }
+  simpanCara(e.submitter || $('#aiSimpan'), { mode: caraDipilih, base, key: $('#aiKey').value.trim(), model }, () => { $('#aiKey').value = ''; delete $('#aiModel').dataset.isi; });
 });
 $('#caraKunci').addEventListener('submit', e => {
   e.preventDefault();

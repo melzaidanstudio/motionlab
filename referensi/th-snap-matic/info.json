@@ -1,0 +1,21 @@
+{
+  "nama": "th-snap-matic",
+  "nomor": 65,
+  "judul": "Gaya 65: Talking Head Snap Matic",
+  "ringkas": "Teks sepertiga atas campur font, efek ketik dan tulis tangan, layar terbelah dengan panel produk.",
+  "cocok_untuk": "Video Produk dari rekaman Anda berbicara ke kamera",
+  "kategori": [
+    "Talking Head"
+  ],
+  "sumber": "motionrev",
+  "palet": {
+    "id": "monokrom",
+    "nama": "Monokrom",
+    "warna": [
+      "#111111",
+      "#ffffff",
+      "#9a9a9a"
+    ]
+  },
+  "font": "Poppins tebal"
+}

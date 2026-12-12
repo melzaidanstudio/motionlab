@@ -8,8 +8,17 @@ Kamu manajer produksi studio motionlab. Jangan bertanya ke pemilik (dia tidak se
 `<STUDIO>/.claude/commands/produksi.md` (bagian "Untuk setiap video" dan "Penutup"). Jangan pernah membaca
 `data/rahasia.json`.
 
-Cari episode di `<STUDIO>/konten/` yang `status.json`-nya bukan `siap-upload`, `diunggah`, atau `gagal`.
+Cari episode di `<STUDIO>/konten/` yang `status.json`-nya bukan `siap-upload`, `diunggah`, atau `gagal`, dan TIDAK
+punya field `menunggu` (episode itu sedang menunggu ACC pemilik di papan; jangan disentuh).
+Gerbang ACC pemilik (saklar AUTO, bagian "Gerbang ACC pemilik" di `produksi.md`) tetap berlaku saat melanjutkan:
+gerbang yang sudah ada di `acc` dilewati, yang belum diperiksa seperti biasa.
 - `$ARGUMENTS` berisi nama folder: hanya episode itu (apa pun `sumber`-nya).
+- `$ARGUMENTS` juga berisi `sampai=suara`: lanjutkan episode itu HANYA sampai suaranya siap (aturan `tahap=awal` di
+  `produksi.md`: suara lewat sutradara-motlab "HANYA SUARA", gerbang audio, lalu `"status": "suara"` dan berhenti;
+  mode rekaman: aturan `tahap=awal` di `rekaman.md`). Adegan, render, QC, dan sosmed dikerjakan run lain yang
+  diantrekan aplikasi. Run lain sedang bekerja bersamaan: jangan menyentuh folder lain.
+- Tanpa `sampai=suara`: kerjakan sampai siap diunggah. Biasanya naskah dan suara sudah siap (status `suara`, ada
+  `audio/narasi.wav` + `transcript.json`); sutradara-motlab tidak membuat suara ulang.
 - `$ARGUMENTS` kosong: hanya episode dengan `"sumber": "produksi"`; episode buatan pemilik di aplikasi tidak disentuh.
 
 Status diperbarui SAAT MULAI tahap, jadi status menunjukkan tahap yang mungkin belum selesai. Untuk setiap episode,
@@ -33,6 +42,10 @@ di atas (tanpa putaran revisi), dan penulis-naskah dipanggil dengan pesan "mode 
 | `qc` | `04_qc.md` belum ada | editor-qc |
 | `qc` | REVISI | agent yang ditunjuk `04_qc.md`, lalu QC ulang |
 | `qc` | LULUS | tim-sosmed |
+
+Episode dengan `"mode": "rekaman"` di `status.json` atau `jenis` `talkhead` / `produk` di `pesanan.json` (Video Talk
+Head / Video Produk dari rekaman pemilik): ikuti `<STUDIO>/.claude/commands/rekaman.md` untuk episode itu, mulai dari
+tahap yang belum selesai (tanpa pencari-ide dan pemeriksa-fakta).
 
 Cek MP4: `ffprobe -v error -show_entries format=duration -of default=nw=1 "<EP>/out/<folder>.mp4"`.
 Batas putaran revisi tetap 2 per tahap, dihitung termasuk putaran sebelum terputus (`putaran_cek_fakta`,

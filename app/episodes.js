@@ -56,8 +56,21 @@ export function readEpisode(id) {
     const start = Date.parse(st.dibuat);
     if (Number.isFinite(start) && Number.isFinite(end) && end > start) lama = Math.max(1, Math.round((end - start) / 60000));
   }
+  // the owner's approval gates (pesanan "auto"): AUTO on = the team goes on by itself; off = it stops after the
+  // script (menunggu "naskah") and after the voice (menunggu "audio") until the owner presses "Lulus"
+  const pesanan = readJson(path.join(dir, 'pesanan.json'), {});
+  const auto = typeof st.auto === 'boolean' ? st.auto : pesanan.auto !== false;
+  const menunggu = ['naskah', 'audio'].includes(st.menunggu) ? st.menunggu : '';
+  let tinjau = null;   // what the owner reviews before pressing "Lulus"
+  if (menunggu === 'naskah') {
+    const sc = readJson(path.join(dir, 'script.json'), {});
+    tinjau = { naskah: (Array.isArray(sc.narasi) ? sc.narasi.map(n => n?.teks || '').filter(Boolean) : []) };
+  } else if (menunggu === 'audio') {
+    const wav = ['narasi.wav', 'narasi.mp3'].find(f => fs.existsSync(path.join(dir, 'audio', f)));
+    tinjau = { suara: wav ? `/konten/${encodeURIComponent(id)}/audio/${wav}?v=${Math.round(fs.statSync(path.join(dir, 'audio', wav)).mtimeMs)}` : null };
+  }
   return {
-    id, judul: st.judul || id, status: st.status || 'draf', statusLabel: STATUS[st.status || 'draf'] || st.status,
+    id, judul: st.judul || id, status: st.status || 'draf', auto, menunggu, tinjau, acc: Array.isArray(st.acc) ? st.acc : [], statusLabel: STATUS[st.status || 'draf'] || st.status,
     dibuat: st.dibuat || null, diperbarui: st.diperbarui || null, alasan: st.alasan || '', sumber: st.sumber || 'manual',
     adegan: (proj.scenes || []).length, fps: proj.fps || 30,
     bahan: { footage: countFiles(path.join(dir, 'footage')), audio: countFiles(path.join(dir, 'audio')), assets: countFiles(path.join(dir, 'assets')) },
@@ -67,6 +80,7 @@ export function readEpisode(id) {
     cover: cover ? `/konten/${encodeURIComponent(id)}/posting/cover.jpg` : null,
     catatan: st.catatan || '',
     lama_menit: lama, mode: st.mode || '',
+    render_detik: Number(readJson(path.join(dir, 'out', 'render.json'), {}).detik) || null,   // last render's time (motlab.js)
     repliz: (() => {   // social-media schedules sent through Repliz (posting/repliz.json)
       const r = readJson(path.join(dir, 'posting', 'repliz.json'), null);
       const k = (r?.kiriman || []).filter(x => x.status !== 'dihapus');

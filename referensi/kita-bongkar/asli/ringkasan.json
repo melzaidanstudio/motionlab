@@ -1,0 +1,15 @@
+{
+  "nama": "kita-bongkar",
+  "deskripsi": "Explainer diagnosis 3D kartun bergaris tinta: satu tarikan kamera tanpa potongan membongkar benda rumah tangga yang makin lemah, dengan HUD angka indikator yang turun-naik dan badge status, daftar penyebab bernomor yang bertambah di pita atas, label panah berwarna makna, cincin sorot, caption per kata bersorot kuning, dan stiker teks besar di momen kunci; ditutup solusi murah dan angka kembali sehat.",
+  "format": {
+    "jenis": "explainer motion graphic 3D cutaway dengan narasi",
+    "platform_dugaan": "Instagram Reels / TikTok",
+    "orientasi": "vertikal 9:16 (sumber 720x1280, 30 fps)",
+    "kelas_durasi": "mid-short 60-90 dtk (sumber 74,0 dtk)",
+    "cut": 0,
+    "shot": 1
+  },
+  "kata_kunci": ["kita bongkar", "diagnosis", "3d cutaway", "toon shading", "garis tinta", "hud angka", "badge status", "daftar penyebab bernomor", "cincin sorot", "label panah", "caption per kata", "stiker teks", "satu tarikan kamera"],
+  "cover_frame": 4,
+  "keyakinan": "Tinggi untuk tata letak, palet, HUD, kartu penyebab, label, caption (terbaca jelas di 9 frame). Sedang untuk jalur kamera di antara sampel (dibaca dari lembar kontak, tidak ada cut terukur). Rendah untuk font persis, isi musik, dan ada tidaknya SFX (audio tidak didengar)."
+}

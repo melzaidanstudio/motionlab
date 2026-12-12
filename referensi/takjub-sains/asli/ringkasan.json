@@ -1,0 +1,37 @@
+{
+  "nama": "takjub-sains",
+  "deskripsi": "Explainer fakta sains/hewan vertikal ±34 detik dengan narasi santai bernada takjub: ilustrasi vektor bergradien dengan glow, caption kata per kata di pita gelap ±60–72% tinggi, kotak sorotan biru bergaya seleksi pada kata kunci, chip pil fase di tengah atas, penampang x-ray untuk mekanisme, penghitung angka dengan bar pembanding, tracker langkah bernomor untuk rekap, dan penutup shot lebar lalu fade ke gelap.",
+  "format": {
+    "jenis": "explainer motion graphic (ilustrasi vektor 2D/2,5D + voice-over + caption terbakar)",
+    "platform_dugaan": "TikTok / Instagram Reels / YouTube Shorts",
+    "orientasi": "vertikal 9:16",
+    "resolusi_sumber": "720x1280",
+    "fps": 30,
+    "durasi_detik": 33.92,
+    "kelas_durasi": "short < 60 dtk",
+    "cut": 4,
+    "shot": 5,
+    "panjang_shot_detik": [6.0, 8.1, 6.4, 10.47, 2.95],
+    "waktu_cut_detik": [6.0, 14.1, 20.5, 30.97],
+    "cut_per_menit": 7.08,
+    "bahasa": "id",
+    "audio": "voice-over tunggal santai; musik dan SFX dugaan"
+  },
+  "kata_kunci": [
+    "explainer sains",
+    "fakta hewan",
+    "ilustrasi vektor",
+    "glow",
+    "caption kata per kata",
+    "kotak sorotan seleksi",
+    "chip pil",
+    "penampang x-ray",
+    "penghitung angka",
+    "bar pembanding",
+    "tracker langkah",
+    "bahasa indonesia",
+    "vertikal 9:16"
+  ],
+  "cover_frame": 17,
+  "keyakinan": "Tinggi untuk tata letak, warna, caption, dan perangkat grafis (audit 9,71/10). Paling tidak pasti: waktu muncul/hilang elemen yang hanya terlihat di contact sheet, sifat transisi ke panel pembanding (±4 dtk), tebal kata aktif, dan seluruh musik/SFX. Dua video sumber identik, jadi ciri belum teruji pada variasi topik."
+}

@@ -28,8 +28,13 @@ Baca `<STUDIO>/CLAUDE.md`, `<STUDIO>/docs/KONTRAK.md`, `<STUDIO>/data/brand.json
    - **teliti**: **pencari-ide** meriset TOPIK SLOT INI (bukan mencari topik lain), mulai dari `sumber_awal`, dan
      menulis `01_riset.md`; lalu penulis-naskah → pemeriksa-fakta.
    - **cepat**: tanpa pencari-ide. penulis-naskah ("mode cepat") → **cek-kilat**.
-3. Lalu sutradara-motlab → editor-qc → tim-sosmed, sama seperti `/produksi` (batas revisi 2 putaran, gaya wajib
+3. Gerbang ACC pemilik (bagian "Gerbang ACC pemilik" di `produksi.md`, saklar `auto` dari pesanan, juga ditulis di
+   `status.json` awal bersama `"acc": []`): kalau episode berhenti menunggu pemilik, laporkan dan selesai.
+4. Lalu sutradara-motlab → editor-qc → tim-sosmed, sama seperti `/produksi` (batas revisi 2 putaran, gaya wajib
    dari slot diteruskan ke semua agent; tim-sosmed mengisi `"selesai"` di `status.json`).
+   **Argumen berisi `tahap=awal`** (aplikasi selalu memakainya): ganti langkah 4 dengan aturan `tahap=awal` di
+   `produksi.md`: sutradara-motlab "HANYA SUARA", gerbang audio, lalu `"status": "suara"` dan selesai. Adegan, render,
+   QC, dan sosmed diantrekan aplikasi untuk run lain, satu video per giliran.
 
 ## Aturan khusus worker
 - GPU dipakai bergiliran. Kalau `app/cli/render.js` atau `app/cli/suara.js` mencetak `ANTRE` (kode keluar 75),

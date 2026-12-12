@@ -1,0 +1,64 @@
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__END__" data-width="1080" data-height="1920">
+      <div id="bg" class="layer"></div>
+
+      <svg id="s2d" class="layer" viewBox="0 0 1080 1920">
+        <defs>
+          <radialGradient id="gHalo" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#ffd36b" stop-opacity="0.75" />
+            <stop offset="1" stop-color="#ffd36b" stop-opacity="0" />
+          </radialGradient>
+          <radialGradient id="gMoonGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#ffc53d" stop-opacity="0.32" />
+            <stop offset="1" stop-color="#ffc53d" stop-opacity="0" />
+          </radialGradient>
+          <radialGradient id="gRed" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#ff6369" stop-opacity="0.9" />
+            <stop offset="1" stop-color="#ff6369" stop-opacity="0" />
+          </radialGradient>
+          <radialGradient id="gEdgeR" cx="50%" cy="50%" r="70%">
+            <stop offset="0.55" stop-color="#e5484d" stop-opacity="0" />
+            <stop offset="1" stop-color="#8a1218" stop-opacity="0.85" />
+          </radialGradient>
+          <clipPath id="cpMoon"><circle cx="0" cy="0" r="64" /></clipPath>
+          <filter id="fWorld" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur id="fWorldB" stdDeviation="0" /></filter>
+          <filter id="fStage" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur id="fStageB" stdDeviation="0" /></filter>
+        </defs>
+
+        <g id="world">
+          <g id="sky"></g>
+          <g id="cam">
+            <g id="back"></g>
+            <g id="trees"></g>
+            <g id="fxBack"></g>
+            <g id="actors"></g>
+            <g id="fxFront"></g>
+          </g>
+          <rect id="tint" x="0" y="0" width="1080" height="1920" fill="#3a1406" opacity="0" />
+          <rect id="night" x="0" y="0" width="1080" height="1920" fill="#000814" opacity="0" />
+          <rect id="dim" x="0" y="0" width="1080" height="1920" fill="#060606" opacity="0" />
+          <rect id="edgeR" x="0" y="0" width="1080" height="1920" fill="url(#gEdgeR)" opacity="0" />
+          <g id="ovl"></g>
+        </g>
+        <g id="stage2" opacity="0"></g>
+      </svg>
+
+      <div id="vignette" class="layer"></div>
+      <div id="scrim" class="layer"></div>
+
+      <div class="tag" id="tagPsi"><span class="pill slate">PSIKOLOGI</span></div>
+      <div class="tag" id="tagRugi"><span class="pill">TAKUT RUGI</span></div>
+      <div class="tag" id="tagTet"><span class="pill slate">TETANGGA</span></div>
+      <div class="tag" id="tagCta"><span class="pill amber">KETIK VIRAL DI KOMENTAR</span></div>
+
+      <div id="cite" data-layout-ignore>Kahneman &amp; Tversky, 1979</div>
+      <div id="foot" data-layout-ignore>Ilustrasi · cerita fabel</div>
+      <div id="cap"></div>
+
+      <audio id="vo" src="assets/vo.wav" data-start="0" data-duration="__AUD__" data-track-index="9"></audio>
+    </div>
+
+    <script>
+      /*CAPS*/
+    </script>
+    <script>

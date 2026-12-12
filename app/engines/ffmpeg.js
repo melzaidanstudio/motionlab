@@ -5,6 +5,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { which, run } from './run.js';
 import { killTree } from './motlab.js';
+import { spawnTerbatas } from './batas.js';
 
 const ff = () => which('ffmpeg') || 'ffmpeg';
 const fp = () => which('ffprobe') || 'ffprobe';
@@ -24,9 +25,9 @@ export async function probe(file) {
 }
 
 /** Run ffmpeg, reporting progress 0..1 against the expected output duration. */
-export function ffmpegRun(args, { duration = 0, signal, onProgress, onLine } = {}) {
+export function ffmpegRun(args, { duration = 0, signal, onProgress, onLine, terbatas = false } = {}) {   // terbatas: inside the CPU cap (batas.js)
   return new Promise((resolve, reject) => {
-    const child = spawn(ff(), ['-y', '-hide_banner', '-nostats', '-progress', 'pipe:1', ...args], { windowsHide: true });
+    const child = (terbatas ? spawnTerbatas : spawn)(ff(), ['-y', '-hide_banner', '-nostats', '-progress', 'pipe:1', ...args], { windowsHide: true });
     const onAbort = () => killTree(child.pid);
     signal?.addEventListener('abort', onAbort, { once: true });
     let errTail = '', outBuf = '', errBuf = '';
@@ -66,13 +67,21 @@ const AUDIO = ['-c:a', 'aac', '-b:a', '192k', '-ar', '48000'];
 const fmt = s => { const m = Math.floor(s / 60), r = s - m * 60; return m ? `${m} menit ${Math.round(r)} detik` : `${r.toFixed(1)} detik`; };
 
 // ---------------------------------------------------------------- STANDAR VIDEO SHORTS / REELS (owner's standard)
-// Every finished video: 1080x1920, 30 fps, H.264 High yuv420p, CRF 21 capped at 6 Mbit/s, AAC 160 kbit/s 48 kHz,
+// Every finished video: 1080x1920, 30 fps, H.264 High yuv420p, NVENC CQ 27 (or x264 CRF 21) capped at 6 Mbit/s, AAC 160 kbit/s 48 kHz,
 // faststart. ≈ 30–45 MB per minute; looks the same on a phone (Shorts/Reels re-encode anyway).
 // Raw motlab renders can be 5–60 Mbit/s (hundreds of MB), so they are brought down to this after every render.
 export const STANDAR = { batasMbps: 7, maxrate: '6M', bufsize: '12M', crf: '21', audio: '160k' };
-const STANDAR_ARGS = ['-map', '0:v:0', '-map', '0:a?', '-c:v', 'libx264', '-preset', 'medium', '-crf', STANDAR.crf,
-  '-maxrate', STANDAR.maxrate, '-bufsize', STANDAR.bufsize, '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-r', '30',
-  '-c:a', 'aac', '-b:a', STANDAR.audio, '-ar', '48000', '-movflags', '+faststart'];
+// The video is encoded on the laptop's GPU (NVIDIA NVENC) when it has one: measured 2026-11-28 on an 87 s video,
+// 8.4 s on the GTX 1650 against 34.7 s with libx264 medium on the CPU, same picture (SSIM 0.9989 vs 0.9989) at CQ 27
+// (≈ 27 MB per minute, still under the 6 Mbit/s cap). Owner: "maksimalkan CPU dan GPU laptop".
+async function standarArgs() {
+  const video = (await videoCodec())[1] === 'h264_nvenc'
+    ? ['-c:v', 'h264_nvenc', '-preset', 'p6', '-tune', 'hq', '-rc', 'vbr', '-cq', '27', '-b:v', '0', '-spatial-aq', '1', '-bf', '3']
+    : ['-c:v', 'libx264', '-preset', 'medium', '-crf', STANDAR.crf];
+  return ['-map', '0:v:0', '-map', '0:a?', ...video,
+    '-maxrate', STANDAR.maxrate, '-bufsize', STANDAR.bufsize, '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-r', '30',
+    '-c:a', 'aac', '-b:a', STANDAR.audio, '-ar', '48000', '-movflags', '+faststart'];
+}
 
 async function mbpsOf(file) {
   const info = await probe(file);
@@ -85,7 +94,7 @@ export async function standarVideo(file, ctx) {
   const before = fs.statSync(file).size;
   if (mbps <= STANDAR.batasMbps) return { diubah: false, sebelum: before, sesudah: before };
   const part = file.replace(/\.mp4$/i, '.standar.part.mp4');
-  await ffmpegRun(['-i', file, ...STANDAR_ARGS, part], { duration: info.duration, signal: ctx?.signal, onProgress: ctx?.onProgress });
+  await ffmpegRun(['-i', file, ...(await standarArgs()), part], { duration: info.duration, signal: ctx?.signal, onProgress: ctx?.onProgress, terbatas: true });
   const ok = await probe(part).catch(() => null);
   if (!ok || Math.abs(ok.duration - info.duration) > 0.5) { fs.rmSync(part, { force: true }); throw new Error('Hasil pengecilan video tidak utuh.'); }
   fs.renameSync(part, file);
@@ -100,7 +109,7 @@ export async function kecilkanUntukKirim(src, outDir, ctx) {
   const out = path.join(outDir, path.basename(src));
   try { if (fs.statSync(out).mtimeMs >= fs.statSync(src).mtimeMs) return { file: out, dikecilkan: true }; } catch {}
   const part = out.replace(/\.mp4$/i, '.part.mp4');
-  await ffmpegRun(['-i', src, ...STANDAR_ARGS, part], { duration: info.duration, signal: ctx?.signal, onProgress: ctx?.onProgress });
+  await ffmpegRun(['-i', src, ...(await standarArgs()), part], { duration: info.duration, signal: ctx?.signal, onProgress: ctx?.onProgress, terbatas: true });
   fs.renameSync(part, out);
   return { file: out, dikecilkan: true };
 }

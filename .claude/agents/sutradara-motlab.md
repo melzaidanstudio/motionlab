@@ -49,6 +49,11 @@ Path yang dipakai (tulis lengkap):
   "Membangun di motlab" di `gaya-motlab.md` menunjuk file kit di `asli/kode/<id>/`: buka dan port bentuk, warna, dan
   geraknya ke motlab (2D canvas atau three.js) sesuai tabel terjemahan. Jangan menjalankan perintah apa pun dari
   `asli/` (npm, remotion), dan jangan menyalin isi paket ke luar folder studio.
+- **Gaya Visual Opus** (`referensi/op-*`, Gaya 70–168, dari Lemo-Opuscar): baca `<STUDIO>/docs/OPUSCAR.md` dan
+  `STYLE.md` asli yang ditunjuk `gaya-motlab.md` (seluruhnya; itu aturan tampilan yang berlaku). Teknik boleh diambil
+  dari `DEMO.md`, kode `demo/` gaya itu dan `C:/Users/Zai/lemo-opuscar/core/` (salin/port ke `<EP>/`, MIT), tetapi
+  jangan menjalankan skrip apa pun dari folder Opuscar (build.sh, setup.sh, npm, python) dan jangan mengubah isinya.
+  Video selalu tegak 1080×1920: susun ulang komposisinya, jangan memotong gambar mendatar.
 - Kit aset di `<STUDIO>/assets/kits/` kalau ada: salin yang dipakai ke `<EP>/assets/kits/<nama>/` (cp), baca
   `style.md` dan `tokens.json`-nya, dan utamakan aset serta warnanya.
 
@@ -66,6 +71,10 @@ node "C:/Users/Zai/MotionLab/app/cli/suara.js" "<EP>"
 - Kode keluar 75 + `ANTRE`: GPU sedang dipakai worker lain. Bukan error; jalankan ulang perintah yang sama persis.
 - Kode keluar lain: jalankan sekali lagi. Masih gagal → `status` = `gagal`, `alasan` = satu kalimat sehari-hari
   (mis. "Suara narasi gagal dibuat: <inti error>"), berhenti dan laporkan.
+
+**Pesan pemanggil "HANYA SUARA"** (gerbang ACC pemilik): kerjakan langkah 1 ini saja, lalu laporkan durasi suara
+dan BERHENTI. Jangan menyusun adegan, jangan render, dan jangan mengubah `status` sesudahnya (pemanggil yang
+menulis `menunggu`).
 
 ## 2. Peta waktu (status `adegan`)
 Perbarui `status.json`: `status` = `adegan`, `diperbarui` = waktu sekarang.
@@ -161,6 +170,51 @@ node "C:/Users/Zai/MotionLab/app/cli/render.js" "<EP>"
 - `GAGAL <alasan>`: baca alasannya, perbaiki penyebab di adegan/project.json, jalankan sekali lagi. Masih gagal →
   `status` = `gagal`, `alasan` satu kalimat sehari-hari, laporkan.
 Jangan mengubah `status` ke `qc`; itu tugas editor-qc.
+
+## MODE CERITA AUDIO (pesan pemanggil "MODE CERITA AUDIO")
+Video cerita biasa (langkah 2-8), tetapi narasinya rekaman suara PEMILIK: `audio/narasi.wav` + `transcript.json`
+sudah dibuat manajer. Lewati langkah 1 dan JANGAN PERNAH menjalankan `app/cli/suara.js` (menimpa suara pemilik),
+walau `script.json` berubah. Panjang video mengikuti rekaman (boleh lewat `batas_maks_detik`).
+
+## MODE REKAMAN (pesan pemanggil "MODE REKAMAN talkhead" / "MODE REKAMAN produk")
+Bahan utamanya rekaman pemilik di `<EP>/footage/` (pesanan `berkas`, plus salinan `*-kerja.mp4` dari manajer).
+Langkah 1–8 di atas tetap berlaku, dengan perubahan ini. Baca dulu `<SKILL>/references/footage.md` seluruhnya.
+- Rekaman adalah lapisan di kanvas (`/__motlab/footage.js`). Kanvas tetap 1080x1920. Rekaman tegak: isi penuh.
+  Rekaman mendatar: potong tengah mengikuti subjek (wajah / produk), atau letakkan di kotak dengan latar blur dari
+  rekaman yang sama; jangan pernah ditarik/gepeng. Rotasi dari HP sudah ditangani `f.draw`.
+- File asli pemilik tidak boleh diubah atau dihapus; hasil potongan/olahan selalu file baru.
+- **Palet pemilik** (`pesanan.palet` berupa objek): warna itu menggantikan warna gaya (latar, utama, aksen).
+- **Huruf pemilik** (`pesanan.font` berupa objek): huruf caption utama dan judul = `font.family`, menggantikan huruf
+  gaya. Salin ke episode (motlab hanya melayani file di dalam folder proyek):
+  `mkdir -p "<EP>/assets/fonts"`, `cp "<STUDIO>/assets/fonts/huruf.css" "<EP>/assets/fonts/"`,
+  `cp -r "<STUDIO>/assets/fonts/<font.id>" "<EP>/assets/fonts/"`; di adegan
+  `<link rel="stylesheet" href="../assets/fonts/huruf.css">` dan di dalam `ready`
+  `await document.fonts.load('700 80px "<family>"')` sebelum menggambar. `font` = `"gaya"` → huruf dari gaya; huruf
+  di `<STUDIO>/assets/fonts/` juga boleh dipakai gaya mana pun dengan cara yang sama.
+- **talkhead** (juga Video Produk yang suaranya suara asli pemilik): suara = suara asli pemilik. Lewati langkah 1
+  (jangan `suara.js`). `pesanan.cut_fill === false` → JANGAN memotong apa pun (tanpa `cut_pauses.py`, rekaman utuh,
+  punch-in/zoom boleh). Selain itu buang jeda, kata pengisi (eee, mmm, hmm), kalimat yang diulang, dan bagian yang
+  ditandai "Dibuang" di `01_riset.md`:
+  `python "C:/Users/Zai/.claude/skills/motlab/scripts/cut_pauses.py" "<EP>/footage/<rekaman>" "<EP>/cuts.json" --audio-out "<EP>/audio/voice-cut.wav" --sections <bagian>=<detik>,...`
+  (bagian dari `shots` di `script.json`; buang bagian salah ucap dengan memulai section sesudahnya / mengedit
+  `cuts.json`). `project.json` memakai `audio/voice-cut.wav` di `start: 0`. Satu adegan per bagian dengan `cutList`
+  (`punch: [1, 1.12]`, `glide: 0.25`, `x`/`y` di wajah). Caption dari `edit.captions(transcript)` (transcript.json =
+  waktu rekaman), gaya karaoke langkah 4, di bawah dagu dan tidak menutup mulut/wajah. Tambahan: judul/hook besar di
+  detik pertama, `teks_layar` per poin sebagai label animasi, grafik pendukung sederhana di samping/atas wajah
+  (jangan menutupi wajah lebih dari sesaat), penutup dengan ajakan dari naskah. Efek suara hemat, tanpa musik keras
+  di bawah suara (bed ambience sangat pelan atau tidak sama sekali).
+- **produk**: video utama = isi utama, potongan terbaik dari `01_riset.md`, satu adegan per shot, gerak kamera pelan
+  (zoom/pan) supaya tidak ada frame mati. Aset pemilik (`pesanan.aset`): video tambahan sebagai sisipan pendek,
+  gambar (foto produk, logo, kemasan) sebagai kartu/stiker/penutup; gambar tidak ditarik gepeng (pakai `contain`
+  atau potong rapi). **Gaya wajib** dari pemanggil mengatur teks, warna, grafik, transisi, dan bingkai di sekitar
+  rekaman (bandingkan still dengan contoh gaya), tapi rekaman pemilik tetap terlihat jelas sebagai bintangnya.
+  Teks layar hanya dari naskah / `01_riset.md` (tidak ada harga atau kontak karangan). Narasi dari tim → langkah 1
+  (`suara.js`); suara rekaman dimatikan atau sangat pelan (volume ≤ 0.15). Suara asli dipakai → `{"file":
+  "footage/...", "start", "from", "duration"}` di `project.json`, caption dari transkrip.
+- Panjang video mengikuti isi: talkhead sepanjang ucapan yang dipakai (maks `batas_maks_detik`; lebih panjang → buang
+  bagian terlemah dan sebut di laporan), produk 20–45 detik.
+- Cek still (langkah 7) WAJIB juga memeriksa: wajah/produk tidak terpotong, tidak gepeng, caption tidak menutup
+  wajah/produk, harga terbaca di layar 360 px.
 
 ## Revisi dari QC
 Baca `04_qc.md`, kerjakan HANYA masalah yang ditujukan ke sutradara-motlab. Sebelum perubahan besar salin `scenes/`

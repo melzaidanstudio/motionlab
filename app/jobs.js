@@ -56,10 +56,10 @@ export const listJobs = () => jobs.map(pub);
  * `run(ctx)` does the work; ctx has step(text, why, progress), line(text), progress(0..1) and signal.
  * It returns a short result sentence (or an object { pesan, ...extra }).
  */
-export function enqueue({ jenis, judul, episode = null, run, lane = 'gpu' }) {
+export function enqueue({ jenis, judul, episode = null, run, lane = 'gpu', pesanan = null, auto }) {
   const j = {
-    id: String(++seq), jenis, judul, episode, lane, status: 'antri',
-    langkah: 'Menunggu giliran (tugas berat dikerjakan satu per satu).', keterangan: '', progress: null,
+    id: String(++seq), jenis, judul, episode, lane, status: 'antri', ...(pesanan ? { pesanan } : {}), ...(typeof auto === 'boolean' ? { auto } : {}),
+    langkah: BEBAS.has(lane) ? 'Memulai…' : (MAKS[lane] > 1 ? `Menunggu giliran (maksimal ${MAKS[lane]} video dibuat bersamaan).` : 'Menunggu giliran (tugas berat dikerjakan satu per satu).'), keterangan: '', progress: null,
     dibuat: new Date().toISOString(), mulai: null, selesai: null, pesan: '', log: [], teknis: [], run, ctrl: new AbortController(),
   };
   jobs.push(j);
@@ -67,6 +67,13 @@ export function enqueue({ jenis, judul, episode = null, run, lane = 'gpu' }) {
   emit(j);
   pump();
   return pub(j);
+}
+
+/** Change a few public fields of a job (e.g. its order's AUTO switch) and tell every window. */
+export function ubahTugas(id, patch) {
+  const j = jobs.find(x => x.id === id);
+  if (j) { Object.assign(j, patch); emit(j); }
+  return j ? pub(j) : null;
 }
 
 export function cancel(id) {
@@ -80,17 +87,33 @@ export function cancel(id) {
 /** Is a job of this kind waiting or running? */
 export const activeJob = jenis => jobs.find(x => x.jenis === jenis && ['antri', 'jalan'].includes(x.status));
 
-// Lanes run independently, each one job at a time: 'gpu' (render, whisper, ffmpeg) and 'produksi' (the agent team,
-// which runs for hours and does its own rendering through app/cli).
-const busy = new Set();
+// Lanes run independently, one job at a time unless MAKS says more: 'gpu' (render, whisper, ffmpeg) and 'produksi' (the agent team
+// drawing the scenes and rendering, which runs for a long time and does its own rendering through app/cli).
+// Lanes in BEBAS never wait: every job starts at once. 'awal' = the team writing the script and making the voice
+// (owner, 2026-11-28: "naskah dan audio selalu dibuat dengan tidak antre"); only the drawing waits its turn.
+const BEBAS = new Set(['awal']);
+// How many jobs a lane may run at once (default 1). 'produksi' runs two videos side by side so one slow video
+// (e.g. waiting on the plan limit) does not hold up the next (owner, 2026-12-09: "perbaiki antrian, jangan macet").
+// Safe because every render/whisper inside a team run takes turns through engines/gpulock.js.
+const MAKS = { produksi: 2 };
+const busy = new Map();   // lane -> number of jobs running
+const sibuk = lane => busy.get(lane) || 0;
 function pump() {
-  const lanes = new Set(jobs.filter(x => x.status === 'antri').map(x => x.lane || 'gpu'));
-  for (const lane of lanes) if (!busy.has(lane)) runNext(lane);
+  for (const j of jobs.filter(x => x.status === 'antri' && BEBAS.has(x.lane))) runJob(j);
+  const lanes = new Set(jobs.filter(x => x.status === 'antri' && !BEBAS.has(x.lane)).map(x => x.lane || 'gpu'));
+  for (const lane of lanes) while (sibuk(lane) < (MAKS[lane] || 1) && runNext(lane));
 }
-async function runNext(lane) {
-  const j = jobs.find(x => x.status === 'antri' && (x.lane || 'gpu') === lane);
-  if (!j) return;
-  busy.add(lane);
+function runNext(lane) {
+  // never two jobs on the same video at once
+  const jalan = new Set(jobs.filter(x => x.status === 'jalan' && x.episode).map(x => x.episode));
+  const j = jobs.find(x => x.status === 'antri' && (x.lane || 'gpu') === lane && !(x.episode && jalan.has(x.episode)));
+  if (!j) return false;
+  busy.set(lane, sibuk(lane) + 1);
+  runJob(j);
+  return true;
+}
+async function runJob(j) {
+  const lane = j.lane || 'gpu';
   Object.assign(j, { status: 'jalan', mulai: new Date().toISOString(), langkah: 'Memulai…' });
   emit(j);
   const now = () => new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -98,6 +121,7 @@ async function runNext(lane) {
   const push = (arr, text) => { arr.push(`${now()}  ${text}`); if (arr.length > LOG_LINES) arr.splice(0, arr.length - LOG_LINES); };
   const line = text => push(j.log, text);
   const ctx = {
+    id: j.id,
     signal: j.ctrl.signal,
     line: text => push(j.teknis, text),
     step: (langkah, keterangan = '', progress) => {
@@ -126,7 +150,7 @@ async function runNext(lane) {
   } finally {
     j.selesai = new Date().toISOString();
     emit(j);
-    busy.delete(lane);
+    if (!BEBAS.has(lane)) busy.set(lane, Math.max(0, sibuk(lane) - 1));
     pump();
   }
 }

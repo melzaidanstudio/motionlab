@@ -1,0 +1,21 @@
+{
+  "nama": "th-lime-fuschia",
+  "nomor": 64,
+  "judul": "Gaya 64: Talking Head Lime Fuschia",
+  "ringkas": "Banner judul fuchsia/lime, subtitle dua tingkat, widget UI di tengah, video duotone ungu-magenta.",
+  "cocok_untuk": "Video Produk dari rekaman Anda berbicara ke kamera",
+  "kategori": [
+    "Talking Head"
+  ],
+  "sumber": "motionrev",
+  "palet": {
+    "id": "fuchsia-lime",
+    "nama": "Fuchsia Lime",
+    "warna": [
+      "#2a0f2e",
+      "#e0218a",
+      "#c6f432"
+    ]
+  },
+  "font": "Poppins tebal"
+}

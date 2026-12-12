@@ -25,8 +25,16 @@ karena itulah yang menentukan orang mengetuk, menyimpan, dan membagikan. Pemilik
 - **Pertanyaan** yang mudah dijawab di komentar (pengalaman pribadi, bukan ya/tidak).
 - **CTA** dari `sosmed.cta_penutup` (kosong → ajakan simpan/kirim yang wajar). Sebut `@akun` hanya kalau
   `brand.json.akun` terisi; jangan mengarang nama akun.
-- **Sumber**: satu baris "Sumber: ..." berisi nama sumber utama (tanpa URL panjang).
+- **Sumber**: satu baris "Sumber: ..." berisi nama sumber utama (tanpa URL panjang). Kalau setiap poin sudah
+  menyebut "Peneliti (tahun)", cukup tulis "Sumber: penelitian yang disebut di tiap poin (nama peneliti & tahun)."
 - Bahasa percakapan, emoji 0-3, tanpa HURUF KAPITAL SEMUA, tanpa janji palsu. Hashtag TIDAK ditulis di `caption`.
+- **Panjang (wajib, ditetapkan pemilik 10 Des 2026)**: `caption` + baris hashtag **maks 2.000 huruf**. Batas
+  Instagram dan TikTok 2.200; keterangan 2.408 huruf pernah ditolak Instagram sehingga video gagal tayang. Hitung
+  dengan `node -e "const m=require('<EP>/posting/meta.json');console.log([m.caption,m.hashtag.join(' ')].join('\n\n').length)"`.
+  Kalau naskah membawa caption sendiri (seri Trik Psikologi, Ngantor), buang baris hashtag-nya dari `caption`
+  (pindahkan ke `hashtag`) dan pendekkan bila lewat: rapatkan kalimat, singkat 3+ penulis jadi "dkk.", ringkas
+  baris Sumber. Jangan membuang trik/fakta, catatan kehati-hatian, atau CTA. Aplikasi menolak menjadwalkan
+  keterangan yang lewat batas platform.
 
 ## Hashtag
 Maksimal `sosmed.maks_hashtag` (default 5). Susun: 1-2 spesifik topik, 1-2 niche akun, lalu `hashtag_tetap`

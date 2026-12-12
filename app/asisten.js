@@ -3,7 +3,7 @@
 //   login   — "Masuk dengan akun Claude": OAuth login stored inside data/claude-app
 //   kunci   — a Claude key: subscription token from `claude setup-token` (sk-ant-oat…) or API key (sk-ant-api…)
 //   9router — a local 9router (default http://localhost:20128) + its secret key
-//   server  — any other Anthropic-compatible server + its secret key
+//   server  — any other Anthropic-compatible server + its secret key + (optional) the model the team uses there
 // Non-secret choices live in data/settings.json (asisten.*); keys live in data/rahasia.json.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,13 +17,17 @@ const SECRET = { kunci: 'ASISTEN_KUNCI', '9router': 'ASISTEN_KEY_9ROUTER', serve
 export const jenisKunci = k => (/^sk-ant-oat/.test(k || '') ? 'langganan' : /^sk-ant-api/.test(k || '') ? 'api' : '');
 export const loginFile = () => path.join(DIRS.claude, '.credentials.json');
 
-/** The chosen connection: { mode, base, key }. */
+/** A model name the way servers write them (claude-sonnet-4-5, openai/gpt-5, glm-4.6:cloud…); '' = server's own default. */
+export const MODEL_RE = /^[\w.:\/@+-]{1,120}$/;
+
+/** The chosen connection: { mode, base, key, model }. */
 export function aiConfig() {
   const st = readSettings().asisten || {};
   const s = readSecrets();
   const mode = MODES.includes(st.mode) ? st.mode : (s.ASISTEN_KUNCI ? 'kunci' : '');
   const base = mode === '9router' ? (st.base9router || DEFAULT_9ROUTER) : mode === 'server' ? (st.baseServer || '') : '';
-  return { mode, base, key: SECRET[mode] ? String(s[SECRET[mode]] || '').trim() : '' };
+  const model = mode === 'server' && MODEL_RE.test(st.modelServer || '') ? st.modelServer : '';
+  return { mode, base, key: SECRET[mode] ? String(s[SECRET[mode]] || '').trim() : '', model };
 }
 
 /** Ready to work? (login: the app's own credentials exist) */
@@ -36,11 +40,11 @@ export function aiSiap(c = aiConfig()) {
 }
 
 /** Store a connection (after it was tested). */
-export function simpanAsisten({ mode, base, key }) {
+export function simpanAsisten({ mode, base, key, model }) {
   const cur = readSettings().asisten || {};
   const next = { ...cur, mode };
   if (mode === '9router') next.base9router = base || DEFAULT_9ROUTER;
-  if (mode === 'server') next.baseServer = base;
+  if (mode === 'server') { next.baseServer = base; next.modelServer = model || ''; }
   saveSettings({ asisten: next });
   if (SECRET[mode] && key !== undefined) saveSecret(SECRET[mode], key);
 }
@@ -56,7 +60,7 @@ export function rapikanBase(u) {
   try { const x = new URL(s); if (!/^https?:$/.test(x.protocol)) return ''; return s; } catch { return ''; }
 }
 
-const STRIP = ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'ANTHROPIC_BASE_URL', 'ANTHROPIC_MODEL', 'ANTHROPIC_SMALL_FAST_MODEL',
+const STRIP = ['CLAUDE_CODE_SUBAGENT_MODEL', 'ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'ANTHROPIC_BASE_URL', 'ANTHROPIC_MODEL', 'ANTHROPIC_SMALL_FAST_MODEL',
   'ANTHROPIC_DEFAULT_HAIKU_MODEL', 'ANTHROPIC_DEFAULT_SONNET_MODEL', 'ANTHROPIC_DEFAULT_OPUS_MODEL',
   'CLAUDE_CODE_OAUTH_TOKEN', 'CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT'];
 /** Environment for a Claude Code process with connection `c`. */
@@ -71,6 +75,12 @@ export function envFor(c, extra = {}) {
     env.ANTHROPIC_BASE_URL = rapikanBase(c.base);
     env.ANTHROPIC_AUTH_TOKEN = c.key || 'tanpa-kunci';     // 9router may run without a key
     env.CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = '1';
+  }
+  // the owner's chosen model on another server: every agent uses it, whatever model name the agent asks for
+  // (the team's agents and runTeam ask for "sonnet"/"opus"/"haiku"; those names mean this model there)
+  if (c.mode === 'server' && c.model) {
+    for (const v of ['ANTHROPIC_MODEL', 'ANTHROPIC_DEFAULT_OPUS_MODEL', 'ANTHROPIC_DEFAULT_SONNET_MODEL', 'ANTHROPIC_DEFAULT_HAIKU_MODEL',
+      'ANTHROPIC_SMALL_FAST_MODEL', 'CLAUDE_CODE_SUBAGENT_MODEL']) env[v] = c.model;
   }
   return env;
 }

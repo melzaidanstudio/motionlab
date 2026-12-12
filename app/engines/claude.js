@@ -105,6 +105,8 @@ export function describe(name, input = {}) {
       const c = String(input.command || '');
       if (/app\/cli\/suara\.js|app\\cli\\suara\.js/.test(c)) return ['Membuat suara narasi dan mengukur waktu setiap kata', 'Suara dari Speko, lalu whisper mencatat kapan setiap kata diucapkan supaya caption pas.'];
       if (/app\/cli\/render\.js|app\\cli\\render\.js/.test(c)) return ['Membuat file MP4', 'Chrome menggambar setiap frame. Biasanya 1–3 menit.'];
+      if (/app[\\/]cli[\\/]transkrip\.js/.test(c)) return ['Mendengarkan rekaman Anda dan menulis kata per kata', 'Supaya tulisan berjalan di video pas dengan ucapan.'];
+      if (/cut_pauses\.py/.test(c)) return ['Membuang jeda dan bagian yang diam', 'Rekaman asli Anda tidak diubah.'];
       if (/app[\\/]cli[\\/]repliz\.js/.test(c)) {
         const sub = (/repliz\.js"?\s+(\w+)/.exec(c) || [])[1];
         const label = { akun: 'Melihat akun media sosial', siap: 'Melihat video yang siap diunggah', cek: 'Memeriksa jadwal di Repliz', batal: 'Membatalkan jadwal di Repliz' }[sub]
@@ -207,7 +209,7 @@ export function tesAsisten(c = aiConfig()) {
       const why = `${j?.result || ''} ${err}`.toLowerCase();
       if (server && /econnrefused|enotfound|fetch failed|unable to connect|connection error|connect/.test(why)) return resolve({ ok: false, pesan: c.mode === '9router' ? '9router tidak bisa dihubungi. Pastikan 9router sudah berjalan, dan alamat servernya benar.' : 'Server tidak bisa dihubungi. Periksa alamat servernya.' });
       if (/401|403|invalid|unauthori|authentication|expired|revoked|not logged in|login/.test(why)) return resolve({ ok: false, pesan: c.mode === 'login' ? 'Akun Claude belum masuk atau sudah keluar. Tekan "Masuk dengan akun Claude".' : 'Secret key ditolak. Salin lagi dengan lengkap, atau buat yang baru.' });
-      if (server && /model/.test(why)) return resolve({ ok: false, pesan: 'Server menjawab, tetapi tidak mengenal model Claude yang diminta. Atur model bawaan di server itu.' });
+      if (server && /model/.test(why)) return resolve({ ok: false, pesan: c.model ? `Server menjawab, tetapi tidak mengenal model "${c.model}". Periksa nama model agent, atau pilih dari daftar.` : 'Server menjawab, tetapi tidak mengenal model yang diminta. Isi nama model agent, atau atur model bawaan di server itu.' });
       if (/credit|balance|billing|quota|usage limit|rate limit|429/.test(why)) return resolve({ ok: false, pesan: 'Kuota atau saldo Claude untuk kunci ini habis. Coba lagi nanti, atau isi saldo.' });
       if (/enotfound|network|econn|timed out/.test(why)) return resolve({ ok: false, pesan: 'Tidak bisa tersambung ke internet. Periksa koneksi, lalu coba lagi.' });
       resolve({ ok: false, pesan: 'Asisten belum bisa menjawab. Coba lagi sebentar lagi.', teknis: (j?.result || err).slice(0, 300) });

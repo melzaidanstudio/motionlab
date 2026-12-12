@@ -1,0 +1,21 @@
+{
+  "nama": "th-sky-creator-reel",
+  "nomor": 67,
+  "judul": "Gaya 67: Talking Head Sky Creator",
+  "ringkas": "B-roll 3D biru langit dengan kartu UI melayang, whip dan zoom cut, CTA komentar kata kunci.",
+  "cocok_untuk": "Video Produk dari rekaman Anda berbicara ke kamera",
+  "kategori": [
+    "Talking Head"
+  ],
+  "sumber": "motionrev",
+  "palet": {
+    "id": "biru-langit",
+    "nama": "Biru Langit",
+    "warna": [
+      "#0e2a47",
+      "#8ec9ff",
+      "#ffffff"
+    ]
+  },
+  "font": "Instrument Serif (miring)"
+}

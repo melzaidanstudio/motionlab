@@ -12,12 +12,14 @@ try {
 } catch {}
 </script>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/huruf/huruf.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="i-buat" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-hasil" viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="9.5" y="4" width="5" height="11" rx="1.5"/><rect x="16" y="4" width="5" height="7" rx="1.5"/></symbol>
+    <symbol id="i-bedah" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M8 10.5h5M10.5 8v5"/></symbol>
     <symbol id="i-studio" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
     <symbol id="i-atur" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
     <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></symbol>
@@ -34,6 +36,11 @@ try {
   <div class="brand"><img src="ikon.png" alt=""><div>motionlab<small>Studio video Anda</small></div></div>
 
   <button class="tab" data-t="buat" aria-label="Buat Video"><svg aria-hidden="true" focusable="false"><use href="#i-buat"/></svg><span>Buat Video<small aria-hidden="true">Tulis topik baru</small></span></button>
+  <div class="submenu" id="subBuat" role="group" aria-label="Jenis video" hidden>
+    <button class="subtab" data-sub="buat">Video Cerita</button>
+    <button class="subtab" data-sub="produk">Video Produk</button>
+  </div>
+  <button class="tab" data-t="bedah" aria-label="Bedah Video"><svg aria-hidden="true" focusable="false"><use href="#i-bedah"/></svg><span>Bedah Video<small aria-hidden="true">Tiru gaya video lain</small></span></button>
   <button class="tab" data-t="papan" aria-label="Papan Video"><svg aria-hidden="true" focusable="false"><use href="#i-hasil"/></svg><span>Papan Video<small aria-hidden="true">Semua video Anda</small><b class="cnt" id="dotPapan" hidden></b></span>
     <b class="warn-dot" id="dotPerlu" hidden><span aria-hidden="true">!</span><span class="sr">ada video yang perlu dicek</span></b></button>
   <button class="tab" data-t="studio" aria-label="Studio"><svg aria-hidden="true" focusable="false"><use href="#i-studio"/></svg><span>Studio<small aria-hidden="true">Ubah video sendiri</small></span></button>
@@ -79,15 +86,27 @@ try {
       <ul class="lane-list perlu-list" id="lane-perlu"></ul>
     </div>
     <div class="board" id="board">
+      <div class="lane" data-lane="naskah" role="region" aria-labelledby="h-naskah">
+        <div class="col-head"><h2 id="h-naskah">Naskah</h2><span class="count" id="n-naskah">0</span></div>
+        <p class="col-sub">Tim menulis naskah</p>
+        <ul class="lane-list" id="lane-naskah"></ul>
+        <p class="col-empty" id="e-naskah">Tidak ada naskah yang ditulis.</p>
+      </div>
+      <div class="lane" data-lane="audio" role="region" aria-labelledby="h-audio">
+        <div class="col-head"><h2 id="h-audio">Audio</h2><span class="count" id="n-audio">0</span></div>
+        <p class="col-sub">Tim membuat suara</p>
+        <ul class="lane-list" id="lane-audio"></ul>
+        <p class="col-empty" id="e-audio">Tidak ada suara yang dibuat.</p>
+      </div>
       <div class="lane" data-lane="antre" role="region" aria-labelledby="h-antre">
         <div class="col-head"><h2 id="h-antre">Antre</h2><span class="count" id="n-antre">0</span></div>
-        <p class="col-sub">Menunggu giliran</p>
+        <p class="col-sub">Menunggu giliran dibuat</p>
         <ul class="lane-list" id="lane-antre"></ul>
         <p class="col-empty" id="e-antre">Tidak ada yang menunggu.</p>
       </div>
       <div class="lane" data-lane="dibuat" role="region" aria-labelledby="h-dibuat">
         <div class="col-head"><h2 id="h-dibuat">Sedang dibuat</h2><span class="count" id="n-dibuat">0</span></div>
-        <p class="col-sub">Tim mengerjakan sendiri</p>
+        <p class="col-sub">Tim membuat gambar dan videonya</p>
         <ul class="lane-list" id="lane-dibuat"></ul>
         <p class="col-empty" id="e-dibuat">Tim sedang santai.</p>
       </div>
@@ -109,10 +128,119 @@ try {
     <p class="sr" id="papanSr" role="status"></p>
   </section>
 
-  <!-- ===== Buat Video: short order form ===== -->
+  <!-- ===== Buat Video → Video Produk: the owner's own video (Talking Head styles), edited by the team ===== -->
+  <section id="produk">
+    <h1>Video Produk</h1>
+    <p class="sub">Kirim video produk Anda. Tim menjadikannya video promosi.</p>
+    <form class="card order rek" id="formProduk" data-jenis="produk" novalidate>
+      <div class="order-main">
+        <span class="lbl">1. Video utama</span>
+        <label class="drop rek-drop" data-slot="utama" data-maks="1" data-terima="video">
+          <input type="file" accept="video/*" hidden>
+          <b>Seret video ke sini</b> atau <u>klik untuk memilih</u>
+          <span>Satu video produk yang menjadi isi utama.</span>
+        </label>
+        <ul class="rek-list" data-slot="utama" aria-live="polite"></ul>
+        <label class="lbl-kecil" for="pdLink">Atau ambil dari link video:</label>
+        <input type="url" id="pdLink" name="link" class="link-besar" autocomplete="off" placeholder="Tempel link YouTube, TikTok, Instagram, Facebook, atau Shopee Video">
+        <p class="hint">Pakai link video milik Anda sendiri. Videonya diunduh tim sebelum mulai bekerja.</p>
+        <span class="lbl mt">2. Tambahan aset <span class="opt">(boleh kosong)</span></span>
+        <label class="drop rek-drop" data-slot="aset" data-maks="10" data-terima="media">
+          <input type="file" accept="video/*,image/*" multiple hidden>
+          <b>Seret video atau gambar ke sini</b> atau <u>klik untuk memilih</u>
+          <span>Mis. foto produk, logo, kemasan, atau video pendek lain. Paling banyak 10 file.</span>
+        </label>
+        <ul class="rek-list" data-slot="aset" aria-live="polite"></ul>
+      </div>
+      <div class="order-side">
+        <span class="lbl" id="lblPdGaya">3. Pilihan gaya</span>
+        <div class="gaya-now" role="group" aria-labelledby="lblPdGaya"><span class="gthumb" id="pdGayaImg" aria-hidden="true">✦</span><b id="pdGayaNama">Biar tim yang pilih</b>
+          <button type="button" class="btn" id="pdGayaBuka" aria-haspopup="dialog">Pilih gaya…</button></div>
+        <fieldset class="palet-pick"><legend class="lbl mt">Warna</legend>
+          <label class="palet"><input type="radio" name="palet" value="gaya" checked><span class="sw bawaan" aria-hidden="true">✦</span>Bawaan gaya</label>
+          <label class="palet"><input type="radio" name="palet" value="fuchsia-lime"><span class="sw" style="--a:#2a0f2e;--b:#e0218a;--c:#c6f432" aria-hidden="true"></span>Fuchsia Lime</label>
+          <label class="palet"><input type="radio" name="palet" value="krem-oranye"><span class="sw" style="--a:#f5ebdd;--b:#2b2118;--c:#f28c28" aria-hidden="true"></span>Krem Oranye</label>
+          <label class="palet"><input type="radio" name="palet" value="biru-langit"><span class="sw" style="--a:#0e2a47;--b:#8ec9ff;--c:#ffffff" aria-hidden="true"></span>Biru Langit</label>
+          <label class="palet"><input type="radio" name="palet" value="plum-lilac"><span class="sw" style="--a:#3b1f4a;--b:#c8a2f0;--c:#f4eef8" aria-hidden="true"></span>Plum Lilac</label>
+          <label class="palet"><input type="radio" name="palet" value="navy-krem"><span class="sw" style="--a:#14213d;--b:#f3e9d2;--c:#e8a33d" aria-hidden="true"></span>Navy Krem</label>
+          <label class="palet"><input type="radio" name="palet" value="monokrom"><span class="sw" style="--a:#111111;--b:#ffffff;--c:#9a9a9a" aria-hidden="true"></span>Monokrom</label>
+          <label class="palet"><input type="radio" name="palet" value="kuning-neon"><span class="sw" style="--a:#111111;--b:#ffe600;--c:#ffffff" aria-hidden="true"></span>Kuning Neon</label>
+          <label class="palet"><input type="radio" name="palet" value="hijau-sage"><span class="sw" style="--a:#344e41;--b:#a3b18a;--c:#f1f3ec" aria-hidden="true"></span>Hijau Sage</label>
+        </fieldset>
+        <fieldset class="palet-pick huruf-pick"><legend class="lbl mt">Huruf</legend>
+          <label class="palet"><input type="radio" name="font" value="gaya" checked><span class="hf bawaan">✦ Bawaan gaya</span></label>
+          <label class="palet"><input type="radio" name="font" value="poppins"><span class="hf" style="font-family:'Poppins';font-weight:700">Poppins</span></label>
+          <label class="palet"><input type="radio" name="font" value="inter"><span class="hf" style="font-family:'Inter';font-weight:800">Inter</span></label>
+          <label class="palet"><input type="radio" name="font" value="instrument-serif"><span class="hf" style="font-family:'Instrument Serif';font-style:italic">Instrument Serif</span></label>
+          <label class="palet"><input type="radio" name="font" value="montserrat"><span class="hf" style="font-family:'Montserrat';font-weight:800">Montserrat</span></label>
+          <label class="palet"><input type="radio" name="font" value="bebas-neue"><span class="hf" style="font-family:'Bebas Neue'">Bebas Neue</span></label>
+          <label class="palet"><input type="radio" name="font" value="playfair"><span class="hf" style="font-family:'Playfair Display';font-weight:600;font-style:italic">Playfair Display</span></label>
+          <label class="palet"><input type="radio" name="font" value="space-grotesk"><span class="hf" style="font-family:'Space Grotesk';font-weight:700">Space Grotesk</span></label>
+          <label class="palet"><input type="radio" name="font" value="lobster"><span class="hf" style="font-family:'Lobster'">Lobster</span></label>
+          <label class="palet"><input type="radio" name="font" value="yellowtail"><span class="hf" style="font-family:'Yellowtail'">Yellowtail</span></label>
+          <label class="palet"><input type="radio" name="font" value="pacifico"><span class="hf" style="font-family:'Pacifico'">Pacifico</span></label>
+          <label class="palet"><input type="radio" name="font" value="caveat"><span class="hf" style="font-family:'Caveat';font-weight:700">Caveat</span></label>
+          <label class="palet"><input type="radio" name="font" value="great-vibes"><span class="hf" style="font-family:'Great Vibes'">Great Vibes</span></label>
+        </fieldset>
+        <label class="cek mt"><input type="checkbox" name="cut_fill" value="1" checked>
+          <span><b>Buang jeda dan "eee"</b><small>Bagian diam, kata "eee/hmm", dan kalimat yang diulang dipotong. Matikan kalau ingin rekaman utuh.</small></span></label>
+        <span class="lbl mt">Supaya hasilnya bagus</span>
+        <ul class="tips">
+          <li>Rekam dengan HP berdiri (tegak), di tempat terang.</li>
+          <li>Tunjukkan produk dari dekat dan dari beberapa sisi.</li>
+          <li>Gerakkan HP pelan-pelan.</li>
+        </ul>
+      </div>
+      <div class="order-foot">
+        <label class="saklar-auto"><input type="checkbox" name="auto" role="switch" checked><span class="sw" aria-hidden="true"></span><span><b>AUTO</b><small>Menyala: tim langsung lanjut sampai video jadi. Mati: tim berhenti setelah naskah dan setelah suara, lalu menunggu Anda menekan "Lulus".</small></span></label>
+        <button class="btn primary block" type="submit">Kirim ke tim</button>
+        <p class="hint rek-info" aria-live="polite">Biasanya selesai dalam 20–60 menit. Anda boleh menutup jendela ini setelah rekaman terkirim.</p>
+      </div>
+    </form>
+  </section>
+
+  <!-- ===== Bedah Video (own menu, from motionrev): a video you like becomes a new style ===== -->
+  <section id="bedah">
+    <h1>Bedah Video</h1>
+    <p class="sub">Punya video yang gayanya Anda suka? Kirim ke tim. Tim membedah warna, tulisan, gerak, dan temponya, lalu menjadikannya gaya baru yang bisa Anda pilih.</p>
+    <form class="card order" id="formBedah" novalidate>
+      <div class="order-main">
+        <label class="lbl" for="bdLink">Link video</label>
+        <input type="url" id="bdLink" name="url" autocomplete="off" placeholder="Tempel link YouTube, TikTok, Instagram, Facebook, atau Shopee Video">
+        <p class="hint">Atau kirim file videonya:</p>
+        <label class="drop" id="bdDrop">
+          <input type="file" id="bdFile" accept="video/*" hidden>
+          <b>Seret video ke sini</b> atau <u>klik untuk memilih</u>
+          <span>Satu video, paling lama 15 menit.</span>
+        </label>
+        <ul class="rek-list" id="bdFileList" aria-live="polite"></ul>
+        <label class="lbl mt" for="bdNama">Nama gaya <span class="opt">(boleh kosong)</span></label>
+        <input type="text" id="bdNama" name="nama" maxlength="60" autocomplete="off" placeholder="Contoh: Promo Kopi Hangat">
+      </div>
+      <div class="order-side">
+        <fieldset class="mode-pick satu"><legend class="lbl">Gaya ini untuk apa?</legend>
+          <label class="opt-card"><input type="radio" name="untuk" value="cerita"><b>Video Cerita</b><span>Video edukasi atau cerita dengan suara pembaca</span></label>
+          <label class="opt-card"><input type="radio" name="untuk" value="produk"><b>Video Produk</b><span>Video promosi dari rekaman produk Anda</span></label>
+        </fieldset>
+      </div>
+      <div class="order-foot">
+        <button class="btn primary block" type="submit" id="bdKirim">Bedah video ini</button>
+        <p class="hint" id="bdInfo" aria-live="polite">Biasanya selesai dalam 5–15 menit. Gaya barunya muncul di Pilihan gaya.</p>
+      </div>
+    </form>
+    <h2 class="pane-h">Hasil bedah</h2>
+    <div id="bdDaftar" class="bd-daftar"><p class="empty">Belum ada video yang dibedah.</p></div>
+  </section>
+
+  <!-- ===== Buat Video → Video Cerita: short order form ===== -->
   <section id="buat">
-    <h1>Buat Video</h1>
-    <p class="sub">Tulis topiknya, tim kami yang membuatkan videonya.</p>
+    <h1>Video Cerita</h1>
+    <p class="sub">Tulis topiknya, kirim naskah Anda sendiri, atau kirim rekaman suara Anda. Tim yang membuatkan videonya.</p>
+    <div class="cara-tabs" role="group" aria-label="Cara membuat video cerita">
+      <button type="button" data-cara="topik" aria-pressed="true"><b>Dari topik</b><small>Tim mencari dan menulis isinya</small></button>
+      <button type="button" data-cara="naskah" aria-pressed="false"><b>Upload dari naskah</b><small>Naskah Anda dibacakan suara pembaca</small></button>
+      <button type="button" data-cara="audio" aria-pressed="false"><b>Upload dari audio</b><small>Suara rekaman Anda jadi narasinya</small></button>
+    </div>
     <div class="akun-bar" id="bkAkun" hidden>
       <label for="bkAkunPilih">Video untuk akun</label>
       <select id="bkAkunPilih" title="Daftar akun diambil dari Repliz"></select>
@@ -145,8 +273,71 @@ try {
           <button type="button" class="btn" id="gayaBuka" aria-haspopup="dialog">Pilih gaya…</button></div>
       </div>
       <div class="order-foot">
+        <label class="saklar-auto"><input type="checkbox" name="auto" role="switch" checked><span class="sw" aria-hidden="true"></span><span><b>AUTO</b><small>Menyala: tim langsung lanjut sampai video jadi. Mati: tim berhenti setelah naskah dan setelah suara, lalu menunggu Anda menekan "Lulus".</small></span></label>
         <button class="btn primary block" type="submit" id="btnMulai">Mulai buat video</button>
         <p class="hint" id="mulaiInfo">Biasanya selesai dalam 20–60 menit. Anda boleh menutup jendela ini.</p>
+      </div>
+    </form>
+
+    <!-- Video Cerita from the owner's own script: read aloud by the voice, the team only makes the pictures -->
+    <form class="card order rek" id="formNaskah" data-jenis="naskah" novalidate hidden>
+      <div class="order-main">
+        <label class="lbl" for="nsNaskah">Naskah Anda</label>
+        <textarea id="nsNaskah" name="naskah" rows="9" maxlength="6000" placeholder="Tempel atau ketik naskahnya di sini. Tulis persis seperti yang ingin dibacakan."></textarea>
+        <p class="hint"><span id="nsHitung">0 kata</span> · kira-kira 2 kata per detik (90 detik ≈ 180 kata). Punya file naskah (.txt atau .md)? <label class="link-label"><input type="file" id="nsFile" accept=".txt,.md,.markdown,text/plain,text/markdown" hidden><u>Ambil dari file</u></label></p>
+        <label class="lbl mt" for="nsJudul">Judul <span class="opt">(boleh kosong)</span></label>
+        <input type="text" id="nsJudul" name="judul" maxlength="120" autocomplete="off" placeholder="Contoh: Kenapa langit berwarna biru">
+        <label class="lbl mt" for="nsCatatan">Pesan untuk tim <span class="opt">(boleh kosong)</span></label>
+        <textarea id="nsCatatan" name="catatan" rows="2" placeholder="Contoh: gambarnya untuk anak-anak"></textarea>
+      </div>
+      <div class="order-side">
+        <span class="lbl" id="lblNsGaya">Gaya video</span>
+        <div class="gaya-now" role="group" aria-labelledby="lblNsGaya"><span class="gthumb" id="nsGayaImg" aria-hidden="true">✦</span><b id="nsGayaNama">Biar tim yang pilih</b>
+          <button type="button" class="btn" data-buka-gaya="cerita" aria-haspopup="dialog">Pilih gaya…</button></div>
+        <span class="lbl mt">Yang dikerjakan tim</span>
+        <ul class="tips">
+          <li>Naskah Anda dibacakan apa adanya oleh suara pembaca.</li>
+          <li>Tim membuat gambar, tulisan berjalan, dan efek suaranya.</li>
+          <li>Isi naskah tidak diubah. Kalau ada ejaan yang salah, hanya ejaannya yang dirapikan.</li>
+        </ul>
+      </div>
+      <div class="order-foot">
+        <label class="saklar-auto"><input type="checkbox" name="auto" role="switch" checked><span class="sw" aria-hidden="true"></span><span><b>AUTO</b><small>Menyala: tim langsung lanjut sampai video jadi. Mati: tim berhenti setelah naskah dan setelah suara, lalu menunggu Anda menekan "Lulus".</small></span></label>
+        <button class="btn primary block" type="submit">Kirim ke tim</button>
+        <p class="hint rek-info" aria-live="polite">Biasanya selesai dalam 20–40 menit. Anda boleh menutup jendela ini.</p>
+      </div>
+    </form>
+
+    <!-- Video Cerita from the owner's own voice recording: it is the narration, the team makes the pictures -->
+    <form class="card order rek" id="formAudio" data-jenis="audio" novalidate hidden>
+      <div class="order-main">
+        <span class="lbl">Rekaman suara Anda</span>
+        <label class="drop rek-drop" data-slot="utama" data-maks="1" data-terima="audio">
+          <input type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.flac" hidden>
+          <b>Seret rekaman suara ke sini</b> atau <u>klik untuk memilih</u>
+          <span>Satu file suara (mis. rekaman HP atau voice note), paling lama 90 detik.</span>
+        </label>
+        <ul class="rek-list" data-slot="utama" aria-live="polite"></ul>
+        <label class="lbl mt" for="auJudul">Judul <span class="opt">(boleh kosong)</span></label>
+        <input type="text" id="auJudul" name="judul" maxlength="120" autocomplete="off" placeholder="Contoh: Cerita asal-usul nama kampung saya">
+        <label class="lbl mt" for="auCatatan">Pesan untuk tim <span class="opt">(boleh kosong)</span></label>
+        <textarea id="auCatatan" name="catatan" rows="2" placeholder="Contoh: buang bagian waktu saya batuk"></textarea>
+      </div>
+      <div class="order-side">
+        <span class="lbl" id="lblAuGaya">Gaya video</span>
+        <div class="gaya-now" role="group" aria-labelledby="lblAuGaya"><span class="gthumb" id="auGayaImg" aria-hidden="true">✦</span><b id="auGayaNama">Biar tim yang pilih</b>
+          <button type="button" class="btn" data-buka-gaya="cerita" aria-haspopup="dialog">Pilih gaya…</button></div>
+        <span class="lbl mt">Supaya hasilnya bagus</span>
+        <ul class="tips">
+          <li>Rekam di tempat tenang, HP dekat dengan mulut.</li>
+          <li>Bicara pelan dan jelas.</li>
+          <li>Tim menulis ucapan Anda kata per kata untuk tulisan berjalan, lalu membuat gambarnya.</li>
+        </ul>
+      </div>
+      <div class="order-foot">
+        <label class="saklar-auto"><input type="checkbox" name="auto" role="switch" checked><span class="sw" aria-hidden="true"></span><span><b>AUTO</b><small>Menyala: tim langsung lanjut sampai video jadi. Mati: tim berhenti setelah naskah dan setelah suara, lalu menunggu Anda menekan "Lulus".</small></span></label>
+        <button class="btn primary block" type="submit">Kirim ke tim</button>
+        <p class="hint rek-info" aria-live="polite">Biasanya selesai dalam 20–40 menit. Anda boleh menutup jendela ini setelah rekaman terkirim.</p>
       </div>
     </form>
   </section>
@@ -471,6 +662,10 @@ try {
           <input type="url" id="aiServer" autocomplete="off" spellcheck="false" placeholder="https://…"></label>
         <label class="fld">Secret key <span class="muted" id="aiKeyOpsi"></span>
           <input type="password" id="aiKey" autocomplete="off" spellcheck="false"></label>
+        <label class="fld" id="aiModelBaris" hidden>Model agent <span class="muted">(boleh kosong)</span>
+          <input type="text" id="aiModel" list="aiModelDaftar" autocomplete="off" spellcheck="false" placeholder="Nama model dari server itu">
+          <datalist id="aiModelDaftar"></datalist></label>
+        <p class="hint" id="aiModelHint" hidden>Model yang dipakai Asisten dan seluruh tim pembuat video. Klik kotaknya untuk memilih dari daftar server. Kalau dikosongkan, server memakai model bawaannya sendiri.</p>
         <div class="row"><button class="btn primary" type="submit" id="aiSimpan">Sambungkan</button></div>
       </form>
 
@@ -560,6 +755,10 @@ try {
 <dialog class="pop" id="gayaDialog" aria-labelledby="gayaJudul">
   <div class="sheet-in">
     <div class="sheet-head"><h2 id="gayaJudul">Pilih gaya video</h2><button class="btn tutup" data-tutup>Tutup ✕</button></div>
+    <div class="gaya-tab" id="gayaTab" role="tablist" aria-label="Kumpulan gaya">
+      <button type="button" role="tab" data-kol="ml" aria-selected="true">Gaya MotionLab</button>
+      <button type="button" role="tab" data-kol="opus" aria-selected="false">Visual Opus</button>
+    </div>
     <div class="gaya-kat" id="gayaKat" role="group" aria-label="Saring gaya menurut jenis video"></div>
     <div class="gaya-grid" id="gayaGrid"></div>
   </div>

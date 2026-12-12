@@ -907,16 +907,30 @@ async function jobEnded(j) {
   const text = T?.[ok ? 0 : 1];
   if (text) toast(ok ? 'ok' : 'err', text, !ok && ['produksi', 'render'].includes(j.jenis) ? { aksi: 'Lihat', onAksi: goPerlu } : {});
 }
-// a finished order is only good news when its videos really came out
+// An order (and a video's own "Melanjutkan" job) ends after ITS half of the work: script and voice, or the drawing.
+// A video that then waits for "Lulus" or for its turn to be drawn is on its way, not a problem; only a failed or
+// stalled video goes to "Perlu dicek".
 async function orderEnded(j) {
   let list;
   try { list = (await api('/api/episode')).episode; } catch { return; }
   const mine = ownEpisodes(j, list).map(id => list.find(e => e.id === id)).filter(Boolean);
-  const done = mine.filter(e => ['siap-upload', 'diunggah'].includes(e.status)).length;
-  if (!mine.length && isLanjut(j)) toast('ok', 'Selesai. Tidak ada lagi video yang terhenti.');
-  else if (mine.length && done === mine.length) toast('ok', `${done} video sudah jadi. Ada di kolom "Siap diunggah".`);
-  else if (done) toast('err', `${done} video sudah jadi, tetapi ada video yang perlu dicek.`, { aksi: 'Lihat', onAksi: goPerlu });
-  else toast('err', 'Pesanan selesai, tetapi videonya belum jadi. Lihat bagian "Perlu dicek".', { aksi: 'Lihat', onAksi: goPerlu });
+  if (!mine.length) {
+    if (isLanjut(j)) toast('ok', 'Selesai. Tidak ada lagi video yang terhenti.');
+    else toast('err', 'Pesanan selesai, tetapi tim tidak membuat video. Coba pesan lagi, atau Tanya Asisten.');
+    return;
+  }
+  const kerja = [...jobs.values()].filter(x => x.id !== j.id && AKTIF(x));
+  const ditangani = id => kerja.some(x => x.episode === id || (x.status === 'jalan' && (x.episodeAktifSemua || []).includes(id)));
+  const jadi = mine.filter(e => ['siap-upload', 'diunggah'].includes(e.status)).length;
+  const proses = e => WORKING.includes(e.status) || e.status === 'draf';
+  const tunggu = mine.filter(e => proses(e) && e.menunggu).length;
+  const jalan = mine.filter(e => proses(e) && !e.menunggu && ditangani(e.id)).length;
+  const masalah = mine.length - jadi - tunggu - jalan;      // failed, or stopped with nobody working on it
+  const bagian = [jadi && `${jadi} video sudah jadi.`, jalan && `${jalan} video sedang dibuat atau menunggu giliran.`,
+    tunggu && `${tunggu} video menunggu Lulus dari Anda.`].filter(Boolean);
+  if (masalah) toast('err', [...bagian, `${masalah} video perlu dicek.`].join(' '), { aksi: 'Lihat', onAksi: goPerlu });
+  else if (!jalan && !tunggu) toast('ok', `${jadi} video sudah jadi. Ada di kolom "Siap diunggah".`);
+  else toast('ok', isLanjut(j) || tunggu ? bagian.join(' ') : `Naskah dan suara sudah jadi. ${bagian.join(' ')}`);
 }
 
 // while the team works it writes its progress into files; look again every few seconds

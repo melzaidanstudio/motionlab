@@ -26,6 +26,7 @@ import { buatNarasi, scriptText } from './narasi.js';
 import { siapkanBedah, isLink, download as unduhVideo } from './bedah.js';
 import { readTranscript as readTr } from './engines/whisper.js';
 import { withGpu } from './engines/gpulock.js';
+import { listBacksound, findBacksound, uploadName, BACKSOUND, AUDIO_EXT } from './backsound.js';
 import { readSettings, saveSettings } from './config.js';
 import { keadaan as gpuKeadaan, cekKunci as vastCekKunci, simpanGpuSetelan, matikanSemua as vastMatikan, jagaSewa, ujiSewa, VastError } from './engines/vast.js';
 import { hasKeys as replizHasKeys, me as replizMe, accounts as replizAccounts, forgetAccounts as replizForget, upload, createSchedule, getSchedule, removeSchedule, removeFile, jadwalToIso, cekPanjangTeks, ReplizError } from './engines/repliz.js';
@@ -89,6 +90,31 @@ function queueRevoice(id, opts) {
       }
     },
   });
+}
+
+/**
+ * The reader voice and backsound chosen in Buat Video → pesanan.json fields (see app/backsound.js).
+ * withVoice = false for orders that use the owner's own sound (Video Produk, Upload dari audio).
+ */
+function pilihanAudio(b, withVoice) {
+  const out = {};
+  const p = b.pembaca;
+  if (withVoice && p && typeof p === 'object') {
+    const v = VOICES.find(x => x.id === p.voice);
+    need(v, 400, 'Suara pembaca yang dipilih tidak dikenal.');
+    const gaya = GAYA[p.gaya] ? p.gaya : 'ceria';
+    const kecepatan = KECEPATAN.includes(Number(p.kecepatan)) ? Number(p.kecepatan) : 1;
+    out.pembaca = { voice: v.id, nama: v.nama, gaya, kecepatan };
+  }
+  const s = b.backsound;
+  if (s === 'tanpa') out.backsound = 'tanpa';
+  else if (s && typeof s === 'object' && s.id) {
+    const f = findBacksound(String(s.id));
+    need(f, 400, 'Backsound yang dipilih tidak ditemukan. Pilih lagi.');
+    const vol = Math.max(5, Math.min(50, Math.round(Number(s.volume) || 15)));
+    out.backsound = { file: f.file, nama: f.nama, volume: vol / 100 };
+  } else out.backsound = 'otomatis';
+  return out;
 }
 
 const NO_WINDOW = process.argv.includes('--no-window');
@@ -927,6 +953,30 @@ const routes = [
     };
   }],
   ['GET', /^\/api\/suara\/tes\.wav$/, () => ({ __file: TES_SUARA })],
+  // Buat Video → Backsound: the list (built-in + the owner's own) and an upload of the owner's own track
+  ['GET', /^\/api\/backsound$/, () => ({ backsound: listBacksound() })],
+  ['PUT', /^\/api\/backsound$/, async (req, url) => {
+    const nama = uploadName(url.searchParams.get('nama'));
+    need(nama, 400, 'Pilih file musik (mp3, m4a, wav, ogg, flac).');
+    need(Number(req.headers['content-length'] || 0) <= 100 * 1024 * 1024, 413, 'File musik lebih dari 100 MB.');
+    fs.mkdirSync(BACKSOUND.milik, { recursive: true });
+    const f = path.join(BACKSOUND.milik, nama), tmp = `${f}.part`;
+    try { await pipeline(req, fs.createWriteStream(tmp)); }
+    catch (e) { fs.rmSync(tmp, { force: true }); throw new HttpError(500, `Gagal menyimpan file: ${e.message}`); }
+    const pr = await probe(tmp).catch(() => null);
+    if (!pr?.audio) { fs.rmSync(tmp, { force: true }); throw new HttpError(400, 'File ini tidak berisi musik atau suara.'); }
+    fs.renameSync(tmp, f);
+    log(`Backsound baru: ${nama}`);
+    return { backsound: findBacksound(`milik/${nama}`) };
+  }],
+  ['DELETE', /^\/api\/backsound$/, (req, url) => {
+    const id = String(url.searchParams.get('id') || '');
+    need(/^milik\/[^/\\]+$/.test(id) && AUDIO_EXT.test(id), 400, 'Hanya backsound milik Anda yang bisa dihapus.');
+    const f = path.join(BACKSOUND.milik, id.slice('milik/'.length));
+    need(fs.existsSync(f), 404, 'Backsound ini sudah tidak ada.');
+    fs.rmSync(f, { force: true });
+    return { ok: true };
+  }],
   ['POST', /^\/api\/produksi$/, async req => {
     const b = await readBody(req);
     need(aiSiap(), 400, 'Asisten MotionLab belum disambungkan. Buka Pengaturan → Asisten AI.');   // before any order file is written
@@ -940,6 +990,7 @@ const routes = [
       suara: hasKey() ? 'speko' : 'tanpa suara (kunci Speko belum diisi)',
       mode: b.mode === 'teliti' ? 'teliti' : 'cepat',
       auto: b.auto !== false,   // AUTO off: the team stops after the script and after the voice for the owner's "Lulus"
+      ...pilihanAudio(b, true),
     };
     const dir = path.join(DIRS.data, 'pesanan'); fs.mkdirSync(dir, { recursive: true });
     // one file per order, never overwritten (two orders in the same second must not collide)
@@ -1021,6 +1072,7 @@ const routes = [
     // Video Cerita from a script (naskah) or the owner's voice (audio): also a style, plus the script text.
     if (b.jenis === 'naskah') need(teks(b.naskah, 6000).length >= 20, 400, 'Naskahnya masih terlalu pendek.');
     const gaya = ['produk', 'naskah', 'audio'].includes(b.jenis) ? (() => { const g = String(b.gaya || '').trim(); if (!g || g === 'otomatis') return 'otomatis'; need(ID_RE.test(g) && fs.existsSync(path.join(DIRS.referensi, g, 'gaya-motlab.md')), 400, 'Gaya yang dipilih belum siap.'); return g; })() : '';
+    const audio = pilihanAudio(b, b.jenis === 'naskah');   // checked before the video's folder is made
     const judul = teks(b.judul, 120) || JENIS_REKAMAN[b.jenis];
     let ep;
     try { ep = createEpisode(judul); } catch (e) { throw new HttpError(400, e.message); }
@@ -1031,6 +1083,7 @@ const routes = [
       ...(b.jenis === 'naskah' ? { naskah: teks(b.naskah, 6000) } : {}),
       suara: { produk: 'otomatis', naskah: hasKey() ? 'speko' : 'tanpa suara (kunci Speko belum diisi)' }[b.jenis] || 'asli',
       speko: hasKey(), dibuat: new Date().toISOString(), auto: b.auto !== false,
+      ...audio,
     };
     fs.writeFileSync(path.join(episodeDir(ep.id), 'pesanan.json'), JSON.stringify(pesanan, null, 2));
     setStatus(ep.id, 'draf', { sumber: 'rekaman', jenis: b.jenis });
@@ -1278,6 +1331,9 @@ const server = http.createServer(async (req, res) => {
 
     if (pathname.startsWith('/referensi/')) return serveFile(req, res, DIRS.referensi, pathname.slice('/referensi'.length));
     // the Video Produk font picker shows each name in its own font (assets/fonts/huruf.css)
+    // Buat Video → Backsound: listen before choosing
+    const bs = /^\/backsound\/(bawaan|milik)(\/.+)$/.exec(pathname);
+    if (bs) return serveFile(req, res, BACKSOUND[bs[1]], bs[2]);
     if (pathname.startsWith('/huruf/')) return serveFile(req, res, path.join(ROOT, 'assets', 'fonts'), pathname.slice('/huruf'.length));
     const k = /^\/konten\/([^/]+)(\/.*)$/.exec(pathname);
     if (k) {

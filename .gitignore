@@ -14,12 +14,8 @@ data/*
 # ---- hasil produksi: video, suara, gambar (±1,8 GB) ----
 konten/
 
-# ---- paket berbayar TypeMotion: lisensinya melarang diunggah ke mana pun ----
-referensi/tm-*/
-docs/TYPEMOTION.md
-
-# ---- paket berbayar JadiTulis: lisensi pemakaian pribadi, dilarang dibagikan ----
-referensi/jaditulis/
+# Paket berbayar TypeMotion (referensi/tm-*) dan JadiTulis (referensi/jaditulis) ikut disimpan di repo privat ini
+# atas keputusan pemilik (2026-12-12). Repo ini jangan dijadikan publik.
 
 # ---- sisa kerja ----
 *.log

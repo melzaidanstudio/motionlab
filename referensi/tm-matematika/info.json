@@ -1,0 +1,12 @@
+{
+  "nama": "tm-matematika",
+  "nomor": 57,
+  "judul": "Gaya 57: Matematika Gelap",
+  "ringkas": "Persamaan yang menulis dan berubah bentuk, garis bilangan, grafik bercahaya di latar gelap",
+  "cocok_untuk": "Matematika, sains, logika, konsep abstrak",
+  "kategori": [
+    "Edukasi & Explainer"
+  ],
+  "sumber": "TypeMotion",
+  "contoh_ide": "kenapa 0! sama dengan 1."
+}

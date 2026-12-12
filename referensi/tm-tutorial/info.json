@@ -1,0 +1,13 @@
+{
+  "nama": "tm-tutorial",
+  "nomor": 41,
+  "judul": "Gaya 41: Tutorial Layar",
+  "ringkas": "Rekaman layar, kursor halus, sorotan, zoom",
+  "cocok_untuk": "Trainer, CS, aplikasi, guru TIK",
+  "kategori": [
+    "Edukasi & Explainer",
+    "Bisnis & Jualan"
+  ],
+  "sumber": "TypeMotion",
+  "contoh_ide": "cara cek ongkir di aplikasi toko online buatanku."
+}

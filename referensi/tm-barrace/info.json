@@ -1,0 +1,13 @@
+{
+  "nama": "tm-barrace",
+  "nomor": 54,
+  "judul": "Gaya 54: Balapan Grafik",
+  "ringkas": "Bar chart race dari data asli, salip-menyalip, cap dan sorotan, kamera dinamis",
+  "cocok_untuk": "Data dan statistik, perbandingan, ranking, laporan tahunan",
+  "kategori": [
+    "Edukasi & Explainer",
+    "Bisnis & Jualan"
+  ],
+  "sumber": "TypeMotion",
+  "contoh_ide": "balapan jumlah pengguna 5 media sosial dari 2010 sampai sekarang (pakai data asli bersumber)."
+}

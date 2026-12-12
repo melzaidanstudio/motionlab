@@ -1,0 +1,8 @@
+[
+  { "id": "a01", "scene": "street", "voice": "silent", "text": "Pagi itu, jalan masih sepi." },
+  { "id": "a02", "scene": "street", "voice": "silent", "text": "Dia melambai dari kejauhan.", "pause": 0.35 },
+  { "id": "b01", "scene": "day", "voice": "silent", "text": "Siang itu, jendelanya terbuka lebar.", "pause": 0.6 },
+  { "id": "b02", "scene": "day", "voice": "silent", "text": "Angin masuk. Mereka tertawa lepas.", "pause": 0.5 },
+  { "id": "b03", "scene": "night", "voice": "silent", "text": "Malamnya, ruangan ini gelap total.", "pause": 0.85 },
+  { "id": "b04", "scene": "night", "voice": "silent", "text": "Hanya satu senter yang menyala.", "pause": 0.5 }
+]

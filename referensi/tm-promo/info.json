@@ -1,0 +1,12 @@
+{
+  "nama": "tm-promo",
+  "nomor": 37,
+  "judul": "Gaya 37: Promo Kilat",
+  "ringkas": "Label harga, hitung mundur, voucher, foto produk",
+  "cocok_untuk": "Toko, seller marketplace",
+  "kategori": [
+    "Bisnis & Jualan"
+  ],
+  "sumber": "TypeMotion",
+  "contoh_ide": "diskon 50% sepatu akhir pekan (taruh foto produkmu di folder yang disebut Claude)."
+}

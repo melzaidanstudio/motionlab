@@ -1,0 +1,13 @@
+{
+  "nama": "tm-wayang",
+  "nomor": 18,
+  "judul": "Gaya 18: Wayang Kelir",
+  "ringkas": "Wayang kulit berukir, kelir, blencong, gamelan",
+  "cocok_untuk": "Dongeng, sejarah, konten budaya",
+  "kategori": [
+    "Cerita & Hiburan",
+    "Nuansa Nusantara"
+  ],
+  "sumber": "TypeMotion",
+  "contoh_ide": "legenda Malin Kundang versi singkat."
+}

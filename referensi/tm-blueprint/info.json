@@ -1,0 +1,12 @@
+{
+  "nama": "tm-blueprint",
+  "nomor": 24,
+  "judul": "Gaya 24: Cetak Biru",
+  "ringkas": "Kertas biru, gambar teknik, tampak urai",
+  "cocok_untuk": "Produk teknik, cara kerja alat, B2B",
+  "kategori": [
+    "Edukasi & Explainer"
+  ],
+  "sumber": "TypeMotion",
+  "contoh_ide": "cara kerja rice cooker."
+}

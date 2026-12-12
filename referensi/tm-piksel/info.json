@@ -1,0 +1,12 @@
+{
+  "nama": "tm-piksel",
+  "nomor": 17,
+  "judul": "Gaya 17: Piksel 16-bit",
+  "ringkas": "Piksel asli, palet terbatas, kotak dialog game",
+  "cocok_untuk": "Serial interaktif, gaming, konten vote",
+  "kategori": [
+    "Cerita & Hiburan"
+  ],
+  "sumber": "TypeMotion",
+  "contoh_ide": "kurir paket tersesat di hutan, akhiri dengan pilihan: lewat jembatan atau gua?."
+}

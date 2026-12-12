@@ -1,0 +1,12 @@
+{
+  "nama": "tm-mockup",
+  "nomor": 34,
+  "judul": "Gaya 34: Demo Aplikasi",
+  "ringkas": "HP 3D, UI buatan sendiri, tap dan scroll",
+  "cocok_untuk": "Toko online, startup, aplikasi",
+  "kategori": [
+    "Bisnis & Jualan"
+  ],
+  "sumber": "TypeMotion",
+  "contoh_ide": "aplikasi pesan antar makanan, dari pilih menu sampai bayar."
+}

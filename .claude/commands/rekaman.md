@@ -91,7 +91,7 @@ garansi, kontak, atau janji hasil. Yang tidak pasti (mis. nama produk tidak terb
      "Potongan terbaik" (rekaman, mulai, selesai, apa yang terlihat), dan kegunaan tiap aset (mis. foto kemasan untuk
      penutup, logo untuk sudut layar).
 2. **Gaya**: `gaya` bukan `otomatis` → gaya wajib `<STUDIO>/referensi/<gaya>/gaya-motlab.md` (+ contoh gambar), aturan
-   sama dengan `/produksi` bagian Persiapan 6 (termasuk `tm-*` + `docs/TYPEMOTION.md` dan `op-*` + `docs/OPUSCAR.md`). `otomatis` → kalau video utama
+   sama dengan `/produksi` bagian Persiapan 6 (termasuk `tm-*` + `docs/TYPEMOTION.md`, `op-*` + `docs/OPUSCAR.md`, dan `jm-*` + `docs/JADIMOMOT.md`). `otomatis` → kalau video utama
    berisi pemilik berbicara ke kamera, pilih satu gaya Talking Head (`th-*`, kategori "Talking Head"); kalau tidak,
    pilih yang cocok untuk jualan (kategori "Bisnis & Jualan"), atau tampilan bersih dengan warna `brand.json.visual`.
    `palet` bukan `"gaya"` → warna pemilik menggantikan palet gaya. Tulis nama gayanya di `status.json` field `gaya`. Rekaman pemilik tetap isi utama:

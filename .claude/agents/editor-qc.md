@@ -49,6 +49,9 @@ Perbarui `status.json`: `status` = `qc`, `diperbarui` = `date -Iseconds`. Baca `
 6. Gaya Visual Opus (`op-*`): bandingkan lembar kontak dengan `asli/contoh-*.jpg` dan dengan bagian "Essence, and what
    it is not" serta "Pitfalls of the medium" di `STYLE.md` yang ditunjuk `gaya-motlab.md` (lihat `docs/OPUSCAR.md`).
    Tidak lagi terbaca sebagai gaya itu, komposisi mendatar yang dipotong, atau teks bukan bahasa Indonesia = REVISI.
+7. Gaya Editor Brain (`jm-*`, mesin jadi-momot, `docs/JADIMOMOT.md`): bandingkan lembar kontak dengan `ringkas` di
+   `referensi/jm-NNN/info.json` dan kartu `paket/jadi-momot/editor/gaya/NNN.md`. Revisi visual ditujukan ke
+   sutradara-motlab untuk mengubah `<EP>/jm/naskah-NNN.json` lalu render ulang dengan `app/cli/jadimomot.js`.
 Periksa:
 - **Framing**: subjek utama di tengah dan TIDAK tertutup caption; tidak ada teks penting di 220 px teratas, 380 px
   terbawah, atau 160 px kanan (tombol aplikasi). Teks terpotong di tepi = REVISI.

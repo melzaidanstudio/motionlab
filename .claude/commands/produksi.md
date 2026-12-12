@@ -59,6 +59,10 @@ untuk itu. Mode tanpa suara (kunci Speko kosong): langsung `"status": "suara"` d
    untuk penulis-naskah, sutradara-motlab, dan editor-qc. `gaya-motlab.md` gaya ini menunjuk ke `STYLE.md` aslinya di
    `C:/Users/Zai/lemo-opuscar/styles/<slug>/` yang berlaku penuh untuk tampilan (kecuali yang diubah OPUSCAR.md).
    Jangan menjalankan skrip apa pun dari folder Opuscar, dan jangan mengirim isi `.md`-nya ke layanan mana pun.
+   Gaya bernama `jm-*` (tab "Editor Brain", paket jadi-momot, nomor 001-111): videonya dibuat mesin Editor Brain, bukan
+   adegan motlab. Tambahkan `<STUDIO>/docs/JADIMOMOT.md` untuk penulis-naskah, sutradara-motlab, dan editor-qc. Di
+   Video Cerita hanya gaya `untuk: cerita` (046-067, 079-089: animasi dari narasi) yang dipakai; `otomatis` tidak
+   pernah memilih `jm-*` kecuali `catatan` pemilik memintanya.
    Sebutkan path gaya wajib ke penulis-naskah, sutradara-motlab, editor-qc, dan tim-sosmed, lalu tulis nama gayanya
    di `status.json` field `gaya`.
 

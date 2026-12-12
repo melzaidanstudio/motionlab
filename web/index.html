@@ -810,8 +810,14 @@ try {
     <div class="gaya-tab" id="gayaTab" role="tablist" aria-label="Kumpulan gaya">
       <button type="button" role="tab" data-kol="ml" aria-selected="true">Gaya MotionLab</button>
       <button type="button" role="tab" data-kol="opus" aria-selected="false">Visual Opus</button>
+      <button type="button" role="tab" data-kol="eb" aria-selected="false" hidden>Editor Brain</button>
     </div>
-    <div class="gaya-kat" id="gayaKat" role="group" aria-label="Saring gaya menurut jenis video"></div>
+    <div class="gaya-saring">
+      <div class="gaya-cari"><label for="gayaCari" class="sr">Cari gaya</label>
+        <input type="search" id="gayaCari" placeholder="Cari nama, nomor, atau kegunaan (contoh: jualan, 049)" autocomplete="off"></div>
+      <div class="gaya-kat" id="gayaKat" role="group" aria-label="Saring gaya menurut jenis video"></div>
+      <p class="gaya-info" id="gayaInfo" role="status"></p>
+    </div>
     <div class="gaya-grid" id="gayaGrid"></div>
   </div>
 </dialog>

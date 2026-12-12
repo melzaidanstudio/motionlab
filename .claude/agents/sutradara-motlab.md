@@ -54,6 +54,10 @@ Path yang dipakai (tulis lengkap):
   dari `DEMO.md`, kode `demo/` gaya itu dan `C:/Users/Zai/lemo-opuscar/core/` (salin/port ke `<EP>/`, MIT), tetapi
   jangan menjalankan skrip apa pun dari folder Opuscar (build.sh, setup.sh, npm, python) dan jangan mengubah isinya.
   Video selalu tegak 1080×1920: susun ulang komposisinya, jangan memotong gambar mendatar.
+- **Gaya Editor Brain** (`referensi/jm-NNN`, tab "Editor Brain", paket jadi-momot): JANGAN membangun adegan motlab dan
+  jangan memakai `app/cli/render.js`. Ikuti `<STUDIO>/docs/JADIMOMOT.md` bagian "Alur di sutradara-motlab": suara seperti
+  biasa, lalu `app/cli/jadimomot.js siapin` → `naskah-NNN.json` sesuai kartu `paket/jadi-momot/editor/gaya/NNN.md` →
+  `jadimomot.js cek` (lihat PNG) → `jadimomot.js render`. Isi paket tidak boleh disalin ke luar studio.
 - Kit aset di `<STUDIO>/assets/kits/` kalau ada: salin yang dipakai ke `<EP>/assets/kits/<nama>/` (cp), baca
   `style.md` dan `tokens.json`-nya, dan utamakan aset serta warnanya.
 

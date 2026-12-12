@@ -131,6 +131,14 @@ Narasi = urutan kalimat lisan; app/cli/suara.js menggabungnya jadi satu suara. B
   tertulis, jadi isi promosi hanya dari yang terlihat/terdengar di bahan pemilik.
   Video Cerita dari naskah: `jenis: "naskah"`, `naskah` = teks pemilik (dibacakan apa adanya lewat `suara.js`), tanpa
   `berkas`. Video Cerita dari audio: `jenis: "audio"`, `berkas` = `["audio/<file>"]` = narasi pemilik (jangan `suara.js`).
+- Suara pembaca dan backsound pilihan pemilik (menu Buat Video, sejak Des 2026) ada di `pesanan.json`:
+  `"pembaca": { "voice": "Kore", "nama": "Kore", "gaya": "tenang", "kecepatan": 1.15 }` (tidak ada = `brand.json.suara`)
+  dan `"backsound": "otomatis" | "tanpa" | { "file": "assets/backsound/santai.mp3", "nama": "Santai", "volume": 0.15 }`.
+  `suara.js` memakai `pembaca` sendiri; agent tidak perlu meneruskannya. `render.js` mencampur `backsound` (objek)
+  di bawah video jadi secara otomatis (diulang sepanjang video, mengecil di 2 detik terakhir). Maka:
+  `backsound` objek → JANGAN menambah musik atau bed ambience sendiri (efek suara pendek boleh);
+  `"tanpa"` → tanpa musik dan tanpa bed ambience; `"otomatis"` atau tidak ada → seperti biasa (tim memilih).
+  Backsound bawaan: `assets/backsound/` (dibuat `tools/backsound/buat.mjs`); upload pemilik: `data/backsound/`.
 - **Kode keluar 75 + `ANTRE`** dari `suara.js`, `render.js` atau `transkrip.js` = GPU sedang dipakai worker lain (produksi
   paralel). BUKAN error: jalankan ulang perintah yang sama persis.
 - Kartu grafis sewaan (Vast.ai, pilihan pemilik di Pengaturan): kalau dinyalakan, whisper di `suara.js` berjalan

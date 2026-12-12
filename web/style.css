@@ -608,3 +608,16 @@ input:focus-visible + .sw{outline:3px solid var(--accent);outline-offset:2px}
 .kgate-hint{grid-column:1/-1;margin:0;color:var(--muted);font-size:var(--fs-sm)}
 .naskah-baca{margin:.5rem 0 0;padding:.75rem 1rem;background:var(--surface-2);border-radius:var(--r-md);max-height:22rem;overflow:auto;line-height:1.6}
 .naskah-baca p{margin:0 0 .5rem}
+
+/* Buat Video → Suara pembaca & Backsound (one block per order form, filled by app.js) */
+.audio-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:var(--s3);margin-top:1.2rem}
+.audio-pick .ap-box{display:flex;flex-direction:column;gap:.3rem;padding:var(--s3);border:2px solid var(--line-strong);border-radius:var(--r-md)}
+.audio-pick .fld{min-width:0;margin-top:.3rem}
+.audio-pick .form-row{margin-top:0}
+.audio-pick .form-row .fld{flex:1 1 7rem}
+.audio-pick select{width:100%}
+.audio-pick .hint:empty{display:none}
+.audio-pick .bs-aksi{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.3rem}
+.audio-pick .bs-aksi .btn{flex:1 1 auto}
+.audio-pick .bs-vol input{width:100%}
+.audio-pick .bs-vol[hidden],.audio-pick .bs-aksi [hidden]{display:none}

@@ -130,6 +130,7 @@ function show(t, { editor = true } = {}) {
   document.title = `${h.textContent} · motionlab`;
   if (t === 'studio') { renderEpisodes(); renderEditorPicker(); if (selected) loadDetail(selected); if (editor && store.get('studio') === 'editor') openEditor(); }
   if (t === 'buat') { loadWarnings(); loadRepliz(); }   // Repliz may have been connected from another window
+  if (t === 'buat' || t === 'produk') loadAudioPick();   // voices and backsounds may have changed elsewhere
   if (t === 'bedah') loadBedah();
 }
 $$('nav .tab[data-t]').forEach(b => b.addEventListener('click', () => show(b.dataset.t)));
@@ -1296,6 +1297,146 @@ const svDrop = $('#svDrop');
 svDrop.addEventListener('drop', e => uploadOwnVoice(e.dataTransfer.files[0]));
 $('#svFile').addEventListener('change', e => { uploadOwnVoice(e.target.files[0]); e.target.value = ''; });
 
+
+// ================================================================ Buat Video → Suara pembaca & Backsound
+// Every order form has one .audio-pick block: the reader voice (Video Cerita from a topic or a script) and the
+// backsound (all forms): "biar tim pilih", none, a built-in track, or the owner's own upload (kept for next time).
+const GAYA_PILIH = [['ceria', 'Ceria'], ['tenang', 'Tenang'], ['semangat', 'Sangat bersemangat'], ['serius', 'Serius']];
+const CEPAT_PILIH = [['0.8', '0.8 (pelan)'], ['0.9', '0.9'], ['1', '1 (biasa)'], ['1.1', '1.1'], ['1.15', '1.15'], ['1.2', '1.2'], ['1.3', '1.3 (cepat)']];
+const opsi = list => list.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+let bsList = [], bsDefault = { voice: '', gaya: 'ceria' };
+const bsAudio = new Audio(); let bsMain = null;
+$$('.audio-pick').forEach((el, i) => {
+  const pembaca = el.dataset.pembaca === '1';
+  el.innerHTML = (pembaca ? `
+    <div class="ap-box">
+      <span class="lbl">Suara pembaca</span>
+      <label class="fld"><span class="sr">Suara</span><select class="pb-voice" aria-describedby="apH${i}"></select></label>
+      <div class="form-row">
+        <label class="fld">Gaya bicara<select class="pb-gaya">${opsi(GAYA_PILIH)}</select></label>
+        <label class="fld">Kecepatan<select class="pb-cepat">${opsi(CEPAT_PILIH)}</select></label>
+      </div>
+      <p class="hint pb-info" id="apH${i}" aria-live="polite"></p>
+    </div>` : '') + `
+    <div class="ap-box">
+      <span class="lbl">Backsound <span class="opt">(musik latar)</span></span>
+      <label class="fld"><span class="sr">Pilih backsound</span><select class="bs-pilih"></select></label>
+      <p class="hint bs-ket"></p>
+      <div class="bs-aksi">
+        <button type="button" class="btn bs-putar" disabled>▶ Dengarkan</button>
+        <label class="btn bs-upload"><input type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.flac" hidden>Upload backsound…</label>
+        <button type="button" class="btn quiet bs-hapus" hidden>Hapus dari daftar</button>
+      </div>
+      <label class="fld bs-vol" hidden><span>Volume backsound: <output>15%</output></span><input type="range" min="5" max="40" step="5" value="15"></label>
+      <p class="hint bs-info" aria-live="polite">${pembaca ? 'Diputar pelan di bawah suara pembaca, sepanjang video.' : 'Diputar pelan di bawah suara asli, sepanjang video.'}</p>
+    </div>`;
+  const q = c => el.querySelector(c);
+  const sel = q('.bs-pilih'), vol = q('.bs-vol input');
+  const sync = () => {
+    const b = bsList.find(x => x.id === sel.value);
+    q('.bs-vol').hidden = !b; q('.bs-putar').disabled = !b;
+    q('.bs-ket').textContent = b ? (b.ket || (b.sumber === 'milik' ? 'Backsound yang Anda upload.' : '')) : sel.value === 'tanpa' ? 'Video hanya berisi suara dan efek suara.' : 'Tim memilih sendiri musik atau efek suara yang cocok.'; q('.bs-hapus').hidden = b?.sumber !== 'milik';
+    if (bsMain === el && (!b || bsAudio.dataset.id !== b.id)) stopBacksound();
+    store.set('backsound', sel.value);
+  };
+  sel.addEventListener('change', sync);
+  vol.addEventListener('input', () => { q('.bs-vol output').textContent = `${vol.value}%`; bsAudio.volume = Math.min(1, vol.value / 40); store.set('backsoundVol', vol.value); });
+  q('.bs-putar').addEventListener('click', () => {
+    const b = bsList.find(x => x.id === sel.value);
+    if (!b) return;
+    if (bsMain === el && !bsAudio.paused) return stopBacksound();
+    stopBacksound();
+    bsAudio.src = b.url; bsAudio.dataset.id = b.id; bsAudio.loop = true; bsAudio.volume = Math.min(1, vol.value / 40);
+    bsMain = el; bsAudio.play().catch(() => toast('err', 'Musik ini belum bisa diputar.'));
+    q('.bs-putar').textContent = '■ Berhenti';
+  });
+  q('.bs-upload input').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) uploadBacksound(f, el); });
+  q('.bs-hapus').addEventListener('click', async () => {
+    const b = bsList.find(x => x.id === sel.value);
+    if (!b || b.sumber !== 'milik') return;
+    if (!(await ask(`Hapus "${b.nama}" dari daftar backsound? Video yang sudah jadi tidak berubah.`, { ya: 'Ya, hapus', tidak: 'Jangan' }))) return;
+    try { await api(`/api/backsound?id=${encodeURIComponent(b.id)}`, { method: 'DELETE' }); sel.value = 'otomatis'; await loadAudioPick(); toast('ok', 'Backsound dihapus dari daftar.'); }
+    catch (err) { toast('err', friendly(err)); }
+  });
+  if (pembaca) {
+    const v = q('.pb-voice');
+    v.addEventListener('change', () => { store.set('pembacaVoice', v.value); pembacaInfo(el); });
+    q('.pb-gaya').addEventListener('change', e => store.set('pembacaGaya', e.target.value));
+    q('.pb-cepat').addEventListener('change', e => store.set('pembacaCepat', e.target.value));
+  }
+  // after a sent order the form is reset: put the remembered choices back (the fields clear after this event)
+  el.closest('form')?.addEventListener('reset', () => setTimeout(() => isiAudioPick(el)));
+});
+function stopBacksound() {
+  bsAudio.pause();
+  if (bsMain) bsMain.querySelector('.bs-putar').textContent = '▶ Dengarkan';
+  bsMain = null;
+}
+function pembacaInfo(el) {
+  const v = voicesCache?.voices.find(x => x.id === el.querySelector('.pb-voice').value);
+  el.querySelector('.pb-gaya').disabled = v && !v.gaya;
+  el.querySelector('.pb-info').textContent = !voicesCache?.adaKunci ? 'Suara pembaca belum tersambung di komputer ini. Pilihan ini tetap disimpan dan dipakai setelah kunci Speko diisi di Pengaturan.'
+    : v && !v.gaya ? 'Suara ini tidak memakai gaya bicara.' : '';
+}
+/** put the options and the remembered (or brand.json) choice into one block */
+function isiAudioPick(el) {
+  const sel = el.querySelector('.bs-pilih'), now = sel.value || store.get('backsound') || 'otomatis';
+  const grup = (label, items) => items.length ? `<optgroup label="${label}">${items.map(b => `<option value="${esc(b.id)}">${esc(b.nama)}</option>`).join('')}</optgroup>` : '';
+  sel.innerHTML = `<option value="otomatis">Biar tim yang pilih</option><option value="tanpa">Tanpa backsound</option>`
+    + grup('Backsound bawaan', bsList.filter(b => b.sumber === 'bawaan')) + grup('Backsound saya', bsList.filter(b => b.sumber === 'milik'));
+  sel.value = [...sel.options].some(o => o.value === now) ? now : 'otomatis';
+  const vol = el.querySelector('.bs-vol input'); vol.value = store.get('backsoundVol') || 15; el.querySelector('.bs-vol output').textContent = `${vol.value}%`;
+  sel.dispatchEvent(new Event('change'));
+  const v = el.querySelector('.pb-voice');
+  if (v && voicesCache) {
+    v.innerHTML = voicesCache.voices.map(x => `<option value="${esc(x.id)}">${esc(voiceLabel(x))}</option>`).join('');
+    const ingat = store.get('pembacaVoice');
+    v.value = voicesCache.voices.some(x => x.id === ingat) ? ingat : (bsDefault.voice || voicesCache.voices[0]?.id);
+    el.querySelector('.pb-gaya').value = store.get('pembacaGaya') || bsDefault.gaya || 'ceria';
+    el.querySelector('.pb-cepat').value = CEPAT_PILIH.some(([c]) => c === store.get('pembacaCepat')) ? store.get('pembacaCepat') : '1';
+    pembacaInfo(el);
+  }
+}
+async function loadAudioPick() {
+  try {
+    const [s, b] = await Promise.all([voicesCache ? Promise.resolve(voicesCache) : api('/api/suara'), api('/api/backsound')]);
+    voicesCache = s; bsList = b.backsound || [];
+    bsDefault = { voice: s.pilihan?.voice || '', gaya: s.pilihan?.gaya || 'ceria' };
+    $$('.audio-pick').forEach(isiAudioPick);
+  } catch (err) { console.warn('[motionlab] pilihan suara/backsound', err); }
+}
+function uploadBacksound(file, el) {
+  if (!isAudio(file)) { toast('err', 'Pilih file musik (mp3, m4a, wav, ogg).'); return; }
+  const info = el.querySelector('.bs-info'), awal = info.textContent;
+  const x = new XMLHttpRequest();
+  x.open('PUT', `/api/backsound?nama=${encodeURIComponent(file.name)}`);
+  x.upload.onprogress = e => { if (e.lengthComputable) info.textContent = `Mengirim backsound… ${Math.floor(e.loaded / e.total * 100)}%`; };
+  x.onload = async () => {
+    info.textContent = awal;
+    let j = {}; try { j = JSON.parse(x.responseText); } catch {}
+    if (x.status >= 300) { toast('err', x.status === 400 ? (j.error || 'File ini bukan musik.') : friendly(Object.assign(new Error(j.error || ''), { status: x.status }))); return; }
+    store.set('backsound', j.backsound.id);
+    el.querySelector('.bs-pilih').value = '';
+    await loadAudioPick();
+    el.querySelector('.bs-pilih').value = j.backsound.id; el.querySelector('.bs-pilih').dispatchEvent(new Event('change'));
+    toast('ok', `"${j.backsound.nama}" ditambahkan ke daftar backsound dan dipilih.`);
+  };
+  x.onerror = () => { info.textContent = awal; toast('err', friendly(Object.assign(new Error('offline'), { status: 0 }))); };
+  info.textContent = 'Mengirim backsound…';
+  x.send(file);
+}
+/** what one order form sends: { pembaca?, backsound } */
+function pilihanAudio(form) {
+  const el = form.querySelector('.audio-pick');
+  if (!el) return {};
+  const out = {}, sel = el.querySelector('.bs-pilih').value;
+  out.backsound = sel === 'tanpa' ? 'tanpa' : bsList.some(b => b.id === sel) ? { id: sel, volume: Number(el.querySelector('.bs-vol input').value) } : 'otomatis';
+  const v = el.querySelector('.pb-voice');
+  if (v?.value) out.pembaca = { voice: v.value, gaya: el.querySelector('.pb-gaya').value, kecepatan: Number(el.querySelector('.pb-cepat').value) };
+  return out;
+}
+loadAudioPick();
+
 // ================================================================ Buat Video: the order form
 const form = $('#formProduksi');
 let chosenMode = store.get('mode') === 'teliti' ? 'teliti' : 'cepat';
@@ -1318,7 +1459,7 @@ form.addEventListener('submit', e => { e.preventDefault(); busyClick($('#btnMula
   $('#btnMulai').textContent = 'Memesan…';
   try {
     chosenMode = form.mode.value || chosenMode;
-    const { tugas } = await api('/api/produksi', { method: 'POST', body: { jumlah: Number($('#jumlah').value) || 1, tema: $('#tema').value, catatan: $('#catatan').value, gaya: chosenGaya, mode: chosenMode, auto: $('#formProduksi [name=auto]').checked } });
+    const { tugas } = await api('/api/produksi', { method: 'POST', body: { jumlah: Number($('#jumlah').value) || 1, tema: $('#tema').value, catatan: $('#catatan').value, gaya: chosenGaya, mode: chosenMode, auto: $('#formProduksi [name=auto]').checked, ...pilihanAudio(form) } });
     $('#tema').value = ''; $('#catatan').value = ''; setJumlah(1); $('#mulaiInfo').textContent = 'Biasanya selesai dalam 20–60 menit. Anda boleh menutup jendela ini.';
     if (tugas?.id) { jobs.set(tugas.id, tugas); sorot = 'job:' + tugas.id; }
     show('papan'); onJobs();
@@ -1389,6 +1530,7 @@ function setupRekaman(form) {
     if (!adaUtama) { info.textContent = jenis === 'produk' ? 'Pilih video utamanya atau tempel link-nya dulu.' : (KOSONG[jenis] || 'Pilih filenya dulu.'); return; }
     isi.gaya = jenis === 'produk' ? chosenGayaProduk : chosenGaya;
     isi.auto = form.querySelector('[name=auto]')?.checked !== false;
+    Object.assign(isi, pilihanAudio(form));
     btn.textContent = 'Mengirim…';
     let id = null;
     const semua = slots.flatMap(s => s.files.map((f, i) => ({ s, f, i })));

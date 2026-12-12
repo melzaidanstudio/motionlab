@@ -123,6 +123,9 @@ Tulis `scenes/caption.js` (dipakai semua adegan lewat `<script src="caption.js">
 Caption yang menyambung lintas adegan harus identik di kedua sisi potongan (dihitung dari waktu video, bukan waktu adegan).
 
 ## 5. Efek suara (kalau alatnya jalan)
+Cek dulu `backsound` di `pesanan.json` (KONTRAK §6): objek = pemilik sudah memilih musik latar dan `render.js`
+mencampurnya sendiri, jadi JANGAN membuat bed ambience atau musik (efek pendek tetap boleh); `"tanpa"` = tanpa bed
+ambience dan tanpa musik; `"otomatis"` atau tidak ada = seperti di bawah.
 1. Kit bunyi: pakai pustaka di `<STUDIO>/assets/sfx/` kalau ada. Kalau tidak, dan `<STUDIO>/assets/sfx-sintetis/`
    belum ada, buat sekali (gratis, tanpa internet):
    `python "C:/Users/Zai/.claude/skills/motlab/scripts/synth_sfx.py" "C:/Users/Zai/MotionLab/assets/sfx-sintetis"`

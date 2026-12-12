@@ -1,0 +1,32 @@
+{
+  "santai.mp3": {
+    "nama": "Santai",
+    "ket": "Lo-fi lembut, cocok untuk tips dan cerita sehari-hari",
+    "bpm": 84,
+    "detik": 46
+  },
+  "ceria.mp3": {
+    "nama": "Ceria",
+    "ket": "Riang dan ringan, cocok untuk fakta seru dan edukasi anak",
+    "bpm": 112,
+    "detik": 34
+  },
+  "misteri.mp3": {
+    "nama": "Misteri",
+    "ket": "Gelap dan pelan, cocok untuk sejarah, misteri, dan fakta mengejutkan",
+    "bpm": 70,
+    "detik": 55
+  },
+  "semangat.mp3": {
+    "nama": "Semangat",
+    "ket": "Bertenaga dengan ketukan tegas, cocok untuk motivasi dan promo",
+    "bpm": 124,
+    "detik": 31
+  },
+  "tenang.mp3": {
+    "nama": "Tenang",
+    "ket": "Hampir tanpa ketukan, cocok untuk kesehatan, renungan, dan topik serius",
+    "bpm": 76,
+    "detik": 51
+  }
+}

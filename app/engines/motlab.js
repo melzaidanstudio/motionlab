@@ -6,6 +6,7 @@ import { spawn } from 'node:child_process';
 import { readSettings, DIRS } from '../config.js';
 import { which, run } from './run.js';
 import { spawnTerbatas, paralelRender } from './batas.js';
+import { backsoundEpisode } from '../backsound.js';
 
 const FIRST_PORT = 4173, LAST_PORT = 4190;
 const bin = () => path.join(readSettings().motlabDir, 'bin', 'motlab.js');
@@ -112,8 +113,21 @@ export function renderEpisode(dir, ctx, { scale = 1 } = {}) {
         const file = saved || out;
         // how long this render took, shown on the video's card (episodes.js → render_detik)
         const catat = () => { try { fs.writeFileSync(path.join(dir, 'out', 'render.json'), JSON.stringify({ detik: Math.round((Date.now() - mulai) / 1000), selesai: new Date().toISOString() })); } catch {} };
-        say('Mengecilkan ukuran video ke standar Shorts/Reels', 'Gambarnya tetap tajam di HP, filenya jauh lebih kecil.', 0.95);
-        return import('./ffmpeg.js').then(m => m.standarVideo(file, { signal: ctx.signal })).then(() => { catat(); resolve(file); }, e => {
+        // the backsound the owner chose in Buat Video (pesanan.json "backsound"), looped under the whole video
+        const musik = async m => {
+          const bs = backsoundEpisode(dir);
+          if (!bs) return;
+          const tmp = file.replace(/\.mp4$/i, '.musik.part.mp4');
+          try {
+            await m.addMusic(file, bs.file, tmp, { volume: bs.volume, fade: true }, { ...ctx, step: () => say('Menambahkan backsound', `${bs.nama}, volume ${Math.round(bs.volume * 100)}%. Diputar ulang sepanjang video dan mengecil pelan di akhir.`, 0.93), progress: () => {} });
+            fs.renameSync(tmp, file);
+          } catch (e) { fs.rmSync(tmp, { force: true }); if (ctx.signal.aborted) throw e; ctx.line?.(`backsound gagal: ${e.message}`); }
+        };
+        return import('./ffmpeg.js').then(async m => {
+          await musik(m);
+          say('Mengecilkan ukuran video ke standar Shorts/Reels', 'Gambarnya tetap tajam di HP, filenya jauh lebih kecil.', 0.95);
+          return m.standarVideo(file, { signal: ctx.signal });
+        }).then(() => { catat(); resolve(file); }, e => {
           if (ctx.signal.aborted) return reject(new Error('Dibatalkan'));
           ctx.line?.(`standar video gagal: ${e.message}`);
           catat();

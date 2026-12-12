@@ -49,8 +49,10 @@ function listStyles() {
     return {
       nama, nomor: info.nomor || 999, judul: info.judul || nama, ringkas: info.ringkas || '', cocok_untuk: info.cocok_untuk || '',
       kategori: Array.isArray(info.kategori) ? info.kategori : [], sumber: info.sumber || '', contoh_ide: info.contoh_ide || '',
+      // untuk: 'produk' | 'cerita' when a style only fits one Buat Video form (Editor Brain styles); kode: its own number
+      untuk: ['produk', 'cerita'].includes(info.untuk) ? info.untuk : '', kode: info.kode || '', bahan: info.bahan || '',
       siap: fs.existsSync(path.join(dir, 'gaya-motlab.md')),
-      thumb: fs.existsSync(path.join(dir, 'thumb.jpg')) ? `/referensi/${encodeURIComponent(nama)}/thumb.jpg` : null,
+      thumb: ['thumb.jpg', 'thumb.svg'].filter(f => fs.existsSync(path.join(dir, f))).map(f => `/referensi/${encodeURIComponent(nama)}/${f}`)[0] || null,
       contoh: contoh.map(f => `/referensi/${encodeURIComponent(nama)}/asli/${f}`),
     };
   }).sort((a, b) => a.nomor - b.nomor);

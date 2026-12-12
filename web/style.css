@@ -331,6 +331,7 @@ details.card.teknisi{box-shadow:none}
 .gaya-now{display:flex;gap:var(--s3);align-items:center;flex-wrap:wrap;padding:var(--s3);border:2px solid var(--line-strong);border-radius:var(--r-md);margin-top:.4rem}
 .gaya-now .gthumb{flex:none;width:3rem;aspect-ratio:3/4;border-radius:var(--r-sm);background:var(--tint);display:grid;place-items:center;object-fit:cover;color:var(--accent-ink)}
 .gaya-now b{flex:1 1 6rem}
+.gaya-now b .gbahan{display:block;font-size:var(--fs-sm);font-weight:600;color:var(--accent-ink);margin-top:.15rem}
 .gaya-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:var(--s3);padding-top:var(--s2)}
 .gaya{display:flex;flex-direction:column;text-align:left;border:2px solid var(--field-line);background:var(--card);border-radius:.8rem;overflow:hidden;cursor:pointer;padding:0;color:var(--ink)}
 .gaya img,.gaya .ph{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:var(--chip)}
@@ -338,7 +339,9 @@ details.card.teknisi{box-shadow:none}
 .gaya span{padding:.4rem .55rem .5rem;line-height:1.3}
 .gaya span b{font-size:var(--fs-md);display:block}
 .gaya span small{display:block;font-size:var(--fs-sm);color:var(--muted);margin-top:.2rem}
-.gaya.hot{position:relative}
+.gaya{position:relative}
+.gaya .no{position:absolute;top:.4rem;right:.4rem;font-style:normal;font-weight:800;font-size:var(--fs-sm);background:rgba(10,10,14,.78);color:#fff;border-radius:999px;padding:.1rem .5rem;line-height:1.3;letter-spacing:.03em}
+.gaya span small.bahan{color:var(--accent-ink);font-weight:600}
 .gaya .api{position:absolute;top:.4rem;left:.4rem;font-style:normal;font-weight:800;font-size:var(--fs-sm);background:#fff4e5;color:#9a3412;border:2px solid #f97316;border-radius:999px;padding:.1rem .5rem;line-height:1.3;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .gaya:hover{border-color:var(--accent)}
 .gaya[aria-pressed="true"]{border:3px solid var(--accent);box-shadow:0 0 0 3px var(--tint)}
@@ -581,7 +584,12 @@ b,strong,.tab span,.btn,.lbl,.fld,legend{font-weight:600}
 .gaya-tab button:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
 
 /* style picker: category chips + "use sample idea" */
-.gaya-kat{display:flex;flex-wrap:wrap;gap:.4rem;padding:var(--s2) 0 var(--s1);position:sticky;top:0;background:var(--card);z-index:1}
+.gaya-saring{position:sticky;top:0;background:var(--card);z-index:1;padding-top:var(--s2)}
+.gaya-cari input{width:100%;min-height:2.75rem;border:2px solid var(--field-line);border-radius:999px;padding:.35rem 1rem .35rem 2.4rem;font:inherit;background:var(--card) no-repeat .85rem center/1.1rem url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23777' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E");color:var(--ink)}
+.gaya-cari input:focus-visible{outline:3px solid var(--focus);outline-offset:1px;border-color:var(--accent)}
+.gaya-info{margin:0;font-size:var(--fs-sm);color:var(--muted)}
+.gaya-info:empty{display:none}
+.gaya-kat{display:flex;flex-wrap:wrap;gap:.4rem;padding:var(--s2) 0 var(--s1)}
 .gaya-kat button{min-height:2.5rem;border:2px solid var(--field-line);background:var(--card);border-radius:999px;padding:.25rem .9rem;font-weight:600;cursor:pointer;color:var(--ink)}
 .gaya-kat button:hover{border-color:var(--accent)}
 .gaya-kat button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}

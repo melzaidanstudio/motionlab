@@ -1707,28 +1707,30 @@ async function loadWarnings() {
 
 // ---- style picker (a small popup)
 let chosenGaya = 'otomatis';
-const gayaName = g => String(g.judul || g.nama).replace(/^Gaya\s*\d+\s*:\s*/i, '').replace(/["“”]/g, '').replace(/\s*\bIsometrik\b/gi, '').replace(/\s{2,}/g, ' ').trim();
+const gayaName = g => String(g.judul || g.nama).replace(/^Gaya\s*\d+\s*:\s*/i, '').replace(/^\d{3}\s*·\s*/, '').replace(/["“”]/g, '').replace(/\s*\bIsometrik\b/gi, '').replace(/\s{2,}/g, ' ').trim();
 async function loadGaya() {
   let list;
   try { list = (await api('/api/referensi')).gaya || []; }
   catch { $('#gayaNowNama').textContent = 'Biar tim yang pilih'; $('#gayaBuka').hidden = true; $('#pdGayaBuka').hidden = true; return; }
   const siap = list.filter(g => g.siap).sort((x, y) => isHot(y) - isHot(x));   // 🔥 hot styles first
   // each style: the card (choose it) + an optional "use this sample idea" link that also fills the topic.
-  // Two collections, one tab each: MotionLab's own styles and "Visual Opus" (Lemo-Opuscar, referensi/op-*).
-  $('#gayaGrid').innerHTML = `<div class="gaya-item" data-kat="*" data-kol="*"><button type="button" class="gaya" data-gaya="otomatis" data-nama="Biar tim yang pilih" aria-pressed="false"><span class="ph" aria-hidden="true">✦</span><span><b>Biar tim yang pilih</b><small>Tim memilih gaya yang paling cocok dengan topik</small></span></button></div>` +
-    siap.map(g => `<div class="gaya-item" data-kol="${kolGaya(g)}" data-kat="${esc(((g.kategori || []).length ? g.kategori : [KAT_AWAL]).join("|"))}">
-      <button type="button" class="gaya${isHot(g) ? ' hot' : ''}" data-gaya="${esc(g.nama)}" data-nama="${esc(gayaName(g))}" data-thumb="${esc(g.thumb || '')}" aria-pressed="false">
-      ${isHot(g) ? '<i class="api">🔥 Hot</i>' : ''}${g.thumb ? `<img src="${esc(g.thumb)}" alt="" loading="lazy">` : '<span class="ph" aria-hidden="true">▣</span>'}
-      <span><b>${esc(gayaName(g))}</b>${g.cocok_untuk ? `<small>Cocok untuk: ${esc(g.cocok_untuk)}</small>` : ''}</span></button>
+  // Three collections, one tab each: MotionLab's own styles, "Visual Opus" (Lemo-Opuscar, referensi/op-*) and
+  // "Editor Brain" (jadi-momot, referensi/jm-*: its own engine, numbered 001-111, each fits one form only).
+  $('#gayaGrid').innerHTML = `<div class="gaya-item" data-kat="*" data-kol="*" data-cari="biar tim yang pilih otomatis"><button type="button" class="gaya" data-gaya="otomatis" data-nama="Biar tim yang pilih" aria-pressed="false"><span class="ph" aria-hidden="true">✦</span><span><b>Biar tim yang pilih</b><small>Tim memilih gaya yang paling cocok dengan topik</small></span></button></div>` +
+    siap.map(g => `<div class="gaya-item" data-kol="${kolGaya(g)}" data-untuk="${esc(g.untuk || '')}" data-kat="${esc(katDari(g).join('|'))}" data-cari="${esc([g.kode, gayaName(g), g.ringkas, g.cocok_untuk, katDari(g).join(' ')].join(' ').toLowerCase())}">
+      <button type="button" class="gaya${isHot(g) ? ' hot' : ''}" data-gaya="${esc(g.nama)}" data-nama="${esc(gayaName(g))}" data-thumb="${esc(g.thumb || '')}" data-bahan="${esc(g.bahan || '')}" aria-pressed="false"${g.ringkas ? ` title="${esc(g.ringkas)}"` : ''}>
+      ${isHot(g) ? '<i class="api">🔥 Hot</i>' : ''}${g.kode && !/\.svg$/.test(g.thumb || '') ? `<i class="no" aria-hidden="true">${esc(g.kode)}</i>` : ''}${g.thumb ? `<img src="${esc(g.thumb)}" alt="" loading="lazy">` : '<span class="ph" aria-hidden="true">▣</span>'}
+      <span><b>${esc(gayaName(g))}</b>${g.cocok_untuk ? `<small>Cocok untuk: ${esc(g.cocok_untuk)}</small>` : ''}${g.bahan ? `<small class="bahan">Bahan: ${esc(g.bahan)}</small>` : ''}</span></button>
       ${g.contoh_ide ? `<button type="button" class="ide" data-gaya="${esc(g.nama)}" data-ide="${esc(g.contoh_ide)}" title="${esc(g.contoh_ide)}">Pakai contoh ide</button>` : ''}</div>`).join('');
-  // category chips per collection, only the ones that have styles (Opus: in the order the styles are numbered)
-  const katDari = g => (g.kategori || []).length ? g.kategori : [KAT_AWAL];
-  for (const kol of ['ml', 'opus']) {
+  // category chips per collection, only the ones that have styles (Opus, Editor Brain: in the order the styles are numbered)
+  for (const kol of Object.keys(gayaKol)) {
     const dariKol = siap.filter(g => kolGaya(g) === kol);
     const ada = [...new Set(dariKol.flatMap(katDari))];
     gayaKol[kol] = { jumlah: dariKol.length, kats: ['Semua', ...(kol === 'ml' ? KAT_URUT.filter(k => ada.includes(k)) : ada)] };
   }
-  $('#gayaTab').hidden = !gayaKol.opus.jumlah;
+  $('#gayaTab button[data-kol="opus"]').hidden = !gayaKol.opus.jumlah;
+  $('#gayaTab button[data-kol="eb"]').hidden = !gayaKol.eb.jumlah;
+  $('#gayaTab').hidden = !gayaKol.opus.jumlah && !gayaKol.eb.jumlah;
   isiKat(kolAktif);
   $('#gayaBuka').hidden = false; $('#pdGayaBuka').hidden = false;
   markGaya();
@@ -1737,52 +1739,76 @@ const KAT_AWAL = 'Koleksi awal';
 const KAT_TH = 'Talking Head';   // needs the owner's own recording: Video Produk only
 const KAT_HOT = 'Hot';          // owner's favourite styles: fire badge on the card + their own chip, listed first
 const isHot = g => (g.kategori || []).includes(KAT_HOT);
+const katDari = g => (g.kategori || []).length ? g.kategori : [KAT_AWAL];
 const KAT_URUT = [KAT_HOT, KAT_TH, 'Edukasi & Explainer', 'Cerita & Hiburan', 'Bisnis & Jualan', 'Nuansa Nusantara', KAT_AWAL];
-const hanyaTH = it => it.dataset.kat === KAT_TH;
-const kolGaya = g => g.sumber === 'Opuscar' ? 'opus' : 'ml';
-const gayaKol = { ml: { jumlah: 0, kats: ['Semua'] }, opus: { jumlah: 0, kats: ['Semua'] } };
-let kolAktif = 'ml';
+const kolGaya = g => g.sumber === 'Opuscar' ? 'opus' : g.sumber === 'Editor Brain' ? 'eb' : 'ml';
+const gayaKol = { ml: { jumlah: 0, kats: ['Semua'] }, opus: { jumlah: 0, kats: ['Semua'] }, eb: { jumlah: 0, kats: ['Semua'] } };
+let kolAktif = 'ml', katAktif = 'Semua';
+/** Does this card fit the form the popup was opened for? (Talking Head and Editor Brain footage styles: Video Produk only.) */
+const cocokForm = it => it.dataset.kol === '*' || (gayaUntuk === 'cerita' ? it.dataset.kat !== KAT_TH && it.dataset.untuk !== 'produk' : it.dataset.untuk !== 'cerita');
+const gayaItems = () => $$('#gayaGrid .gaya-item');
 function isiKat(kol) {
-  const { jumlah, kats } = gayaKol[kol];
-  $('#gayaKat').innerHTML = kats.map(k => `<button type="button" data-kat="${esc(k)}" aria-pressed="${k === 'Semua'}">${k === KAT_HOT ? '🔥 ' : ''}${esc(k)}${k === 'Semua' ? ` (${jumlah})` : ''}</button>`).join('');
-  const chipTH = $(`#gayaKat button[data-kat="${KAT_TH}"]`);
-  if (chipTH) chipTH.hidden = gayaUntuk !== 'produk';
+  // a chip only when it has at least one style for this form (Editor Brain splits its 10 kinds between the two forms)
+  const items = gayaItems().filter(it => it.dataset.kol === kol && cocokForm(it));
+  const kats = gayaKol[kol].kats.filter(k => k === 'Semua' || items.some(it => it.dataset.kat.split('|').includes(k)));
+  if (!kats.includes(katAktif)) katAktif = 'Semua';
+  $('#gayaKat').innerHTML = kats.map(k => `<button type="button" data-kat="${esc(k)}" aria-pressed="${k === katAktif}">${k === KAT_HOT ? '🔥 ' : ''}${esc(k)}${k === 'Semua' ? ` (${items.length})` : ''}</button>`).join('');
+  // the tab labels show how many styles each collection has for this form
+  for (const t of $$('#gayaTab [role="tab"]')) {
+    const n = gayaItems().filter(it => it.dataset.kol === t.dataset.kol && cocokForm(it)).length;
+    t.textContent = `${{ ml: 'Gaya MotionLab', opus: 'Visual Opus', eb: 'Editor Brain' }[t.dataset.kol]} (${n})`;
+  }
 }
-/** Show one collection's tab (MotionLab / Visual Opus) and select a category chip in it (default: Semua). */
+/** Show or hide every card for the tab, chip and search words now chosen. */
+function saringGaya() {
+  const kata = $('#gayaCari').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let n = 0;
+  for (const it of gayaItems()) {
+    const diKol = it.dataset.kol === '*' ? !kata.length : it.dataset.kol === kolAktif;
+    const diKat = katAktif === 'Semua' || it.dataset.kat === '*' || it.dataset.kat.split('|').includes(katAktif);
+    const diCari = !kata.length || kata.every(w => it.dataset.cari.includes(w));
+    it.hidden = !diKol || !diKat || !diCari || !cocokForm(it);
+    if (!it.hidden && it.dataset.kol !== '*') n++;
+  }
+  $('#gayaInfo').textContent = kata.length ? (n ? `${n} gaya cocok dengan "${$('#gayaCari').value.trim()}".` : `Tidak ada gaya yang cocok dengan "${$('#gayaCari').value.trim()}" di tab ini.`) : '';
+  $('#gayaGrid').scrollTop = 0; $('#gayaDialog .sheet-in')?.scrollTo?.(0, 0);
+}
+/** Show one collection's tab (MotionLab / Visual Opus / Editor Brain) and select a category chip in it (default: Semua). */
 function pilihKol(kol, kat = null) {
-  kolAktif = kol;
+  kolAktif = kol; katAktif = kat || 'Semua';
   $$('#gayaTab [role="tab"]').forEach(t => { const on = t.dataset.kol === kol; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
   isiKat(kol);
-  const b = (kat && $$('#gayaKat button').find(x => x.dataset.kat === kat && !x.hidden)) || $('#gayaKat button[data-kat="Semua"]');
-  b?.click();
+  saringGaya();
 }
 $('#gayaTab').addEventListener('click', e => {
   const t = e.target.closest('[role="tab"]'); if (!t || t.dataset.kol === kolAktif) return;
   pilihKol(t.dataset.kol);
 });
-$('#gayaTab').addEventListener('keydown', e => {   // arrow keys move between the two tabs
+$('#gayaTab').addEventListener('keydown', e => {   // arrow keys move between the tabs
   if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
   e.preventDefault();
-  const tabs = $$('#gayaTab [role="tab"]'), i = tabs.findIndex(t => t.dataset.kol === kolAktif);
+  const tabs = $$('#gayaTab [role="tab"]').filter(t => !t.hidden), i = tabs.findIndex(t => t.dataset.kol === kolAktif);
   const j = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
   pilihKol(tabs[j].dataset.kol); tabs[j].focus();
 });
 $('#gayaKat').addEventListener('click', e => {
   const b = e.target.closest('button[data-kat]'); if (!b) return;
-  const k = b.dataset.kat;
+  katAktif = b.dataset.kat;
   $$('#gayaKat button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-  $$('#gayaGrid .gaya-item').forEach(it => {
-    const diKol = it.dataset.kol === '*' || it.dataset.kol === kolAktif;
-    const cocok = k === 'Semua' || it.dataset.kat === '*' || it.dataset.kat.split('|').includes(k);
-    it.hidden = !diKol || !cocok || (gayaUntuk === 'cerita' && hanyaTH(it));
-  });
-  $('#gayaGrid').scrollTop = 0; $('#gayaDialog .sheet-in')?.scrollTo?.(0, 0);
+  saringGaya();
+});
+$('#gayaCari').addEventListener('input', saringGaya);
+$('#gayaCari').addEventListener('keydown', e => {   // Enter picks the only match; Escape clears the words first
+  if (e.key === 'Escape' && e.target.value) { e.preventDefault(); e.stopPropagation(); e.target.value = ''; saringGaya(); }
+  if (e.key === 'Enter') { e.preventDefault(); const vis = gayaItems().filter(it => !it.hidden && it.dataset.kol !== '*'); if (vis.length === 1) vis[0].querySelector('.gaya').click(); }
 });
 // one popup serves two forms: Video Cerita (chosenGaya) and Video Produk (chosenGayaProduk)
 let gayaUntuk = 'cerita', chosenGayaProduk = 'otomatis';
 function tampilGaya(nilai, namaSel, imgId) {
   const bt = $$('#gayaGrid .gaya').find(x => x.dataset.gaya === nilai) || $('#gayaGrid .gaya');
-  $(namaSel).textContent = bt?.dataset.nama || 'Biar tim yang pilih';
+  // Editor Brain styles say what material they need (a recording of the owner, a screen recording, a song, ...)
+  const bahan = bt?.dataset.bahan;
+  $(namaSel).innerHTML = esc(bt?.dataset.nama || 'Biar tim yang pilih') + (bahan ? `<small class="gbahan">Perlu: ${esc(bahan)}</small>` : '');
   const th = bt?.dataset.thumb;
   $('#' + imgId).outerHTML = th ? `<img class="gthumb" id="${imgId}" src="${esc(th)}" alt="">` : `<span class="gthumb" id="${imgId}" aria-hidden="true">✦</span>`;
 }
@@ -1805,7 +1831,8 @@ function bukaGaya(untuk) {
   const item = $$('#gayaGrid .gaya').find(x => x.dataset.gaya === pilihan)?.closest('.gaya-item');
   const kol = item && item.dataset.kol !== '*' ? item.dataset.kol : 'ml';
   const adaTH = gayaKol.ml.kats.includes(KAT_TH);
-  pilihKol(kol, untuk === 'produk' && kol === 'ml' ? (adaTH ? KAT_TH : 'Bisnis & Jualan') : null);
+  $('#gayaCari').value = '';
+  pilihKol(kol, untuk === 'produk' && kol === 'ml' && (!item || item.dataset.kol === '*') ? (adaTH ? KAT_TH : 'Bisnis & Jualan') : null);
   $('#gayaDialog').showModal(); ($('#gayaGrid .gaya[aria-pressed="true"]') || $('#gayaGrid .gaya'))?.focus();
 }
 $('#gayaBuka').addEventListener('click', () => bukaGaya('cerita'));
